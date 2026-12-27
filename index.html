@@ -180,11 +180,40 @@
     }
     .race-meta {
       display: flex;
+      align-items: center;
       gap: 0.6rem;
       font-size: 0.82rem;
       color: var(--muted);
       font-weight: 500;
     }
+    .race-status-pill.finished {
+      display: inline-block;
+      margin-left: 0.35rem;
+      background: #e5e7eb;
+      color: #4b5563;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .race-section.race-finished {
+      opacity: 0.74;
+    }
+    .race-refresh-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--accent);
+      border-radius: 6px;
+      padding: 0.16rem 0.48rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.1;
+      transition: background 0.12s ease, transform 0.2s ease;
+    }
+    .race-refresh-btn:hover { background: var(--accent-soft); }
+    .race-refresh-btn:disabled { opacity: 0.5; cursor: wait; }
     .list-header {
       display: grid;
       grid-template-columns: 2.2rem 1.15fr 0.95fr auto minmax(19rem, auto);
@@ -465,16 +494,17 @@
 
   <main>
     
-    <section class="race-section" id="race-1">
+    <section class="race-section race-finished" id="race-1" data-race="1" data-status="OFFICIAL" data-start-ms="1798369620000">
       <header class="race-header">
         <div>
-          <span class="race-tag">Lähtö 1</span> 
+          <span class="race-tag">Lähtö 1</span>  <span class="race-status-pill finished">Ajettu</span>
           <h2>Lämminveriset tasoitusajo 2120 m p. 300 e + 20 m/ 700 e. enintään 1000 e</h2>
         </div>
         <div class="race-meta">
           <span>klo 13:07</span>
           <span>2120 m</span>
           <span>Volttilähtö</span>
+          
         </div>
       </header>
       <div class="list-header" aria-hidden="true">
@@ -1325,16 +1355,17 @@
     </section>
     
 
-    <section class="race-section" id="race-2">
+    <section class="race-section race-finished" id="race-2" data-race="2" data-status="OFFICIAL" data-start-ms="1798370820000">
       <header class="race-header">
         <div>
-          <span class="race-tag">Lähtö 2</span> 
+          <span class="race-tag">Lähtö 2</span>  <span class="race-status-pill finished">Ajettu</span>
           <h2>Kylmäveriset tasoitusajo 2120 m p. 6000 e + 20 m/ 4000 e. enintään 14 000 e Etus. Suom. synt.</h2>
         </div>
         <div class="race-meta">
           <span>klo 13:27</span>
           <span>2120 m</span>
           <span>Volttilähtö</span>
+          
         </div>
       </header>
       <div class="list-header" aria-hidden="true">
@@ -1949,16 +1980,17 @@
     </section>
     
 
-    <section class="race-section" id="race-3">
+    <section class="race-section race-finished" id="race-3" data-race="3" data-status="OFFICIAL" data-start-ms="1798372020000">
       <header class="race-header">
         <div>
-          <span class="race-tag">Lähtö 3</span> 
+          <span class="race-tag">Lähtö 3</span>  <span class="race-status-pill finished">Ajettu</span>
           <h2>Jaettava sarja Lämminveriset ryhmäajo 2120 m vähint. 0 e. enintään 10 000 e.</h2>
         </div>
         <div class="race-meta">
           <span>klo 13:47</span>
           <span>2120 m</span>
           <span>Autolähtö</span>
+          
         </div>
       </header>
       <div class="list-header" aria-hidden="true">
@@ -2645,16 +2677,17 @@
     </section>
     
 
-    <section class="race-section" id="race-4">
+    <section class="race-section race-finished" id="race-4" data-race="4" data-status="OFFICIAL" data-start-ms="1798373400000">
       <header class="race-header">
         <div>
-          <span class="race-tag">Lähtö 4</span> <span class="race-toto-pill">Toto4</span>
+          <span class="race-tag">Lähtö 4</span> <span class="race-toto-pill">Toto4</span> <span class="race-status-pill finished">Ajettu</span>
           <h2>Jaettava sarja Lämminveriset ryhmäajo 2120 m vähint. 10 001 e. enintään 60 000 e.</h2>
         </div>
         <div class="race-meta">
           <span>klo 14:10</span>
           <span>2120 m</span>
           <span>Autolähtö</span>
+          
         </div>
       </header>
       <div class="list-header" aria-hidden="true">
@@ -3353,16 +3386,17 @@
     </section>
     
 
-    <section class="race-section" id="race-5">
+    <section class="race-section" id="race-5" data-race="5" data-status="OPEN" data-start-ms="1798374600000">
       <header class="race-header">
         <div>
-          <span class="race-tag">Lähtö 5</span> <span class="race-toto-pill">Toto4</span>
+          <span class="race-tag">Lähtö 5</span> <span class="race-toto-pill">Toto4</span> <span class="race-status-pill open" hidden></span>
           <h2>Jaettava sarja Lämminveriset ryhmäajo 2120 m vähint. 10 001 e. enintään 60 000 e.</h2>
         </div>
         <div class="race-meta">
           <span>klo 14:30</span>
           <span>2120 m</span>
           <span>Autolähtö</span>
+          <button type="button" class="race-refresh-btn" title="Päivitä vain lähtö 5" aria-label="Päivitä lähtö 5" onclick="refreshSingleRace(5, this)">↻</button>
         </div>
       </header>
       <div class="list-header" aria-hidden="true">
@@ -3389,7 +3423,7 @@
         <span class="col-name">Rusty Cage</span>
         <span class="col-driver">Esko Niemelä</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 12.9 % | Pelattu: 9.4 % (Toto4) | Kerroin: 13.44</span>
+        <span class="col-pct">Ennuste: 12.9 % | Pelattu: 9.4 % (Toto4) | Kerroin: 10.89</span>
       </button>
       <div id="panel-r5-h1" class="accordion-panel" hidden>
         
@@ -3398,7 +3432,7 @@
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>9.4 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>13.44</strong> (avaus 11.15 (+20.5 %))</span>
+        <span class="meta-odds">Kerroin: <strong>10.89</strong> (avaus 11.15 (-2.3 %))</span>
         <span class="meta-edge">Arvoero: <strong>+3.5 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -3472,7 +3506,7 @@
         <span class="col-name">Nick Nack Newport (SE)</span>
         <span class="col-driver">Tuukka Varis</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 11.3 % | Pelattu: 27.0 % (Toto4) | Kerroin: 4.93</span>
+        <span class="col-pct">Ennuste: 11.3 % | Pelattu: 27.0 % (Toto4) | Kerroin: 4.95</span>
       </button>
       <div id="panel-r5-h2" class="accordion-panel" hidden>
         
@@ -3481,7 +3515,7 @@
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>27.0 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>4.93</strong> (avaus 4.54 (+8.6 %))</span>
+        <span class="meta-odds">Kerroin: <strong>4.95</strong> (avaus 4.54 (+9.0 %))</span>
         <span class="meta-edge">Arvoero: <strong>-15.7 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -3555,7 +3589,7 @@
         <span class="col-name">Roughenough Vice</span>
         <span class="col-driver">Harri Vimpari</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 12.0 % | Pelattu: 0.7 % (Toto4) | Kerroin: 32.86</span>
+        <span class="col-pct">Ennuste: 12.0 % | Pelattu: 0.7 % (Toto4) | Kerroin: 34.65</span>
       </button>
       <div id="panel-r5-h3" class="accordion-panel" hidden>
         
@@ -3564,7 +3598,7 @@
       <div class="meta-strip">
         <span>Lähtörata: <strong>3</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>0.7 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>32.86</strong> (avaus 24.53 (+34.0 %))</span>
+        <span class="meta-odds">Kerroin: <strong>34.65</strong> (avaus 24.53 (+41.3 %))</span>
         <span class="meta-edge">Arvoero: <strong>+11.3 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -3638,7 +3672,7 @@
         <span class="col-name">Father (SE)</span>
         <span class="col-driver">Niko Jokela</span>
         <span class="col-badge"><span class="badge-upset">YLLÄTTÄJÄ</span></span>
-        <span class="col-pct">Ennuste: 16.1 % | Pelattu: 4.5 % (Toto4) | Kerroin: 6.03</span>
+        <span class="col-pct">Ennuste: 16.1 % | Pelattu: 4.5 % (Toto4) | Kerroin: 7.05</span>
       </button>
       <div id="panel-r5-h4" class="accordion-panel" hidden>
         
@@ -3647,7 +3681,7 @@
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>4.5 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>6.03</strong> (avaus 3.71 (+62.5 %))</span>
+        <span class="meta-odds">Kerroin: <strong>7.05</strong> (avaus 3.71 (+90.0 %))</span>
         <span class="meta-edge">Arvoero: <strong>+11.6 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -3721,7 +3755,7 @@
         <span class="col-name">Frozen A.F. (SE)</span>
         <span class="col-driver">Veera Vekola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 19.0 % | Pelattu: 29.8 % (Toto4) | Kerroin: 4.15</span>
+        <span class="col-pct">Ennuste: 19.0 % | Pelattu: 29.8 % (Toto4) | Kerroin: 3.54</span>
       </button>
       <div id="panel-r5-h5" class="accordion-panel" hidden>
         
@@ -3730,7 +3764,7 @@
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>29.8 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>4.15</strong> (avaus 4.23 (-1.9 %))</span>
+        <span class="meta-odds">Kerroin: <strong>3.54</strong> (avaus 4.23 (-16.3 %))</span>
         <span class="meta-edge">Arvoero: <strong>-10.8 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -3804,16 +3838,16 @@
         <span class="col-name">Simply The Diamond</span>
         <span class="col-driver">Ville Pohjola</span>
         <span class="col-badge"><span class="badge-drop">KERROIN LASKUSSA</span></span>
-        <span class="col-pct">Ennuste: 13.9 % | Pelattu: 8.2 % (Toto4) | Kerroin: 7.04</span>
+        <span class="col-pct">Ennuste: 13.9 % | Pelattu: 8.2 % (Toto4) | Kerroin: 7.05</span>
       </button>
       <div id="panel-r5-h6" class="accordion-panel" hidden>
         
       <div class="upset-callout" hidden></div>
-      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 10.22 → 7.04 (-31.1 %).</div>
+      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 10.22 → 7.05 (-31.0 %).</div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>6</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>8.2 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>7.04</strong> (avaus 10.22 (-31.1 %))</span>
+        <span class="meta-odds">Kerroin: <strong>7.05</strong> (avaus 10.22 (-31.0 %))</span>
         <span class="meta-edge">Arvoero: <strong>+5.7 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -3887,16 +3921,16 @@
         <span class="col-name">Jewel Maker (SE)</span>
         <span class="col-driver">Kari Alapekkala</span>
         <span class="col-badge"><span class="badge-drop">KERROIN LASKUSSA</span></span>
-        <span class="col-pct">Ennuste: 6.8 % | Pelattu: 19.7 % (Toto4) | Kerroin: 3.57</span>
+        <span class="col-pct">Ennuste: 6.8 % | Pelattu: 19.7 % (Toto4) | Kerroin: 4.06</span>
       </button>
       <div id="panel-r5-h7" class="accordion-panel" hidden>
         
       <div class="upset-callout" hidden></div>
-      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 6.13 → 3.57 (-41.8 %).</div>
+      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 6.13 → 4.06 (-33.8 %).</div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>7</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>19.7 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>3.57</strong> (avaus 6.13 (-41.8 %))</span>
+        <span class="meta-odds">Kerroin: <strong>4.06</strong> (avaus 6.13 (-33.8 %))</span>
         <span class="meta-edge">Arvoero: <strong>-12.9 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -3970,7 +4004,7 @@
         <span class="col-name">Ranch The Rock</span>
         <span class="col-driver">Veijo Heiskari</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 8.0 % | Pelattu: 0.6 % (Toto4) | Kerroin: 73.95</span>
+        <span class="col-pct">Ennuste: 8.0 % | Pelattu: 0.6 % (Toto4) | Kerroin: 63.53</span>
       </button>
       <div id="panel-r5-h8" class="accordion-panel" hidden>
         
@@ -3979,7 +4013,7 @@
       <div class="meta-strip">
         <span>Lähtörata: <strong>8</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>0.6 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>73.95</strong> (avaus 30.66 (+141.2 %))</span>
+        <span class="meta-odds">Kerroin: <strong>63.53</strong> (avaus 30.66 (+107.2 %))</span>
         <span class="meta-edge">Arvoero: <strong>+7.4 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -4041,25 +4075,27 @@
       
       <div class="kaksari-box" id="kaksari-panel-5">
         <div class="kaksari-title">Kaksari-ylikertoimet</div>
-        <div class="kaksari-content"><ul class="kaksari-list"><li class="kaksari-item"><strong>Pari 3–5</strong> | Kerroin: <strong>109.50</strong> (Raja: 18.50, Tod.näk: 5.4 %, <span class="kaksari-edge">Etu: +492 %</span>) <span class="kaksari-names">(Roughenough Vice – Frozen A.F. (SE))</span></li>
-<li class="kaksari-item"><strong>Pari 4–6</strong> | Kerroin: <strong>52.37</strong> (Raja: 18.99, Tod.näk: 5.3 %, <span class="kaksari-edge">Etu: +176 %</span>) <span class="kaksari-names">(Father (SE) – Simply The Diamond)</span></li>
-<li class="kaksari-item"><strong>Pari 1–4</strong> | Kerroin: <strong>46.99</strong> (Raja: 20.58, Tod.näk: 4.9 %, <span class="kaksari-edge">Etu: +128 %</span>) <span class="kaksari-names">(Rusty Cage – Father (SE))</span></li>
-<li class="kaksari-item"><strong>Pari 1–6</strong> | Kerroin: <strong>43.02</strong> (Raja: 24.15, Tod.näk: 4.1 %, <span class="kaksari-edge">Etu: +78 %</span>) <span class="kaksari-names">(Rusty Cage – Simply The Diamond)</span></li></ul></div>
+        <div class="kaksari-content"><ul class="kaksari-list"><li class="kaksari-item"><strong>Pari 3–5</strong> | Kerroin: <strong>90.68</strong> (Raja: 18.50, Tod.näk: 5.4 %, <span class="kaksari-edge">Etu: +390 %</span>) <span class="kaksari-names">(Roughenough Vice – Frozen A.F. (SE))</span></li>
+<li class="kaksari-item"><strong>Pari 4–6</strong> | Kerroin: <strong>47.61</strong> (Raja: 18.99, Tod.näk: 5.3 %, <span class="kaksari-edge">Etu: +151 %</span>) <span class="kaksari-names">(Father (SE) – Simply The Diamond)</span></li>
+<li class="kaksari-item"><strong>Pari 1–4</strong> | Kerroin: <strong>51.43</strong> (Raja: 20.58, Tod.näk: 4.9 %, <span class="kaksari-edge">Etu: +150 %</span>) <span class="kaksari-names">(Rusty Cage – Father (SE))</span></li>
+<li class="kaksari-item"><strong>Pari 1–6</strong> | Kerroin: <strong>33.57</strong> (Raja: 24.15, Tod.näk: 4.1 %, <span class="kaksari-edge">Etu: +39 %</span>) <span class="kaksari-names">(Rusty Cage – Simply The Diamond)</span></li>
+<li class="kaksari-item"><strong>Pari 4–5</strong> | Kerroin: <strong>17.19</strong> (Raja: 13.47, Tod.näk: 7.4 %, <span class="kaksari-edge">Etu: +28 %</span>) <span class="kaksari-names">(Father (SE) – Frozen A.F. (SE))</span></li></ul></div>
       </div>
     
     </section>
     
 
-    <section class="race-section" id="race-6">
+    <section class="race-section" id="race-6" data-race="6" data-status="OPEN" data-start-ms="1798375800000">
       <header class="race-header">
         <div>
-          <span class="race-tag">Lähtö 6</span> <span class="race-toto-pill">Toto4</span>
+          <span class="race-tag">Lähtö 6</span> <span class="race-toto-pill">Toto4</span> <span class="race-status-pill open" hidden></span>
           <h2>Kylmäveriset tasoitusajo 2120 m p. 19 000 e + 20 m/ 13 000 e. enintään 71 000 e Etus. Suom. synt.</h2>
         </div>
         <div class="race-meta">
           <span>klo 14:50</span>
           <span>2120 m</span>
           <span>Volttilähtö</span>
+          <button type="button" class="race-refresh-btn" title="Päivitä vain lähtö 6" aria-label="Päivitä lähtö 6" onclick="refreshSingleRace(6, this)">↻</button>
         </div>
       </header>
       <div class="list-header" aria-hidden="true">
@@ -4086,16 +4122,16 @@
         <span class="col-name">Weeti</span>
         <span class="col-driver">Harri Vimpari</span>
         <span class="col-badge"><span class="badge-drop">KERROIN LASKUSSA</span></span>
-        <span class="col-pct">Ennuste: 6.7 % | Pelattu: 1.7 % (Toto4) | Kerroin: 56.78</span>
+        <span class="col-pct">Ennuste: 6.7 % | Pelattu: 1.7 % (Toto4) | Kerroin: 60.31</span>
       </button>
       <div id="panel-r6-h1" class="accordion-panel" hidden>
         
       <div class="upset-callout" hidden></div>
-      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 122.49 → 56.78 (-53.6 %).</div>
+      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 122.49 → 60.31 (-50.8 %).</div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>1.7 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>56.78</strong> (avaus 122.49 (-53.6 %))</span>
+        <span class="meta-odds">Kerroin: <strong>60.31</strong> (avaus 122.49 (-50.8 %))</span>
         <span class="meta-edge">Arvoero: <strong>+5.0 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -4180,7 +4216,7 @@
         <span class="col-name">Super-Seppo</span>
         <span class="col-driver">Tuukka Varis</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 18.6 % | Pelattu: 24.7 % (Toto4) | Kerroin: 3.27</span>
+        <span class="col-pct">Ennuste: 18.6 % | Pelattu: 24.7 % (Toto4) | Kerroin: 3.28</span>
       </button>
       <div id="panel-r6-h3" class="accordion-panel" hidden>
         
@@ -4189,7 +4225,7 @@
       <div class="meta-strip">
         <span>Lähtörata: <strong>3</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>24.7 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>3.27</strong> (avaus 3.31 (-1.2 %))</span>
+        <span class="meta-odds">Kerroin: <strong>3.28</strong> (avaus 3.31 (-0.9 %))</span>
         <span class="meta-edge">Arvoero: <strong>-6.1 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -4263,16 +4299,16 @@
         <span class="col-name">Missin Valma</span>
         <span class="col-driver">Niko Riekkinen</span>
         <span class="col-badge"><span class="badge-drop">KERROIN LASKUSSA</span></span>
-        <span class="col-pct">Ennuste: 7.0 % | Pelattu: 9.3 % (Toto4) | Kerroin: 24.33</span>
+        <span class="col-pct">Ennuste: 7.0 % | Pelattu: 9.3 % (Toto4) | Kerroin: 16.44</span>
       </button>
       <div id="panel-r6-h4" class="accordion-panel" hidden>
         
       <div class="upset-callout" hidden></div>
-      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 122.49 → 24.33 (-80.1 %).</div>
+      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 122.49 → 16.44 (-86.6 %).</div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>9.3 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>24.33</strong> (avaus 122.49 (-80.1 %))</span>
+        <span class="meta-odds">Kerroin: <strong>16.44</strong> (avaus 122.49 (-86.6 %))</span>
         <span class="meta-edge">Arvoero: <strong>-2.3 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -4346,7 +4382,7 @@
         <span class="col-name">Tiori</span>
         <span class="col-driver">Toni Granath</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 14.5 % | Pelattu: 15.6 % (Toto4) | Kerroin: 4.86</span>
+        <span class="col-pct">Ennuste: 14.5 % | Pelattu: 15.6 % (Toto4) | Kerroin: 4.73</span>
       </button>
       <div id="panel-r6-h5" class="accordion-panel" hidden>
         
@@ -4355,7 +4391,7 @@
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>15.6 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>4.86</strong> (avaus 3.82 (+27.2 %))</span>
+        <span class="meta-odds">Kerroin: <strong>4.73</strong> (avaus 3.82 (+23.8 %))</span>
         <span class="meta-edge">Arvoero: <strong>-1.1 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -4429,7 +4465,7 @@
         <span class="col-name">Samin Kantama</span>
         <span class="col-driver">Ville Pohjola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 9.7 % | Pelattu: 6.8 % (Toto4) | Kerroin: 42.58</span>
+        <span class="col-pct">Ennuste: 9.7 % | Pelattu: 6.8 % (Toto4) | Kerroin: 45.23</span>
       </button>
       <div id="panel-r6-h6" class="accordion-panel" hidden>
         
@@ -4438,7 +4474,7 @@
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2140 m, +20m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>6.8 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>42.58</strong> (avaus 30.62 (+39.1 %))</span>
+        <span class="meta-odds">Kerroin: <strong>45.23</strong> (avaus 30.62 (+47.7 %))</span>
         <span class="meta-edge">Arvoero: <strong>+2.9 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -4512,7 +4548,7 @@
         <span class="col-name">Piletti Pee</span>
         <span class="col-driver">Tuomas Pakkanen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 10.8 % | Pelattu: 4.9 % (Toto4) | Kerroin: 12.16</span>
+        <span class="col-pct">Ennuste: 10.8 % | Pelattu: 4.9 % (Toto4) | Kerroin: 12.92</span>
       </button>
       <div id="panel-r6-h7" class="accordion-panel" hidden>
         
@@ -4521,7 +4557,7 @@
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2140 m, +20m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>4.9 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>12.16</strong> (avaus 10.20 (+19.2 %))</span>
+        <span class="meta-odds">Kerroin: <strong>12.92</strong> (avaus 10.20 (+26.7 %))</span>
         <span class="meta-edge">Arvoero: <strong>+5.9 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -4595,7 +4631,7 @@
         <span class="col-name">Comfortti</span>
         <span class="col-driver">Juha-Matti Paavola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 17.0 % | Pelattu: 26.1 % (Toto4) | Kerroin: 3.09</span>
+        <span class="col-pct">Ennuste: 17.0 % | Pelattu: 26.1 % (Toto4) | Kerroin: 3.17</span>
       </button>
       <div id="panel-r6-h8" class="accordion-panel" hidden>
         
@@ -4604,7 +4640,7 @@
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2160 m, +40m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>26.1 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>3.09</strong> (avaus 2.91 (+6.2 %))</span>
+        <span class="meta-odds">Kerroin: <strong>3.17</strong> (avaus 2.91 (+8.9 %))</span>
         <span class="meta-edge">Arvoero: <strong>-9.1 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -4678,16 +4714,16 @@
         <span class="col-name">Harlamov</span>
         <span class="col-driver">Timo Mäkäräinen</span>
         <span class="col-badge"><span class="badge-drop">KERROIN LASKUSSA</span></span>
-        <span class="col-pct">Ennuste: 15.7 % | Pelattu: 11.0 % (Toto4) | Kerroin: 6.60</span>
+        <span class="col-pct">Ennuste: 15.7 % | Pelattu: 11.0 % (Toto4) | Kerroin: 7.01</span>
       </button>
       <div id="panel-r6-h9" class="accordion-panel" hidden>
         
       <div class="upset-callout" hidden></div>
-      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 10.38 → 6.60 (-36.4 %).</div>
+      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 10.38 → 7.01 (-32.5 %).</div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2180 m, +60m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>11.0 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>6.60</strong> (avaus 10.38 (-36.4 %))</span>
+        <span class="meta-odds">Kerroin: <strong>7.01</strong> (avaus 10.38 (-32.5 %))</span>
         <span class="meta-edge">Arvoero: <strong>+4.7 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -4749,25 +4785,25 @@
       
       <div class="kaksari-box" id="kaksari-panel-6">
         <div class="kaksari-title">Kaksari-ylikertoimet</div>
-        <div class="kaksari-content"><ul class="kaksari-list"><li class="kaksari-item"><strong>Pari 7–8</strong> | Kerroin: <strong>33.52</strong> (Raja: 23.42, Tod.näk: 4.3 %, <span class="kaksari-edge">Etu: +43 %</span>) <span class="kaksari-names">(Piletti Pee – Comfortti)</span></li>
-<li class="kaksari-item"><strong>Pari 3–7</strong> | Kerroin: <strong>29.65</strong> (Raja: 21.19, Tod.näk: 4.7 %, <span class="kaksari-edge">Etu: +40 %</span>) <span class="kaksari-names">(Super-Seppo – Piletti Pee)</span></li>
-<li class="kaksari-item"><strong>Pari 3–9</strong> | Kerroin: <strong>16.06</strong> (Raja: 14.18, Tod.näk: 7.1 %, <span class="kaksari-edge">Etu: +13 %</span>) <span class="kaksari-names">(Super-Seppo – Harlamov)</span></li>
-<li class="kaksari-item"><strong>Pari 5–9</strong> | Kerroin: <strong>20.84</strong> (Raja: 18.65, Tod.näk: 5.4 %, <span class="kaksari-edge">Etu: +12 %</span>) <span class="kaksari-names">(Tiori – Harlamov)</span></li></ul></div>
+        <div class="kaksari-content"><ul class="kaksari-list"><li class="kaksari-item"><strong>Pari 3–7</strong> | Kerroin: <strong>30.23</strong> (Raja: 21.19, Tod.näk: 4.7 %, <span class="kaksari-edge">Etu: +43 %</span>) <span class="kaksari-names">(Super-Seppo – Piletti Pee)</span></li>
+<li class="kaksari-item"><strong>Pari 7–8</strong> | Kerroin: <strong>30.23</strong> (Raja: 23.42, Tod.näk: 4.3 %, <span class="kaksari-edge">Etu: +29 %</span>) <span class="kaksari-names">(Piletti Pee – Comfortti)</span></li>
+<li class="kaksari-item"><strong>Pari 3–9</strong> | Kerroin: <strong>16.54</strong> (Raja: 14.18, Tod.näk: 7.1 %, <span class="kaksari-edge">Etu: +17 %</span>) <span class="kaksari-names">(Super-Seppo – Harlamov)</span></li></ul></div>
       </div>
     
     </section>
     
 
-    <section class="race-section" id="race-7">
+    <section class="race-section" id="race-7" data-race="7" data-status="OPEN" data-start-ms="1798377000000">
       <header class="race-header">
         <div>
-          <span class="race-tag">Lähtö 7</span> <span class="race-toto-pill">Toto4</span>
+          <span class="race-tag">Lähtö 7</span> <span class="race-toto-pill">Toto4</span> <span class="race-status-pill open" hidden></span>
           <h2>Lämminveriset ryhmäajo 2120 m Avoin </h2>
         </div>
         <div class="race-meta">
           <span>klo 15:10</span>
           <span>2120 m</span>
           <span>Autolähtö</span>
+          <button type="button" class="race-refresh-btn" title="Päivitä vain lähtö 7" aria-label="Päivitä lähtö 7" onclick="refreshSingleRace(7, this)">↻</button>
         </div>
       </header>
       <div class="list-header" aria-hidden="true">
@@ -4794,16 +4830,16 @@
         <span class="col-name">Callela Vipline</span>
         <span class="col-driver">Eelis Murtola</span>
         <span class="col-badge"><span class="badge-drop">KERROIN LASKUSSA</span></span>
-        <span class="col-pct">Ennuste: 8.9 % | Pelattu: 14.6 % (Toto4) | Kerroin: 5.66</span>
+        <span class="col-pct">Ennuste: 8.9 % | Pelattu: 14.6 % (Toto4) | Kerroin: 5.77</span>
       </button>
       <div id="panel-r7-h1" class="accordion-panel" hidden>
         
       <div class="upset-callout" hidden></div>
-      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 9.07 → 5.66 (-37.6 %).</div>
+      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 9.07 → 5.77 (-36.4 %).</div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>14.6 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>5.66</strong> (avaus 9.07 (-37.6 %))</span>
+        <span class="meta-odds">Kerroin: <strong>5.77</strong> (avaus 9.07 (-36.4 %))</span>
         <span class="meta-edge">Arvoero: <strong>-5.7 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -4877,7 +4913,7 @@
         <span class="col-name">Highlight Bogeyman</span>
         <span class="col-driver">Kari Alapekkala</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 21.2 % | Pelattu: 31.7 % (Toto4) | Kerroin: 2.28</span>
+        <span class="col-pct">Ennuste: 21.2 % | Pelattu: 31.7 % (Toto4) | Kerroin: 2.23</span>
       </button>
       <div id="panel-r7-h2" class="accordion-panel" hidden>
         
@@ -4886,7 +4922,7 @@
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>31.7 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>2.28</strong> (avaus 1.85 (+23.2 %))</span>
+        <span class="meta-odds">Kerroin: <strong>2.23</strong> (avaus 1.85 (+20.5 %))</span>
         <span class="meta-edge">Arvoero: <strong>-10.5 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -4960,7 +4996,7 @@
         <span class="col-name">Hades (SE)</span>
         <span class="col-driver">Tuomas Pakkanen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 10.2 % | Pelattu: 0.9 % (Toto4) | Kerroin: 21.51</span>
+        <span class="col-pct">Ennuste: 10.2 % | Pelattu: 0.9 % (Toto4) | Kerroin: 21.94</span>
       </button>
       <div id="panel-r7-h3" class="accordion-panel" hidden>
         
@@ -4969,7 +5005,7 @@
       <div class="meta-strip">
         <span>Lähtörata: <strong>3</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>0.9 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>21.51</strong> (avaus 15.42 (+39.5 %))</span>
+        <span class="meta-odds">Kerroin: <strong>21.94</strong> (avaus 15.42 (+42.3 %))</span>
         <span class="meta-edge">Arvoero: <strong>+9.3 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -5043,7 +5079,7 @@
         <span class="col-name">Dream Combo (SE)</span>
         <span class="col-driver">Mauri Jaara</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 9.6 % | Pelattu: 1.0 % (Toto4) | Kerroin: 19.05</span>
+        <span class="col-pct">Ennuste: 9.6 % | Pelattu: 1.0 % (Toto4) | Kerroin: 19.44</span>
       </button>
       <div id="panel-r7-h4" class="accordion-panel" hidden>
         
@@ -5052,7 +5088,7 @@
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>1.0 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>19.05</strong> (avaus 13.66 (+39.5 %))</span>
+        <span class="meta-odds">Kerroin: <strong>19.44</strong> (avaus 13.66 (+42.3 %))</span>
         <span class="meta-edge">Arvoero: <strong>+8.6 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -5126,16 +5162,16 @@
         <span class="col-name">Black Revenge</span>
         <span class="col-driver">Antero Heinonen</span>
         <span class="col-badge"><span class="badge-drop">KERROIN LASKUSSA</span></span>
-        <span class="col-pct">Ennuste: 10.3 % | Pelattu: 8.6 % (Toto4) | Kerroin: 11.32</span>
+        <span class="col-pct">Ennuste: 10.3 % | Pelattu: 8.6 % (Toto4) | Kerroin: 11.55</span>
       </button>
       <div id="panel-r7-h5" class="accordion-panel" hidden>
         
       <div class="upset-callout" hidden></div>
-      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 22.03 → 11.32 (-48.6 %).</div>
+      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 22.03 → 11.55 (-47.6 %).</div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>8.6 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>11.32</strong> (avaus 22.03 (-48.6 %))</span>
+        <span class="meta-odds">Kerroin: <strong>11.55</strong> (avaus 22.03 (-47.6 %))</span>
         <span class="meta-edge">Arvoero: <strong>+1.7 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -5209,7 +5245,7 @@
         <span class="col-name">Global Venture (SE)</span>
         <span class="col-driver">Alvar Mård</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 6.1 % | Pelattu: 0.7 % (Toto4) | Kerroin: 107.56</span>
+        <span class="col-pct">Ennuste: 6.1 % | Pelattu: 0.7 % (Toto4) | Kerroin: 109.74</span>
       </button>
       <div id="panel-r7-h6" class="accordion-panel" hidden>
         
@@ -5218,7 +5254,7 @@
       <div class="meta-strip">
         <span>Lähtörata: <strong>6</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>0.7 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>107.56</strong> (avaus 77.11 (+39.5 %))</span>
+        <span class="meta-odds">Kerroin: <strong>109.74</strong> (avaus 77.11 (+42.3 %))</span>
         <span class="meta-edge">Arvoero: <strong>+5.4 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -5292,7 +5328,7 @@
         <span class="col-name">Adde S.H. (SE)</span>
         <span class="col-driver">Niko Jokela</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 8.2 % | Pelattu: 16.3 % (Toto4) | Kerroin: 6.93</span>
+        <span class="col-pct">Ennuste: 8.2 % | Pelattu: 16.3 % (Toto4) | Kerroin: 7.08</span>
       </button>
       <div id="panel-r7-h7" class="accordion-panel" hidden>
         
@@ -5301,7 +5337,7 @@
       <div class="meta-strip">
         <span>Lähtörata: <strong>7</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>16.3 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>6.93</strong> (avaus 8.56 (-19.0 %))</span>
+        <span class="meta-odds">Kerroin: <strong>7.08</strong> (avaus 8.56 (-17.3 %))</span>
         <span class="meta-edge">Arvoero: <strong>-8.1 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -5375,7 +5411,7 @@
         <span class="col-name">Felix Orlando (SE)</span>
         <span class="col-driver">Tuukka Varis</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 15.8 % | Pelattu: 22.6 % (Toto4) | Kerroin: 7.41</span>
+        <span class="col-pct">Ennuste: 15.8 % | Pelattu: 22.6 % (Toto4) | Kerroin: 7.31</span>
       </button>
       <div id="panel-r7-h8" class="accordion-panel" hidden>
         
@@ -5384,7 +5420,7 @@
       <div class="meta-strip">
         <span>Lähtörata: <strong>8</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>22.6 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>7.41</strong> (avaus 9.07 (-18.3 %))</span>
+        <span class="meta-odds">Kerroin: <strong>7.31</strong> (avaus 9.07 (-19.4 %))</span>
         <span class="meta-edge">Arvoero: <strong>-6.8 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -5458,7 +5494,7 @@
         <span class="col-name">Ray Boy</span>
         <span class="col-driver">Teemu Kosamo</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 3.5 % | Pelattu: 0.6 % (Toto4) | Kerroin: 107.56</span>
+        <span class="col-pct">Ennuste: 3.5 % | Pelattu: 0.6 % (Toto4) | Kerroin: 109.74</span>
       </button>
       <div id="panel-r7-h9" class="accordion-panel" hidden>
         
@@ -5467,7 +5503,7 @@
       <div class="meta-strip">
         <span>Lähtörata: <strong>9</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>0.6 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>107.56</strong> (avaus 77.11 (+39.5 %))</span>
+        <span class="meta-odds">Kerroin: <strong>109.74</strong> (avaus 77.11 (+42.3 %))</span>
         <span class="meta-edge">Arvoero: <strong>+2.9 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -5541,7 +5577,7 @@
         <span class="col-name">No Limit Royalty (SE)</span>
         <span class="col-driver">Ville Pohjola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 6.2 % | Pelattu: 3.1 % (Toto4) | Kerroin: 19.55</span>
+        <span class="col-pct">Ennuste: 6.2 % | Pelattu: 3.1 % (Toto4) | Kerroin: 19.95</span>
       </button>
       <div id="panel-r7-h10" class="accordion-panel" hidden>
         
@@ -5550,7 +5586,7 @@
       <div class="meta-strip">
         <span>Lähtörata: <strong>10</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>3.1 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>19.55</strong> (avaus 15.42 (+26.8 %))</span>
+        <span class="meta-odds">Kerroin: <strong>19.95</strong> (avaus 15.42 (+29.4 %))</span>
         <span class="meta-edge">Arvoero: <strong>+3.1 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -5612,22 +5648,23 @@
       
       <div class="kaksari-box" id="kaksari-panel-7">
         <div class="kaksari-title">Kaksari-ylikertoimet</div>
-        <div class="kaksari-content"><ul class="kaksari-list"><li class="kaksari-item"><strong>Pari 2–4</strong> | Kerroin: <strong>84.90</strong> (Raja: 20.69, Tod.näk: 4.8 %, <span class="kaksari-edge">Etu: +310 %</span>) <span class="kaksari-names">(Highlight Bogeyman – Dream Combo (SE))</span></li></ul></div>
+        <div class="kaksari-content"><ul class="kaksari-list"><li class="kaksari-item"><strong>Pari 2–3</strong> | Kerroin: <strong>88.51</strong> (Raja: 19.41, Tod.näk: 5.2 %, <span class="kaksari-edge">Etu: +356 %</span>) <span class="kaksari-names">(Highlight Bogeyman – Hades (SE))</span></li></ul></div>
       </div>
     
     </section>
     
 
-    <section class="race-section" id="race-8">
+    <section class="race-section" id="race-8" data-race="8" data-status="OPEN" data-start-ms="1798377900000">
       <header class="race-header">
         <div>
-          <span class="race-tag">Lähtö 8</span> 
+          <span class="race-tag">Lähtö 8</span>  <span class="race-status-pill open" hidden></span>
           <h2>Jaettava sarja Lämminveriset ryhmäajo 2120 m vähint. 10 001 e. enintään 60 000 e.</h2>
         </div>
         <div class="race-meta">
           <span>klo 15:25</span>
           <span>2120 m</span>
           <span>Autolähtö</span>
+          <button type="button" class="race-refresh-btn" title="Päivitä vain lähtö 8" aria-label="Päivitä lähtö 8" onclick="refreshSingleRace(8, this)">↻</button>
         </div>
       </header>
       <div class="list-header" aria-hidden="true">
@@ -5654,7 +5691,7 @@
         <span class="col-name">Arctic Dash</span>
         <span class="col-driver">Alvar Lindgren</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 8.8 % | Kerroin: 46.76 (impl. 2.1 %)</span>
+        <span class="col-pct">Ennuste: 8.8 % | Kerroin: 47.63 (impl. 2.1 %)</span>
       </button>
       <div id="panel-r8-h1" class="accordion-panel" hidden>
         
@@ -5663,7 +5700,7 @@
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>2.1 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>46.76</strong> (avaus 29.79 (+57.0 %))</span>
+        <span class="meta-odds">Kerroin: <strong>47.63</strong> (avaus 29.79 (+59.9 %))</span>
         <span class="meta-edge">Arvoero: <strong>+6.7 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -5737,7 +5774,7 @@
         <span class="col-name">Diplomacy (SE)</span>
         <span class="col-driver">Mika Rintala</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 9.0 % | Kerroin: 93.52 (impl. 1.1 %)</span>
+        <span class="col-pct">Ennuste: 9.0 % | Kerroin: 95.26 (impl. 1.0 %)</span>
       </button>
       <div id="panel-r8-h2" class="accordion-panel" hidden>
         
@@ -5745,9 +5782,9 @@
       <div class="drop-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2120 m)</span>
-        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>1.1 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>93.52</strong> (avaus 59.59 (+56.9 %))</span>
-        <span class="meta-edge">Arvoero: <strong>+7.9 %-yks.</strong></span>
+        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>1.0 %</strong></span>
+        <span class="meta-odds">Kerroin: <strong>95.26</strong> (avaus 59.59 (+59.9 %))</span>
+        <span class="meta-edge">Arvoero: <strong>+8.0 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -5820,17 +5857,17 @@
         <span class="col-name">La Grange</span>
         <span class="col-driver">Niko Riekkinen</span>
         <span class="col-badge"><span class="badge-drop">KERROIN LASKUSSA</span></span>
-        <span class="col-pct">Ennuste: 10.0 % | Kerroin: 18.70 (impl. 5.3 %)</span>
+        <span class="col-pct">Ennuste: 10.0 % | Kerroin: 15.87 (impl. 6.3 %)</span>
       </button>
       <div id="panel-r8-h3" class="accordion-panel" hidden>
         
       <div class="upset-callout" hidden></div>
-      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 29.79 → 18.70 (-37.2 %).</div>
+      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 29.79 → 15.87 (-46.7 %).</div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>3</strong> (2120 m)</span>
-        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>5.3 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>18.70</strong> (avaus 29.79 (-37.2 %))</span>
-        <span class="meta-edge">Arvoero: <strong>+4.7 %-yks.</strong></span>
+        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>6.3 %</strong></span>
+        <span class="meta-odds">Kerroin: <strong>15.87</strong> (avaus 29.79 (-46.7 %))</span>
+        <span class="meta-edge">Arvoero: <strong>+3.7 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -5903,17 +5940,17 @@
         <span class="col-name">Dramaqueen Garden</span>
         <span class="col-driver">Tuukka Varis</span>
         <span class="col-badge"><span class="badge-drop">KERROIN LASKUSSA</span></span>
-        <span class="col-pct">Ennuste: 16.5 % | Kerroin: 4.06 (impl. 24.6 %)</span>
+        <span class="col-pct">Ennuste: 16.5 % | Kerroin: 4.14 (impl. 24.2 %)</span>
       </button>
       <div id="panel-r8-h4" class="accordion-panel" hidden>
         
       <div class="upset-callout" hidden></div>
-      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 6.62 → 4.06 (-38.7 %).</div>
+      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 6.62 → 4.14 (-37.5 %).</div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2120 m)</span>
-        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>24.6 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>4.06</strong> (avaus 6.62 (-38.7 %))</span>
-        <span class="meta-edge">Arvoero: <strong>-8.1 %-yks.</strong></span>
+        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>24.2 %</strong></span>
+        <span class="meta-odds">Kerroin: <strong>4.14</strong> (avaus 6.62 (-37.5 %))</span>
+        <span class="meta-edge">Arvoero: <strong>-7.7 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -5986,7 +6023,7 @@
         <span class="col-name">MAS Grande</span>
         <span class="col-driver">Viljami Pylkkänen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 16.7 % | Kerroin: 5.66 (impl. 17.7 %)</span>
+        <span class="col-pct">Ennuste: 16.7 % | Kerroin: 5.77 (impl. 17.3 %)</span>
       </button>
       <div id="panel-r8-h5" class="accordion-panel" hidden>
         
@@ -5994,9 +6031,9 @@
       <div class="drop-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2120 m)</span>
-        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>17.7 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>5.66</strong> (avaus 4.76 (+18.9 %))</span>
-        <span class="meta-edge">Arvoero: <strong>-1.0 %-yks.</strong></span>
+        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>17.3 %</strong></span>
+        <span class="meta-odds">Kerroin: <strong>5.77</strong> (avaus 4.76 (+21.2 %))</span>
+        <span class="meta-edge">Arvoero: <strong>-0.6 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -6069,7 +6106,7 @@
         <span class="col-name">Kudos Kazoo (SE)</span>
         <span class="col-driver">Henna-Riikka Puolakka</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 13.9 % | Kerroin: 11.69 (impl. 8.6 %)</span>
+        <span class="col-pct">Ennuste: 13.9 % | Kerroin: 11.90 (impl. 8.4 %)</span>
       </button>
       <div id="panel-r8-h6" class="accordion-panel" hidden>
         
@@ -6077,9 +6114,9 @@
       <div class="drop-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>6</strong> (2120 m)</span>
-        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>8.6 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>11.69</strong> (avaus 8.51 (+37.4 %))</span>
-        <span class="meta-edge">Arvoero: <strong>+5.3 %-yks.</strong></span>
+        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>8.4 %</strong></span>
+        <span class="meta-odds">Kerroin: <strong>11.90</strong> (avaus 8.51 (+39.8 %))</span>
+        <span class="meta-edge">Arvoero: <strong>+5.5 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -6152,7 +6189,7 @@
         <span class="col-name">Ludovie Sisu (SE)</span>
         <span class="col-driver">Eelis Murtola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 13.0 % | Kerroin: 2.75 (impl. 36.4 %)</span>
+        <span class="col-pct">Ennuste: 13.0 % | Kerroin: 2.72 (impl. 36.8 %)</span>
       </button>
       <div id="panel-r8-h7" class="accordion-panel" hidden>
         
@@ -6160,9 +6197,9 @@
       <div class="drop-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>7</strong> (2120 m)</span>
-        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>36.4 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>2.75</strong> (avaus 2.59 (+6.2 %))</span>
-        <span class="meta-edge">Arvoero: <strong>-23.4 %-yks.</strong></span>
+        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>36.8 %</strong></span>
+        <span class="meta-odds">Kerroin: <strong>2.72</strong> (avaus 2.59 (+5.0 %))</span>
+        <span class="meta-edge">Arvoero: <strong>-23.8 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -6235,7 +6272,7 @@
         <span class="col-name">M.T.On Target (SE)</span>
         <span class="col-driver">Veera Järvelä</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 4.6 % | Kerroin: 93.52 (impl. 1.1 %)</span>
+        <span class="col-pct">Ennuste: 4.6 % | Kerroin: 95.26 (impl. 1.0 %)</span>
       </button>
       <div id="panel-r8-h8" class="accordion-panel" hidden>
         
@@ -6243,9 +6280,9 @@
       <div class="drop-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>8</strong> (2120 m)</span>
-        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>1.1 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>93.52</strong> (avaus 59.59 (+56.9 %))</span>
-        <span class="meta-edge">Arvoero: <strong>+3.5 %-yks.</strong></span>
+        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>1.0 %</strong></span>
+        <span class="meta-odds">Kerroin: <strong>95.26</strong> (avaus 59.59 (+59.9 %))</span>
+        <span class="meta-edge">Arvoero: <strong>+3.6 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -6318,7 +6355,7 @@
         <span class="col-name">Vera Töll (SE)</span>
         <span class="col-driver">Mauri Jaara</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 7.5 % | Kerroin: 5.50 (impl. 18.2 %)</span>
+        <span class="col-pct">Ennuste: 7.5 % | Kerroin: 5.60 (impl. 17.9 %)</span>
       </button>
       <div id="panel-r8-h9" class="accordion-panel" hidden>
         
@@ -6326,9 +6363,9 @@
       <div class="drop-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>9</strong> (2120 m)</span>
-        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>18.2 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>5.50</strong> (avaus 5.41 (+1.7 %))</span>
-        <span class="meta-edge">Arvoero: <strong>-10.7 %-yks.</strong></span>
+        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>17.9 %</strong></span>
+        <span class="meta-odds">Kerroin: <strong>5.60</strong> (avaus 5.41 (+3.5 %))</span>
+        <span class="meta-edge">Arvoero: <strong>-10.4 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -6389,23 +6426,24 @@
       
       <div class="kaksari-box" id="kaksari-panel-8">
         <div class="kaksari-title">Kaksari-ylikertoimet</div>
-        <div class="kaksari-content"><ul class="kaksari-list"><li class="kaksari-item"><strong>Pari 5–6</strong> | Kerroin: <strong>46.00</strong> (Raja: 18.24, Tod.näk: 5.5 %, <span class="kaksari-edge">Etu: +152 %</span>) <span class="kaksari-names">(MAS Grande – Kudos Kazoo (SE))</span></li>
-<li class="kaksari-item"><strong>Pari 4–6</strong> | Kerroin: <strong>29.90</strong> (Raja: 18.48, Tod.näk: 5.4 %, <span class="kaksari-edge">Etu: +62 %</span>) <span class="kaksari-names">(Dramaqueen Garden – Kudos Kazoo (SE))</span></li></ul></div>
+        <div class="kaksari-content"><ul class="kaksari-list"><li class="kaksari-item"><strong>Pari 5–6</strong> | Kerroin: <strong>46.97</strong> (Raja: 18.24, Tod.näk: 5.5 %, <span class="kaksari-edge">Etu: +158 %</span>) <span class="kaksari-names">(MAS Grande – Kudos Kazoo (SE))</span></li>
+<li class="kaksari-item"><strong>Pari 4–6</strong> | Kerroin: <strong>30.53</strong> (Raja: 18.48, Tod.näk: 5.4 %, <span class="kaksari-edge">Etu: +65 %</span>) <span class="kaksari-names">(Dramaqueen Garden – Kudos Kazoo (SE))</span></li></ul></div>
       </div>
     
     </section>
     
 
-    <section class="race-section" id="race-9">
+    <section class="race-section" id="race-9" data-race="9" data-status="OPEN" data-start-ms="1798378800000">
       <header class="race-header">
         <div>
-          <span class="race-tag">Lähtö 9</span> 
+          <span class="race-tag">Lähtö 9</span>  <span class="race-status-pill open" hidden></span>
           <h2>Jaettava sarja Lämminveriset ryhmäajo 2120 m vähint. 0 e. enintään 10 000 e.</h2>
         </div>
         <div class="race-meta">
           <span>klo 15:40</span>
           <span>2120 m</span>
           <span>Autolähtö</span>
+          <button type="button" class="race-refresh-btn" title="Päivitä vain lähtö 9" aria-label="Päivitä lähtö 9" onclick="refreshSingleRace(9, this)">↻</button>
         </div>
       </header>
       <div class="list-header" aria-hidden="true">
@@ -6432,7 +6470,7 @@
         <span class="col-name">Korannoki</span>
         <span class="col-driver">Veera Vekola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 9.3 % | Kerroin: 84.64 (impl. 1.2 %)</span>
+        <span class="col-pct">Ennuste: 9.3 % | Kerroin: 87.25 (impl. 1.1 %)</span>
       </button>
       <div id="panel-r9-h1" class="accordion-panel" hidden>
         
@@ -6440,9 +6478,9 @@
       <div class="drop-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
-        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>1.2 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>84.64</strong> (avaus 63.76 (+32.7 %))</span>
-        <span class="meta-edge">Arvoero: <strong>+8.1 %-yks.</strong></span>
+        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>1.1 %</strong></span>
+        <span class="meta-odds">Kerroin: <strong>87.25</strong> (avaus 63.76 (+36.8 %))</span>
+        <span class="meta-edge">Arvoero: <strong>+8.2 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -6515,7 +6553,7 @@
         <span class="col-name">Likely Mistake</span>
         <span class="col-driver">Victor Björkroth</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 10.8 % | Kerroin: 12.09 (impl. 8.3 %)</span>
+        <span class="col-pct">Ennuste: 10.8 % | Kerroin: 12.46 (impl. 8.0 %)</span>
       </button>
       <div id="panel-r9-h2" class="accordion-panel" hidden>
         
@@ -6523,9 +6561,9 @@
       <div class="drop-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2120 m)</span>
-        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>8.3 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>12.09</strong> (avaus 12.75 (-5.2 %))</span>
-        <span class="meta-edge">Arvoero: <strong>+2.5 %-yks.</strong></span>
+        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>8.0 %</strong></span>
+        <span class="meta-odds">Kerroin: <strong>12.46</strong> (avaus 12.75 (-2.3 %))</span>
+        <span class="meta-edge">Arvoero: <strong>+2.8 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -6609,7 +6647,7 @@
         <span class="col-name">Queen Of Kings</span>
         <span class="col-driver">Antero Heinonen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 27.8 % | Kerroin: 2.82 (impl. 35.5 %)</span>
+        <span class="col-pct">Ennuste: 27.8 % | Kerroin: 2.72 (impl. 36.8 %)</span>
       </button>
       <div id="panel-r9-h4" class="accordion-panel" hidden>
         
@@ -6617,9 +6655,9 @@
       <div class="drop-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2120 m)</span>
-        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>35.5 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>2.82</strong> (avaus 2.65 (+6.4 %))</span>
-        <span class="meta-edge">Arvoero: <strong>-7.7 %-yks.</strong></span>
+        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>36.8 %</strong></span>
+        <span class="meta-odds">Kerroin: <strong>2.72</strong> (avaus 2.65 (+2.6 %))</span>
+        <span class="meta-edge">Arvoero: <strong>-9.0 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -6692,7 +6730,7 @@
         <span class="col-name">Midsummersky</span>
         <span class="col-driver">Ville Pohjola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 9.4 % | Kerroin: 16.92 (impl. 5.9 %)</span>
+        <span class="col-pct">Ennuste: 9.4 % | Kerroin: 14.54 (impl. 6.9 %)</span>
       </button>
       <div id="panel-r9-h5" class="accordion-panel" hidden>
         
@@ -6700,9 +6738,9 @@
       <div class="drop-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2120 m)</span>
-        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>5.9 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>16.92</strong> (avaus 15.94 (+6.1 %))</span>
-        <span class="meta-edge">Arvoero: <strong>+3.5 %-yks.</strong></span>
+        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>6.9 %</strong></span>
+        <span class="meta-odds">Kerroin: <strong>14.54</strong> (avaus 15.94 (-8.8 %))</span>
+        <span class="meta-edge">Arvoero: <strong>+2.5 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -6761,7 +6799,7 @@
     
 
     <div
-      class="horse-card is-dropping"
+      class="horse-card"
       data-race="9" data-runner="6" data-forecast="17.4" data-raw-score="0.3410" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-opening-odds="12.75"
     >
       <button
@@ -6774,18 +6812,18 @@
         <span class="col-num">6</span>
         <span class="col-name">Amour Type</span>
         <span class="col-driver">Asko Ritola</span>
-        <span class="col-badge"><span class="badge-drop">KERROIN LASKUSSA</span></span>
-        <span class="col-pct">Ennuste: 17.4 % | Kerroin: 9.40 (impl. 10.6 %)</span>
+        <span class="col-badge"></span>
+        <span class="col-pct">Ennuste: 17.4 % | Kerroin: 9.69 (impl. 10.3 %)</span>
       </button>
       <div id="panel-r9-h6" class="accordion-panel" hidden>
         
       <div class="upset-callout" hidden></div>
-      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 12.75 → 9.40 (-26.3 %).</div>
+      <div class="drop-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>6</strong> (2120 m)</span>
-        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>10.6 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>9.40</strong> (avaus 12.75 (-26.3 %))</span>
-        <span class="meta-edge">Arvoero: <strong>+6.8 %-yks.</strong></span>
+        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>10.3 %</strong></span>
+        <span class="meta-odds">Kerroin: <strong>9.69</strong> (avaus 12.75 (-24.0 %))</span>
+        <span class="meta-edge">Arvoero: <strong>+7.1 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -6858,7 +6896,7 @@
         <span class="col-name">Might Be Dolly</span>
         <span class="col-driver">Kimmo Kehusmaa</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 9.7 % | Kerroin: 28.21 (impl. 3.5 %)</span>
+        <span class="col-pct">Ennuste: 9.7 % | Kerroin: 29.08 (impl. 3.4 %)</span>
       </button>
       <div id="panel-r9-h7" class="accordion-panel" hidden>
         
@@ -6866,9 +6904,9 @@
       <div class="drop-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>7</strong> (2120 m)</span>
-        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>3.5 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>28.21</strong> (avaus 21.25 (+32.8 %))</span>
-        <span class="meta-edge">Arvoero: <strong>+6.2 %-yks.</strong></span>
+        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>3.4 %</strong></span>
+        <span class="meta-odds">Kerroin: <strong>29.08</strong> (avaus 21.25 (+36.8 %))</span>
+        <span class="meta-edge">Arvoero: <strong>+6.3 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -6941,17 +6979,17 @@
         <span class="col-name">Foxit Babylon</span>
         <span class="col-driver">Esko Niemelä</span>
         <span class="col-badge"><span class="badge-drop">KERROIN LASKUSSA</span></span>
-        <span class="col-pct">Ennuste: 7.2 % | Kerroin: 6.04 (impl. 16.6 %)</span>
+        <span class="col-pct">Ennuste: 7.2 % | Kerroin: 6.23 (impl. 16.1 %)</span>
       </button>
       <div id="panel-r9-h8" class="accordion-panel" hidden>
         
       <div class="upset-callout" hidden></div>
-      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 9.10 → 6.04 (-33.6 %).</div>
+      <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 9.10 → 6.23 (-31.5 %).</div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>8</strong> (2120 m)</span>
-        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>16.6 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>6.04</strong> (avaus 9.10 (-33.6 %))</span>
-        <span class="meta-edge">Arvoero: <strong>-9.4 %-yks.</strong></span>
+        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>16.1 %</strong></span>
+        <span class="meta-odds">Kerroin: <strong>6.23</strong> (avaus 9.10 (-31.5 %))</span>
+        <span class="meta-edge">Arvoero: <strong>-8.9 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -7024,7 +7062,7 @@
         <span class="col-name">E.V. Roberto</span>
         <span class="col-driver">Eelis Murtola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste: 8.4 % | Kerroin: 2.99 (impl. 33.4 %)</span>
+        <span class="col-pct">Ennuste: 8.4 % | Kerroin: 3.08 (impl. 32.5 %)</span>
       </button>
       <div id="panel-r9-h9" class="accordion-panel" hidden>
         
@@ -7032,9 +7070,9 @@
       <div class="drop-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>9</strong> (2120 m)</span>
-        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>33.4 %</strong></span>
-        <span class="meta-odds">Kerroin: <strong>2.99</strong> (avaus 2.62 (+14.1 %))</span>
-        <span class="meta-edge">Arvoero: <strong>-25.0 %-yks.</strong></span>
+        <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>32.5 %</strong></span>
+        <span class="meta-odds">Kerroin: <strong>3.08</strong> (avaus 2.62 (+17.6 %))</span>
+        <span class="meta-edge">Arvoero: <strong>-24.1 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -7095,11 +7133,11 @@
       
       <div class="kaksari-box" id="kaksari-panel-9">
         <div class="kaksari-title">Kaksari-ylikertoimet</div>
-        <div class="kaksari-content"><ul class="kaksari-list"><li class="kaksari-item"><strong>Pari 2–6</strong> | Kerroin: <strong>54.00</strong> (Raja: 22.82, Tod.näk: 4.4 %, <span class="kaksari-edge">Etu: +137 %</span>) <span class="kaksari-names">(Likely Mistake – Amour Type)</span></li>
-<li class="kaksari-item"><strong>Pari 4–7</strong> | Kerroin: <strong>34.36</strong> (Raja: 14.88, Tod.näk: 6.7 %, <span class="kaksari-edge">Etu: +131 %</span>) <span class="kaksari-names">(Queen Of Kings – Might Be Dolly)</span></li>
-<li class="kaksari-item"><strong>Pari 2–4</strong> | Kerroin: <strong>25.20</strong> (Raja: 13.29, Tod.näk: 7.5 %, <span class="kaksari-edge">Etu: +90 %</span>) <span class="kaksari-names">(Likely Mistake – Queen Of Kings)</span></li>
-<li class="kaksari-item"><strong>Pari 1–4</strong> | Kerroin: <strong>22.23</strong> (Raja: 15.55, Tod.näk: 6.4 %, <span class="kaksari-edge">Etu: +43 %</span>) <span class="kaksari-names">(Korannoki – Queen Of Kings)</span></li>
-<li class="kaksari-item"><strong>Pari 4–5</strong> | Kerroin: <strong>18.00</strong> (Raja: 15.38, Tod.näk: 6.5 %, <span class="kaksari-edge">Etu: +17 %</span>) <span class="kaksari-names">(Queen Of Kings – Midsummersky)</span></li></ul></div>
+        <div class="kaksari-content"><ul class="kaksari-list"><li class="kaksari-item"><strong>Pari 2–6</strong> | Kerroin: <strong>54.96</strong> (Raja: 22.82, Tod.näk: 4.4 %, <span class="kaksari-edge">Etu: +141 %</span>) <span class="kaksari-names">(Likely Mistake – Amour Type)</span></li>
+<li class="kaksari-item"><strong>Pari 4–7</strong> | Kerroin: <strong>34.97</strong> (Raja: 14.88, Tod.näk: 6.7 %, <span class="kaksari-edge">Etu: +135 %</span>) <span class="kaksari-names">(Queen Of Kings – Might Be Dolly)</span></li>
+<li class="kaksari-item"><strong>Pari 2–4</strong> | Kerroin: <strong>25.64</strong> (Raja: 13.29, Tod.näk: 7.5 %, <span class="kaksari-edge">Etu: +93 %</span>) <span class="kaksari-names">(Likely Mistake – Queen Of Kings)</span></li>
+<li class="kaksari-item"><strong>Pari 1–4</strong> | Kerroin: <strong>22.63</strong> (Raja: 15.55, Tod.näk: 6.4 %, <span class="kaksari-edge">Etu: +46 %</span>) <span class="kaksari-names">(Korannoki – Queen Of Kings)</span></li>
+<li class="kaksari-item"><strong>Pari 4–5</strong> | Kerroin: <strong>17.48</strong> (Raja: 15.38, Tod.näk: 6.5 %, <span class="kaksari-edge">Etu: +14 %</span>) <span class="kaksari-names">(Queen Of Kings – Midsummersky)</span></li></ul></div>
       </div>
     
     </section>
@@ -7107,7 +7145,7 @@
   </main>
 
   <script>
-    const RAVI_CONFIG = {"card_id": 443844031, "date_str": "2026-12-27", "track_name": "Oulu", "race_ids": {"1": 3477744072, "2": 3477744079, "3": 3477744086, "4": 3477744093, "5": 3477744240, "6": 3477744247, "7": 3477744254, "8": 3477744261, "9": 3477744268}, "toto_pools": [{"pool_id": 228815502, "pool_name": "Toto4", "races": [4, 5, 6, 7]}], "win_pools": {"1": 228815964, "2": 228815474, "3": 228815887, "4": 228815901, "5": 228816097, "6": 228815929, "7": 228816125, "8": 228816517, "9": 228816153}, "kaksari_pools": {"1": 228815761, "2": 228815978, "3": 228815488, "4": 228816083, "5": 228816223, "6": 228816363, "7": 228816258, "8": 228816272, "9": 228816524}, "auto_post_weights": {"1": 1.06, "2": 1.12, "3": 1.14, "4": 1.12, "5": 1.07, "6": 0.98, "7": 0.91, "8": 0.85, "9": 0.93, "10": 0.91, "11": 0.88, "12": 0.84}, "volt_post_weights": {"1": 1.12, "2": 1.02, "3": 0.97, "4": 0.9, "5": 0.88, "6": 1.1, "7": 1.11, "8": 0.86, "9": 0.95, "10": 0.94, "11": 0.91, "12": 0.88}, "upset_min_forecast": 15.0, "upset_max_betting": 6.0, "upset_min_signals": 2, "odds_drop_threshold_pct": 25.0, "kaksari_min_prob_pct": 4.0, "kaksari_max_odds_limit": 25.0, "kaksari_min_ev": 1.1, "kaksari_max_picks": 5};
+    const RAVI_CONFIG = {"card_id": 443844031, "date_str": "2026-12-27", "track_name": "Oulu", "race_ids": {"1": 3477744072, "2": 3477744079, "3": 3477744086, "4": 3477744093, "5": 3477744240, "6": 3477744247, "7": 3477744254, "8": 3477744261, "9": 3477744268}, "races_meta": {"1": {"race_number": 1, "race_id": 3477744072, "win_pool_id": 228815964, "kaksari_pool_id": 228815761, "toto_pool_id": null, "toto_pool_name": null, "status": "OFFICIAL", "start_ms": 1798369620000}, "2": {"race_number": 2, "race_id": 3477744079, "win_pool_id": 228815474, "kaksari_pool_id": 228815978, "toto_pool_id": null, "toto_pool_name": null, "status": "OFFICIAL", "start_ms": 1798370820000}, "3": {"race_number": 3, "race_id": 3477744086, "win_pool_id": 228815887, "kaksari_pool_id": 228815488, "toto_pool_id": null, "toto_pool_name": null, "status": "OFFICIAL", "start_ms": 1798372020000}, "4": {"race_number": 4, "race_id": 3477744093, "win_pool_id": 228815901, "kaksari_pool_id": 228816083, "toto_pool_id": 228815502, "toto_pool_name": "Toto4", "status": "OFFICIAL", "start_ms": 1798373400000}, "5": {"race_number": 5, "race_id": 3477744240, "win_pool_id": 228816097, "kaksari_pool_id": 228816223, "toto_pool_id": 228815502, "toto_pool_name": "Toto4", "status": "OPEN", "start_ms": 1798374600000}, "6": {"race_number": 6, "race_id": 3477744247, "win_pool_id": 228815929, "kaksari_pool_id": 228816363, "toto_pool_id": 228815502, "toto_pool_name": "Toto4", "status": "OPEN", "start_ms": 1798375800000}, "7": {"race_number": 7, "race_id": 3477744254, "win_pool_id": 228816125, "kaksari_pool_id": 228816258, "toto_pool_id": 228815502, "toto_pool_name": "Toto4", "status": "OPEN", "start_ms": 1798377000000}, "8": {"race_number": 8, "race_id": 3477744261, "win_pool_id": 228816517, "kaksari_pool_id": 228816272, "toto_pool_id": null, "toto_pool_name": null, "status": "OPEN", "start_ms": 1798377900000}, "9": {"race_number": 9, "race_id": 3477744268, "win_pool_id": 228816153, "kaksari_pool_id": 228816524, "toto_pool_id": null, "toto_pool_name": null, "status": "OPEN", "start_ms": 1798378800000}}, "toto_pools": [{"pool_id": 228815502, "pool_name": "Toto4", "races": [4, 5, 6, 7]}], "win_pools": {"1": 228815964, "2": 228815474, "3": 228815887, "4": 228815901, "5": 228816097, "6": 228815929, "7": 228816125, "8": 228816517, "9": 228816153}, "kaksari_pools": {"1": 228815761, "2": 228815978, "3": 228815488, "4": 228816083, "5": 228816223, "6": 228816363, "7": 228816258, "8": 228816272, "9": 228816524}, "auto_post_weights": {"1": 1.06, "2": 1.12, "3": 1.14, "4": 1.12, "5": 1.07, "6": 0.98, "7": 0.91, "8": 0.85, "9": 0.93, "10": 0.91, "11": 0.88, "12": 0.84}, "volt_post_weights": {"1": 1.12, "2": 1.02, "3": 0.97, "4": 0.9, "5": 0.88, "6": 1.1, "7": 1.11, "8": 0.86, "9": 0.95, "10": 0.94, "11": 0.91, "12": 0.88}, "upset_min_forecast": 15.0, "upset_max_betting": 6.0, "upset_min_signals": 2, "odds_drop_threshold_pct": 25.0, "kaksari_min_prob_pct": 4.0, "kaksari_max_odds_limit": 25.0, "kaksari_min_ev": 1.1, "kaksari_max_picks": 5};
 
     function toggleAccordion(btn) {
       const expanded = btn.getAttribute("aria-expanded") === "true";
@@ -7420,24 +7458,59 @@
       contentEl.innerHTML = `<ul class="kaksari-list">${itemsHtml}</ul>`;
     }
 
-    async function refreshLiveOdds() {
-      const btn = document.getElementById("refresh-odds-btn");
-      const statusEl = document.getElementById("refresh-status");
-      if (btn) btn.disabled = true;
-      if (statusEl) {
-        statusEl.className = "refresh-status";
-        statusEl.textContent = "Päivitetään Toto-peliprosentteja, voittaja- ja kaksarikertoimia...";
+    const FINISHED_STATUSES = new Set(["OFFICIAL", "FINISHED", "CLOSED", "RESULTS", "CANCELLED"]);
+    const globalRunnerData = {};
+    const globalKaksariByRace = {};
+    const totoPoolCache = {};
+    const openingMap = {};
+    let openingLoaded = false;
+
+    function getHelsinkiTodayStr() {
+      try {
+        return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Helsinki" }).format(new Date());
+      } catch (_) {
+        return new Date().toISOString().slice(0, 10);
       }
+    }
 
-      const raceRunnerData = {}; // key: "race-runner" -> { pct, label, odds, openingOdds, scratched }
-      const kaksariByRace = {};  // raceNum -> { "r1-r2": odds }
-      let liveWinOrTotoOk = false;
-      let liveKaksariOk = false;
-      let cacheUsed = false;
-      let cacheTime = "";
+    function isRaceFinished(raceNum) {
+      const meta = (RAVI_CONFIG.races_meta || {})[String(raceNum)] || {};
+      const sec = document.getElementById(`race-${raceNum}`);
+      const status = String(meta.status || sec?.dataset.status || "OPEN").toUpperCase();
+      if (FINISHED_STATUSES.has(status)) return true;
 
-      // Ladataan avauskertoimet staattisesta välimuistista (opening_odds.json)
-      const openingMap = {};
+      const startMs = Number(meta.start_ms || sec?.dataset.startMs || 0);
+      if (startMs > 0 && RAVI_CONFIG.date_str === getHelsinkiTodayStr()) {
+        // Ohitetaan lähdöt, joiden lähtöaika on kulunut yli 5 min sitten
+        if (Date.now() > startMs + 5 * 60 * 1000) return true;
+      }
+      return false;
+    }
+
+    function markRaceFinished(raceNum) {
+      const sec = document.getElementById(`race-${raceNum}`);
+      if (!sec) return;
+      sec.classList.add("race-finished");
+      sec.dataset.status = "FINISHED";
+      const headerDiv = sec.querySelector(".race-header > div");
+      if (headerDiv) {
+        let pill = headerDiv.querySelector(".race-status-pill.finished");
+        if (!pill) {
+          pill = document.createElement("span");
+          pill.className = "race-status-pill finished";
+          pill.textContent = "Ajettu";
+          const h2 = headerDiv.querySelector("h2");
+          if (h2) headerDiv.insertBefore(pill, h2);
+          else headerDiv.appendChild(pill);
+        }
+      }
+      const btn = sec.querySelector(".race-refresh-btn");
+      if (btn) btn.remove();
+    }
+
+    async function ensureOpeningOddsLoaded() {
+      if (openingLoaded) return;
+      openingLoaded = true;
       try {
         const openResp = await fetch("./opening_odds.json?t=" + Date.now(), { cache: "no-store" });
         if (openResp.ok) {
@@ -7447,202 +7520,315 @@
           }
         }
       } catch (_) {}
+    }
 
+    async function ensurePoolIdsDiscovered() {
+      const racesMeta = RAVI_CONFIG.races_meta || {};
+      const missingPools = Object.values(racesMeta).some(m => !m.win_pool_id || !m.kaksari_pool_id);
+      if (!RAVI_CONFIG.card_id || !missingPools) return;
       try {
-        // 0. Varmistetaan kaikkien lähtöjen (1-12) WIN/VOI, KAK/QUINELLA ja monilähtöpelien poolId:t
-        const winPoolsMap = { ...(RAVI_CONFIG.win_pools || {}) };
-        const kakPoolsMap = { ...(RAVI_CONFIG.kaksari_pools || {}) };
-        const totoPoolsList = [...(RAVI_CONFIG.toto_pools || [])];
-        if (RAVI_CONFIG.card_id && (Object.keys(winPoolsMap).length === 0 || Object.keys(kakPoolsMap).length === 0)) {
-          try {
-            const cardPools = await fetchJsonWithCorsFallback(
-              `https://www.veikkaus.fi/api/toto-info/v1/card/${RAVI_CONFIG.card_id}/pools`
-            );
-            const tLabel = { T76: "Toto76", T75: "Toto75", T65: "Toto65", T5: "Toto5", T4: "Toto4" };
-            for (const p of cardPools.collection || []) {
-              const pt = String(p.poolType || "").toUpperCase();
-              const bts = (p.betTypes || []).map(x => String(x).toUpperCase());
-              if (pt === "VOI" || pt === "WIN" || bts.includes("WIN") || bts.includes("VOI")) {
-                for (const rr of p.races || []) {
-                  if (rr.raceNumber && p.poolId) winPoolsMap[String(rr.raceNumber)] = p.poolId;
-                }
-              }
-              if (pt === "KAK" || pt === "QUINELLA" || pt === "QUI" || bts.includes("KAK") || bts.includes("QUINELLA") || String(p.poolName || "").trim().toLowerCase() === "kaksari") {
-                for (const rr of p.races || []) {
-                  if (rr.raceNumber && p.poolId) kakPoolsMap[String(rr.raceNumber)] = p.poolId;
-                }
-              }
-              if (tLabel[pt] && p.poolId && !totoPoolsList.some(tp => tp.pool_id === p.poolId)) {
-                totoPoolsList.push({ pool_id: p.poolId, pool_name: tLabel[pt] });
+        const cardPools = await fetchJsonWithCorsFallback(
+          `https://www.veikkaus.fi/api/toto-info/v1/card/${RAVI_CONFIG.card_id}/pools`
+        );
+        const tLabel = { T76: "Toto76", T75: "Toto75", T65: "Toto65", T5: "Toto5", T4: "Toto4" };
+        const priority = { T76: 5, T75: 4, T65: 3, T5: 2, T4: 1 };
+        for (const p of cardPools.collection || []) {
+          const pt = String(p.poolType || "").toUpperCase();
+          const bts = (p.betTypes || []).map(x => String(x).toUpperCase());
+          const pid = p.poolId;
+          if (!pid) continue;
+          for (const rr of p.races || []) {
+            const rkey = String(rr.raceNumber || "");
+            if (!rkey || !racesMeta[rkey]) continue;
+            if (pt === "VOI" || pt === "WIN" || bts.includes("WIN") || bts.includes("VOI")) {
+              racesMeta[rkey].win_pool_id = pid;
+            }
+            if (pt === "KAK" || pt === "QUINELLA" || pt === "QUI" || bts.includes("KAK") || bts.includes("QUINELLA") || String(p.poolName || "").trim().toLowerCase() === "kaksari") {
+              racesMeta[rkey].kaksari_pool_id = pid;
+            }
+            if (tLabel[pt]) {
+              const curPri = racesMeta[rkey]._toto_pri || 0;
+              if (priority[pt] >= curPri) {
+                racesMeta[rkey]._toto_pri = priority[pt];
+                racesMeta[rkey].toto_pool_id = pid;
+                racesMeta[rkey].toto_pool_name = tLabel[pt];
               }
             }
-          } catch (_) {}
+          }
         }
-
-        // 1. Haetaan monilähtöpelien (Toto4/5/65/75/76) peliprosentit rinnakkain
-        await Promise.all(
-          totoPoolsList.map(async tp => {
-            const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${tp.pool_id}/odds`;
-            try {
-              const data = await fetchJsonWithCorsFallback(apiUrl);
-              for (const item of data.odds || []) {
-                const key = `${item.raceNumber}-${item.runnerNumber}`;
-                const pct = item.percentage !== undefined ? Number(item.percentage) / 100.0 : null;
-                const rawWin = item.winProbable ?? item.probableOdds ?? item.probable;
-                const winOdds = rawWin ? (Number(rawWin) >= 100 ? Number(rawWin) / 100.0 : Number(rawWin)) : null;
-                const openVal = openingMap[String(item.raceNumber)]?.[String(item.runnerNumber)] || null;
-                raceRunnerData[key] = {
-                  pct,
-                  label: tp.pool_name,
-                  odds: winOdds,
-                  openingOdds: openVal,
-                  scratched: Boolean(item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER")
-                };
-              }
-              liveWinOrTotoOk = true;
-            } catch (_) {}
-          })
-        );
-
-        // 2. Haetaan Voittaja-pelin (WIN/VOI) kertoimet KAIKKIIN ravipäivän lähtöihin (Lähdöt 1-12) rinnakkain
-        await Promise.all(
-          Object.entries(winPoolsMap).map(async ([raceNum, winPoolId]) => {
-            const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${winPoolId}/odds`;
-            try {
-              const data = await fetchJsonWithCorsFallback(apiUrl);
-              for (const item of data.odds || []) {
-                const key = `${raceNum}-${item.runnerNumber}`;
-                const rawOdd = item.probableOdds ?? item.probable ?? item.odds;
-                const odds = rawOdd && Number(rawOdd) > 0
-                  ? (Number(rawOdd) >= 100 ? Number(rawOdd) / 100.0 : Number(rawOdd))
-                  : null;
-                const openVal = openingMap[String(raceNum)]?.[String(item.runnerNumber)] || null;
-                const isScr = Boolean(item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER");
-                if (raceRunnerData[key]) {
-                  if (odds) raceRunnerData[key].odds = odds;
-                  if (openVal) raceRunnerData[key].openingOdds = openVal;
-                  if (isScr) raceRunnerData[key].scratched = true;
-                } else {
-                  const impliedPct = odds && odds > 0 ? (100.0 / odds) : null;
-                  raceRunnerData[key] = {
-                    pct: impliedPct,
-                    label: "Voittaja",
-                    odds,
-                    openingOdds: openVal,
-                    scratched: isScr
-                  };
-                }
-              }
-              liveWinOrTotoOk = true;
-            } catch (_) {}
-          })
-        );
-
-        // 3. Haetaan Kaksari-pelin (KAK / QUINELLA) tarkat yhdistelmäkertoimet omasta pool/{poolId}/odds-osoitteesta
-        await Promise.all(
-          Object.entries(kakPoolsMap).map(async ([raceNum, kakPoolId]) => {
-            const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${kakPoolId}/odds`;
-            try {
-              const data = await fetchJsonWithCorsFallback(apiUrl);
-              const pairMap = {};
-              for (const item of data.odds || []) {
-                if (item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER") continue;
-                if (item.amount !== undefined && Number(item.amount) <= 0) continue;
-                let r1 = parseInt(item.runnerNumber1 || 0, 10);
-                let r2 = parseInt(item.runnerNumber2 || 0, 10);
-                if ((!r1 || !r2) && typeof item.combination === "string" && item.combination.includes("-")) {
-                  const parts = item.combination.split("-");
-                  r1 = parseInt(parts[0], 10) || 0;
-                  r2 = parseInt(parts[1], 10) || 0;
-                }
-                const rawOdd = item.probableOdds ?? item.probable ?? item.odds;
-                if (r1 > 0 && r2 > 0 && rawOdd && Number(rawOdd) > 0) {
-                  const a = Math.min(r1, r2);
-                  const b = Math.max(r1, r2);
-                  pairMap[`${a}-${b}`] = Number(rawOdd) >= 100 ? Number(rawOdd) / 100.0 : Number(rawOdd);
-                }
-              }
-              kaksariByRace[String(raceNum)] = pairMap;
-              liveKaksariOk = true;
-            } catch (_) {}
-          })
-        );
       } catch (_) {}
+    }
 
-      // 4. Varalla paikallinen/GitHub Pagesin toto_odds.json
-      if (!liveWinOrTotoOk || !liveKaksariOk) {
+    function updateUpsetCounter() {
+      let upsetCount = 0;
+      document.querySelectorAll(".horse-card.is-upset:not(.scratched)").forEach(() => {
+        upsetCount += 1;
+      });
+      const pill = document.getElementById("upset-summary-pill");
+      if (pill) pill.textContent = `Yllättäjiä: ${upsetCount}`;
+    }
+
+    async function fetchAndRenderRace(raceNum, forceFreshToto = false) {
+      const rkey = String(raceNum);
+      const meta = (RAVI_CONFIG.races_meta || {})[rkey] || {};
+      const tasks = [];
+      let anyLiveOk = false;
+
+      // 1. Monilähtöpeli (Toto4/5/65/75/76) – käytetään muistivälimuistia saman poolin muille lähdöille
+      if (meta.toto_pool_id) {
+        tasks.push((async () => {
+          let data = (!forceFreshToto && totoPoolCache[meta.toto_pool_id]) || null;
+          if (!data) {
+            const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${meta.toto_pool_id}/odds`;
+            data = await fetchJsonWithCorsFallback(apiUrl);
+            totoPoolCache[meta.toto_pool_id] = data;
+          }
+          for (const item of data.odds || []) {
+            if (String(item.raceNumber) !== rkey) continue;
+            const key = `${rkey}-${item.runnerNumber}`;
+            const pct = item.percentage !== undefined ? Number(item.percentage) / 100.0 : null;
+            const rawWin = item.winProbable ?? item.probableOdds ?? item.probable;
+            const winOdds = rawWin ? (Number(rawWin) >= 100 ? Number(rawWin) / 100.0 : Number(rawWin)) : null;
+            const openVal = openingMap[rkey]?.[String(item.runnerNumber)] || null;
+            const prev = globalRunnerData[key] || {};
+            globalRunnerData[key] = {
+              pct,
+              label: meta.toto_pool_name || "Toto",
+              odds: prev.odds || winOdds,
+              openingOdds: openVal || prev.openingOdds || null,
+              scratched: Boolean(prev.scratched || item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER")
+            };
+          }
+          anyLiveOk = true;
+        })().catch(() => {}));
+      }
+
+      // 2. Voittaja-pelin (WIN/VOI) tuoreet kertoimet
+      if (meta.win_pool_id) {
+        tasks.push((async () => {
+          const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${meta.win_pool_id}/odds`;
+          const data = await fetchJsonWithCorsFallback(apiUrl);
+          for (const item of data.odds || []) {
+            const key = `${rkey}-${item.runnerNumber}`;
+            const rawOdd = item.probableOdds ?? item.probable ?? item.odds;
+            const odds = rawOdd && Number(rawOdd) > 0
+              ? (Number(rawOdd) >= 100 ? Number(rawOdd) / 100.0 : Number(rawOdd))
+              : null;
+            const openVal = openingMap[rkey]?.[String(item.runnerNumber)] || null;
+            const isScr = Boolean(item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER");
+            if (globalRunnerData[key]) {
+              if (odds) globalRunnerData[key].odds = odds;
+              if (openVal) globalRunnerData[key].openingOdds = openVal;
+              if (isScr) globalRunnerData[key].scratched = true;
+            } else {
+              const impliedPct = odds && odds > 0 ? (100.0 / odds) : null;
+              globalRunnerData[key] = {
+                pct: impliedPct,
+                label: "Voittaja",
+                odds,
+                openingOdds: openVal,
+                scratched: isScr
+              };
+            }
+          }
+          anyLiveOk = true;
+        })().catch(() => {}));
+      }
+
+      // 3. Kaksari-pelin (KAK / QUINELLA) tarkat yhdistelmäkertoimet
+      if (meta.kaksari_pool_id) {
+        tasks.push((async () => {
+          const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${meta.kaksari_pool_id}/odds`;
+          const data = await fetchJsonWithCorsFallback(apiUrl);
+          const pairMap = {};
+          for (const item of data.odds || []) {
+            if (item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER") continue;
+            if (item.amount !== undefined && Number(item.amount) <= 0) continue;
+            let r1 = parseInt(item.runnerNumber1 || 0, 10);
+            let r2 = parseInt(item.runnerNumber2 || 0, 10);
+            if ((!r1 || !r2) && typeof item.combination === "string" && item.combination.includes("-")) {
+              const parts = item.combination.split("-");
+              r1 = parseInt(parts[0], 10) || 0;
+              r2 = parseInt(parts[1], 10) || 0;
+            }
+            const rawOdd = item.probableOdds ?? item.probable ?? item.odds;
+            if (r1 > 0 && r2 > 0 && rawOdd && Number(rawOdd) > 0) {
+              const a = Math.min(r1, r2);
+              const b = Math.max(r1, r2);
+              pairMap[`${a}-${b}`] = Number(rawOdd) >= 100 ? Number(rawOdd) / 100.0 : Number(rawOdd);
+            }
+          }
+          globalKaksariByRace[rkey] = pairMap;
+          anyLiveOk = true;
+        })().catch(() => {}));
+      }
+
+      await Promise.all(tasks);
+
+      // Päivitetään heti kyseisen lähdön DOM (poisjäännit, kertoimet, Harville Kaksari)
+      const hasRaceData = Object.keys(globalRunnerData).some(k => k.startsWith(`${rkey}-`));
+      if (hasRaceData) {
+        rescaleRaceForecasts(rkey, globalRunnerData);
+        document.querySelectorAll(`.horse-card[data-race="${rkey}"][data-runner]`).forEach(cardEl => {
+          const upd = globalRunnerData[`${rkey}-${cardEl.dataset.runner}`];
+          if (upd) {
+            applyRunnerUpdate(cardEl, upd.pct, upd.label, upd.odds, upd.openingOdds, upd.scratched);
+          }
+        });
+        updateRaceKaksari(rkey, globalKaksariByRace[rkey] || {});
+        updateUpsetCounter();
+      }
+      return anyLiveOk;
+    }
+
+    async function refreshSingleRace(raceNum, btnEl) {
+      const statusEl = document.getElementById("refresh-status");
+      if (btnEl) btnEl.disabled = true;
+      await ensureOpeningOddsLoaded();
+      await ensurePoolIdsDiscovered();
+      const ok = await fetchAndRenderRace(raceNum, true);
+      if (btnEl) btnEl.disabled = false;
+      if (statusEl) {
+        const nowStr = new Date().toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" });
+        if (ok) {
+          statusEl.className = "refresh-status ok";
+          statusEl.textContent = `Lähtö L${raceNum} päivitetty klo ${nowStr} (Veikkaus Live)`;
+        } else {
+          statusEl.className = "refresh-status err";
+          statusEl.textContent = `Virhe lähdön L${raceNum} päivityksessä – tarkista yhteys.`;
+        }
+      }
+    }
+
+    async function refreshLiveOdds() {
+      const btn = document.getElementById("refresh-odds-btn");
+      const statusEl = document.getElementById("refresh-status");
+      if (btn) btn.disabled = true;
+      if (statusEl) {
+        statusEl.className = "refresh-status";
+        statusEl.textContent = "Tarkistetaan lähtöjen tila ja seuraava lähtö...";
+      }
+
+      Object.keys(totoPoolCache).forEach(k => delete totoPoolCache[k]);
+      await ensureOpeningOddsLoaded();
+
+      // 0. Haetaan lähtöjen tuoreet tilat (OFFICIAL/FINISHED/CLOSED/OPEN) ja ohitetaan jo ajetut lähdöt
+      const racesMeta = RAVI_CONFIG.races_meta || {};
+      if (RAVI_CONFIG.card_id) {
         try {
-          const resp = await fetch("./toto_odds.json?t=" + Date.now(), { cache: "no-store" });
-          if (resp.ok) {
-            const cached = await resp.json();
-            cacheUsed = true;
-            cacheTime = cached.updated_at || "";
-            for (const [raceNum, rObj] of Object.entries(cached.races || {})) {
-              if (!kaksariByRace[raceNum] && rObj.kaksari_odds && Object.keys(rObj.kaksari_odds).length > 0) {
-                kaksariByRace[raceNum] = rObj.kaksari_odds;
-              }
-              if (!liveWinOrTotoOk) {
-                for (const [runnerNum, runner] of Object.entries(rObj.runners || {})) {
-                  const key = `${raceNum}-${runnerNum}`;
-                  if (raceRunnerData[key]) continue;
-                  const hasToto = runner.toto_pool_name && runner.toto_pool_pct !== null && runner.toto_pool_pct !== undefined;
-                  const winOdds = runner.win_odds || null;
-                  const impliedPct = winOdds && winOdds > 0 ? (100.0 / Number(winOdds)) : Number(runner.betting_share_pct || 0);
-                  raceRunnerData[key] = {
-                    pct: hasToto ? Number(runner.toto_pool_pct) : impliedPct,
-                    label: hasToto ? runner.toto_pool_name : "Voittaja",
-                    odds: winOdds,
-                    openingOdds: runner.opening_win_odds || null,
-                    scratched: Boolean(runner.scratched)
-                  };
-                }
-              }
+          const racesResp = await fetchJsonWithCorsFallback(
+            `https://www.veikkaus.fi/api/toto-info/v1/card/${RAVI_CONFIG.card_id}/races`
+          );
+          for (const r of racesResp.collection || []) {
+            const rkey = String(r.number || r.raceNumber || "");
+            if (rkey && racesMeta[rkey]) {
+              racesMeta[rkey].status = String(r.raceStatus || r.status || racesMeta[rkey].status || "OPEN").toUpperCase();
+              if (r.startTime) racesMeta[rkey].start_ms = Number(r.startTime);
             }
           }
         } catch (_) {}
       }
 
-      if (Object.keys(raceRunnerData).length > 0) {
-        const raceNums = new Set();
-        document.querySelectorAll(".horse-card[data-race]").forEach(el => raceNums.add(el.dataset.race));
-        raceNums.forEach(rn => rescaleRaceForecasts(rn, raceRunnerData));
-
-        let upsetCount = 0;
-        document.querySelectorAll(".horse-card[data-race][data-runner]").forEach(cardEl => {
-          const key = `${cardEl.dataset.race}-${cardEl.dataset.runner}`;
-          const upd = raceRunnerData[key];
-          if (upd) {
-            if (applyRunnerUpdate(cardEl, upd.pct, upd.label, upd.odds, upd.openingOdds, upd.scratched)) {
-              upsetCount += 1;
-            }
-          } else if (cardEl.classList.contains("is-upset")) {
-            upsetCount += 1;
-          }
-        });
-
-        // Päivitetään Kaksari-ylikertoimet jokaiselle lähdölle Harvillen kaavalla
-        raceNums.forEach(rn => {
-          updateRaceKaksari(rn, kaksariByRace[rn] || {});
-        });
-
-        const pill = document.getElementById("upset-summary-pill");
-        if (pill) pill.textContent = `Yllättäjiä: ${upsetCount}`;
-        if (statusEl) {
-          const nowStr = new Date().toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" });
-          if (liveWinOrTotoOk && liveKaksariOk) {
-            statusEl.className = "refresh-status ok";
-            statusEl.textContent = `Päivitetty klo ${nowStr} (Veikkaus Live)`;
-          } else if (liveWinOrTotoOk || liveKaksariOk) {
-            statusEl.className = "refresh-status warn";
-            statusEl.textContent = `Osittain päivitetty klo ${nowStr} (varalla välimuisti ${cacheTime})`;
-          } else {
-            statusEl.className = "refresh-status warn";
-            statusEl.textContent = `Veikkauksen rajapinta ei vastannut – käytetään välimuistia (${cacheTime || nowStr})`;
-          }
+      const allRaceNums = Object.keys(racesMeta).map(n => parseInt(n, 10)).sort((a, b) => a - b);
+      const openRaces = [];
+      for (const rn of allRaceNums) {
+        if (isRaceFinished(rn)) {
+          markRaceFinished(rn); // Ei API-kutsuja ajetuille lähdöille!
+        } else {
+          openRaces.push(rn);
         }
-      } else if (statusEl) {
-        statusEl.className = "refresh-status err";
-        statusEl.textContent = "Virhe: Veikkauksen rajapinta ei vastaa juuri nyt. Kokeile hetken kuluttua uudelleen.";
+      }
+
+      if (openRaces.length === 0) {
+        if (statusEl) {
+          statusEl.className = "refresh-status warn";
+          statusEl.textContent = "Kaikki päivän lähdöt on jo ajettu.";
+        }
+        if (btn) btn.disabled = false;
+        return;
+      }
+
+      await ensurePoolIdsDiscovered();
+
+      // Järjestetään avoimet lähdöt lähtöajan mukaan: ensimmäinen on seuraavaksi starttaava lähtö
+      openRaces.sort((a, b) => {
+        const ma = (racesMeta[String(a)]?.start_ms) || 0;
+        const mb = (racesMeta[String(b)]?.start_ms) || 0;
+        return (ma - mb) || (a - b);
+      });
+
+      const nextRace = openRaces[0];
+      const remainingRaces = openRaces.slice(1);
+
+      // PRIORITEETTI 1: Haetaan VAIN seuraavaksi starttaava lähtö heti
+      const nextOk = await fetchAndRenderRace(nextRace, true);
+      const nowTime = () => new Date().toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" });
+
+      if (nextOk && statusEl) {
+        statusEl.className = "refresh-status ok";
+        statusEl.textContent = remainingRaces.length > 0
+          ? `Seuraava lähtö (L${nextRace}) päivitetty klo ${nowTime()} – ladataan loput lähdöt taustalla...`
+          : `Seuraava lähtö (L${nextRace}) päivitetty klo ${nowTime()} (Veikkaus Live)`;
+      }
+
+      // PRIORITEETTI 2: Loput tulevat lähdöt taustalla porrastetusti (2 lähtöä kerrallaan)
+      let bgOk = false;
+      for (let i = 0; i < remainingRaces.length; i += 2) {
+        await new Promise(resolve => setTimeout(resolve, 40));
+        const batch = remainingRaces.slice(i, i + 2);
+        const results = await Promise.all(batch.map(rn => fetchAndRenderRace(rn, false)));
+        if (results.some(Boolean)) bgOk = true;
+      }
+
+      // Jos suora live-haku epäonnistui, haetaan avoimille lähdöille paikallinen toto_odds.json varalta
+      let cacheTime = "";
+      if (!nextOk && !bgOk) {
+        try {
+          const resp = await fetch("./toto_odds.json?t=" + Date.now(), { cache: "no-store" });
+          if (resp.ok) {
+            const cached = await resp.json();
+            cacheTime = cached.updated_at || "";
+            for (const rn of openRaces) {
+              const rkey = String(rn);
+              const rObj = (cached.races || {})[rkey];
+              if (!rObj) continue;
+              if (rObj.kaksari_odds) globalKaksariByRace[rkey] = rObj.kaksari_odds;
+              for (const [runnerNum, runner] of Object.entries(rObj.runners || {})) {
+                const key = `${rkey}-${runnerNum}`;
+                const hasToto = runner.toto_pool_name && runner.toto_pool_pct !== null && runner.toto_pool_pct !== undefined;
+                const winOdds = runner.win_odds || null;
+                const impliedPct = winOdds && winOdds > 0 ? (100.0 / Number(winOdds)) : Number(runner.betting_share_pct || 0);
+                globalRunnerData[key] = {
+                  pct: hasToto ? Number(runner.toto_pool_pct) : impliedPct,
+                  label: hasToto ? runner.toto_pool_name : "Voittaja",
+                  odds: winOdds,
+                  openingOdds: runner.opening_win_odds || null,
+                  scratched: Boolean(runner.scratched)
+                };
+              }
+              rescaleRaceForecasts(rkey, globalRunnerData);
+              document.querySelectorAll(`.horse-card[data-race="${rkey}"][data-runner]`).forEach(cardEl => {
+                const upd = globalRunnerData[`${rkey}-${cardEl.dataset.runner}`];
+                if (upd) applyRunnerUpdate(cardEl, upd.pct, upd.label, upd.odds, upd.openingOdds, upd.scratched);
+              });
+              updateRaceKaksari(rkey, globalKaksariByRace[rkey] || {});
+            }
+            updateUpsetCounter();
+          }
+        } catch (_) {}
+      }
+
+      if (statusEl) {
+        if (nextOk || bgOk) {
+          statusEl.className = "refresh-status ok";
+          statusEl.textContent = `Kaikki tulevat lähdöt päivitetty klo ${nowTime()} (seuraava: L${nextRace}, Veikkaus Live)`;
+        } else if (cacheTime) {
+          statusEl.className = "refresh-status warn";
+          statusEl.textContent = `Veikkauksen rajapinta ei vastannut – käytetään välimuistia (${cacheTime})`;
+        } else {
+          statusEl.className = "refresh-status err";
+          statusEl.textContent = "Virhe: Veikkauksen rajapinta ei vastaa juuri nyt. Kokeile hetken kuluttua uudelleen.";
+        }
       }
 
       if (btn) btn.disabled = false;

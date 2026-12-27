@@ -140,6 +140,9 @@ class TestRaviavustaja(unittest.TestCase):
         report.race_analyses[0].analyses[0].win_odds = 8.5
         report.race_analyses[0].analyses[0].odds_drop_pct = 29.2
         report.race_analyses[0].analyses[0].is_odds_dropping = True
+        # Lähtö 1 on ajettu (OFFICIAL), Lähtö 2 on avoin (OPEN)
+        report.race_analyses[0].race.race_status = "OFFICIAL"
+        report.race_analyses[1].race.race_status = "OPEN"
         # Lähtö 2 ei kuulu monilähtöpeliin -> näytetään kerroin ja 100/kerroin (impl. 25.0 %)
         report.race_analyses[1].analyses[0].win_odds = 4.0
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -150,6 +153,12 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertIn("KERROIN LASKUSSA", content)
             self.assertIn("Kerroin: 8.50", content)
             self.assertIn("Kerroin: 4.00 (impl. 25.0 %)", content)
+            self.assertIn("Ajettu", content)
+            self.assertIn("race-finished", content)
+            self.assertIn("refreshSingleRace(2, this)", content)
+            self.assertNotIn("refreshSingleRace(1, this)", content)
+            self.assertIn("isRaceFinished", content)
+            self.assertIn("fetchAndRenderRace", content)
             self.assertIn("toggleAccordion", content)
             self.assertIn("Taukoanalyysi", content)
             self.assertIn("Kengitys &amp; varusteet", content)

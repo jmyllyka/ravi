@@ -119,6 +119,8 @@ def _write_toto_odds_json(report: Any, target_path: Path) -> None:
             "kaksari_odds": r.kaksari_odds,
             "toto_pool_name": r.toto_pool_name,
             "toto_pool_id": r.toto_pool_id,
+            "race_status": r.race_status,
+            "start_timestamp_ms": r.start_timestamp_ms,
             "runners": runners_payload,
         }
 

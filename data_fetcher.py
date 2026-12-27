@@ -376,6 +376,13 @@ class VeikkausTotoClient:
             )
             distance_m = int(r_raw.get("distance") or 2100)
             start_time = _format_start_time(r_raw.get("startTime"))
+            raw_start_ts = r_raw.get("startTime")
+            start_timestamp_ms = (
+                int(raw_start_ts)
+                if isinstance(raw_start_ts, (int, float)) and raw_start_ts > 1_000_000_000
+                else None
+            )
+            race_status = str(r_raw.get("raceStatus") or r_raw.get("status") or "OPEN").upper()
             raw_prize = int(r_raw.get("firstPrize") or 200000)
             prize_eur = raw_prize // 100 if raw_prize >= 20000 else raw_prize
 
@@ -505,6 +512,8 @@ class VeikkausTotoClient:
                     kaksari_odds=kaksari_odds,
                     toto_pool_name=toto_pool_name,
                     toto_pool_id=toto_pool_id,
+                    race_status=race_status,
+                    start_timestamp_ms=start_timestamp_ms,
                     runners=runners,
                 )
             )

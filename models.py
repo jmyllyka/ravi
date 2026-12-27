@@ -112,6 +112,8 @@ class Race:
     kaksari_odds: Dict[str, float] = field(default_factory=dict)  # "r1-r2" -> kerroin
     toto_pool_name: Optional[str] = None
     toto_pool_id: Optional[int] = None
+    race_status: str = "OPEN"  # OPEN, CLOSED, OFFICIAL, FINISHED, CANCELLED
+    start_timestamp_ms: Optional[int] = None
 
 
 @dataclass
