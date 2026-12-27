@@ -66,6 +66,23 @@ NOVICE_COLDBLOOD_SPECIALIST_DRIVERS: Dict[str, float] = {
     "tino keväänranta": 0.10,    # 26.9 % Top-2, 19.2 % Voitto
 }
 
+# Kotialueen radat spesialisteille (365 pv: kotialueella voitto-% +8.0 %-yks. suurempi kuin vieraissa)
+NOVICE_COLDBLOOD_HOME_REGIONS: Dict[str, set[str]] = {
+    "tuomas pakkanen": {"Kuopio", "Ylivieska", "Joensuu", "Mikkeli", "Kaustinen", "Kajaani", "Killeri"},
+    "teemu okkolin": {"Jokimaa", "Kouvola", "Lappeenranta", "Mikkeli", "Vermo"},
+    "hannu torvinen": {"Jokimaa", "Vermo", "Forssa", "Teivo", "Kouvola"},
+    "jani ruotsalainen": {"Kuopio", "Joensuu", "Mikkeli", "Killeri", "Kajaani"},
+    "niko riekkinen": {"Kuopio", "Joensuu", "Mikkeli", "Killeri", "Kajaani"},
+    "ville koivisto": {"Seinäjoki", "Pori", "Teivo", "Forssa", "Metsämäki"},
+    "henri bollström": {"Vermo", "Jokimaa", "Kouvola", "Forssa", "Teivo", "Killeri"},
+    "jere kiveinen": {"Metsämäki", "Forssa", "Pori", "Teivo"},
+    "santtu raitala": {"Oulu", "Ylivieska", "Kaustinen", "Seinäjoki", "Killeri"},
+    "olli koivunen": {"Metsämäki", "Forssa", "Pori", "Teivo"},
+    "tapio perttunen": {"Jokimaa", "Kouvola", "Mikkeli", "Lappeenranta", "Vermo"},
+    "ari moilanen": {"Vermo", "Jokimaa", "Forssa", "Kouvola", "Teivo"},
+    "tino keväänranta": {"Vermo", "Forssa", "Jokimaa", "Kouvola", "Teivo"},
+}
+
 
 def classify_race_segment(race_name: str) -> Tuple[str, str]:
     """Luokittele lähtö rodun (coldblood/warmblood) ja sarjatason (novice/mid/experienced) mukaan."""
@@ -878,6 +895,15 @@ def analyze_race(
         gallop_rate = (gallop_cnt / len(recent_starts)) if recent_starts else 0.0
         drv_norm = re.sub(r"\s+", " ", (horse.driver.name or "").strip().lower())
         sh_spec_bonus = NOVICE_COLDBLOOD_SPECIALIST_DRIVERS.get(drv_norm, 0.0) if (tier_code == "novice" and breed_code == "coldblood") else 0.0
+        sh_home_region_bonus = (
+            0.06
+            if (
+                tier_code == "novice"
+                and breed_code == "coldblood"
+                and track.name in NOVICE_COLDBLOOD_HOME_REGIONS.get(drv_norm, set())
+            )
+            else 0.0
+        )
 
         if tier_code == "novice":
             if sh_spec_bonus > 0:
@@ -886,6 +912,10 @@ def analyze_race(
                 signals.append("SH-aloittelijaspesialisti")
             elif f_home_drv.score >= 0.12:
                 f_home_drv.score = round(f_home_drv.score + 0.05, 3)
+
+            if sh_home_region_bonus > 0:
+                f_home_drv.score = round(f_home_drv.score + sh_home_region_bonus, 3)
+                f_home_drv.summary += f" Kotialueen etu ({track.name}, {sh_home_region_bonus:+.2f})."
 
             has_api_km = any(ps.km_time_sec is not None for ps in recent_starts)
             if breed_code == "coldblood":
@@ -904,6 +934,7 @@ def analyze_race(
         has_novice_edge = (
             f_home_drv.score > 0.05
             or sh_spec_bonus > 0
+            or sh_home_region_bonus > 0
             or (comment_score is not None and comment_score >= 1)
         )
         raw_score = sum(f.score for f in factors.values())

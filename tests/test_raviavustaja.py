@@ -632,6 +632,18 @@ class TestRaviavustaja(unittest.TestCase):
         h1_res = next(a for a in ra.analyses if a.program_number == 1)
         self.assertIn("SH-aloittelijaspesialisti", h1_res.positive_signals)
         self.assertIn("puhdas ravaaja", h1_res.positive_signals)
+        self.assertIn("Kotialueen etu", h1_res.factors["home_driver"].summary)
+        # Varmistetaan Tuomas Pakkasen +0.06 kotialue-etu (Kuopio vs Oulu)
+        tp = HorseEntry(1, "Pakkanen-Testi", 4, "Kuopio", DriverStats("Tuomas Pakkanen", 500, 50, 150, 0, 0, 0), trainer="Muu", post_position=1, betting_share_pct=8.0, win_odds=10.0)
+        tp_race = Race(1, "Kylmäveriset ryhmäajo 2100 m enintään 2000 e.", "18:00", 2100, "auto", 1000, "Kuopio", [tp])
+        ra_tp_home = analyze_race(tp_race, RaceCard("2026-12-27", "Kuopio", "KU", w, [tp_race]))
+        tp_race_away = Race(1, "Kylmäveriset ryhmäajo 2100 m enintään 2000 e.", "18:00", 2100, "auto", 1000, "Oulu", [tp])
+        ra_tp_away = analyze_race(tp_race_away, RaceCard("2026-12-27", "Oulu", "O", w, [tp_race_away]))
+        self.assertAlmostEqual(
+            ra_tp_home.analyses[0].factors["home_driver"].score - ra_tp_away.analyses[0].factors["home_driver"].score,
+            0.06,
+            places=3,
+        )
         # Yllätys-Kaksari poimii alipelatun parin 1-2 ilman >=25 % ankkurivaatimusta
         self.assertTrue(any(p.runner1 == 1 and p.runner2 == 2 for p in ra.kaksari_value_picks))
 
