@@ -15,7 +15,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from auto_calibrate import run_monthly_calibration  # noqa: E402
-from analyzer import analyze_race, analyze_race_card, compute_kaksari_value_picks  # noqa: E402
+from analyzer import (  # noqa: E402
+    NOVICE_WARNING_TEXT,
+    analyze_race,
+    analyze_race_card,
+    classify_race_segment,
+    compute_kaksari_value_picks,
+)
 from backtest import (  # noqa: E402
     BacktestRaceRecord,
     RaceOutcome,
@@ -554,6 +560,37 @@ class TestRaviavustaja(unittest.TestCase):
             # Saman kuukauden toinen kutsu ei tee muutosta (monthly_once=True)
             res2 = run_monthly_calibration(history_path=hist_path, weights_path=weights_path, min_races=20, monthly_once=True)
             self.assertFalse(res2.updated)
+
+    def test_breed_and_novice_segment_weights_and_warning(self) -> None:
+        self.assertEqual(classify_race_segment("Lämminveriset ryhmäajo 2140 m enintään 1500 e."), ("warmblood", "novice"))
+        self.assertEqual(classify_race_segment("Kylmäveriset tasoitusajo 2100 m p. 45 000e"), ("coldblood", "experienced"))
+
+        w = WeatherInfo("Vermo", 60.2, 24.8, 12.0, 0.0, 12.0, 12.0, 0.0, 2.0, "Pouta", "hyvä", "Hyvä")
+        h1 = HorseEntry(
+            program_number=1,
+            name="Aloittelija-Alfa",
+            age=3,
+            home_track="Vermo",
+            driver=DriverStats("Huippukuski", 1000, 220, 500, 300, 75, 160),
+            post_position=2,
+            betting_share_pct=15.0,
+            win_odds=5.0,
+            past_starts=[],
+        )
+        race = Race(1, "Lämminveriset ryhmäajo 2140 m enintään 2000 e.", "18:00", 2140, "auto", 1000, "Vermo", [h1])
+        cmap = {(1, 1): CommentAnalysis(1, 1, "Aloittelija-Alfa", "Valmentaja", "Hyvä treeni", "Hyvä viimeistely", 2, "test")}
+        card = RaceCard("2026-12-27", "Vermo", "H", w, [race])
+        ra = analyze_race(race, card, comment_map=cmap)
+        self.assertTrue(ra.is_novice_race)
+        self.assertEqual(ra.uncertainty_warning, NOVICE_WARNING_TEXT)
+        self.assertEqual(ra.segment_breed, "Lämminveriset")
+        self.assertEqual(ra.segment_tier, "Aloittelijat")
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out = generate_web_report(build_daily_report(card, [ra]), Path(tmp_dir) / "index.html")
+            html = out.read_text(encoding="utf-8")
+            self.assertIn(NOVICE_WARNING_TEXT, html)
+            self.assertIn("badge-novice-warn", html)
 
 
 if __name__ == "__main__":

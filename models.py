@@ -197,6 +197,10 @@ class RaceAnalysis:
     race: Race
     analyses: List[HorseAnalysis] = field(default_factory=list)
     kaksari_value_picks: List[KaksariPairAnalysis] = field(default_factory=list)
+    segment_breed: str = ""
+    segment_tier: str = ""
+    is_novice_race: bool = False
+    uncertainty_warning: str = ""
 
 
 @dataclass

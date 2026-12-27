@@ -232,9 +232,15 @@ def _render_kaksari_box(ra: RaceAnalysis) -> str:
     else:
         body = '<p class="kaksari-empty">Ei selviä Kaksari-ylikertoimia tällä hetkellä</p>'
 
+    warn_banner = (
+        f'<div class="novice-warning">⚠ {_esc(ra.uncertainty_warning)} (painotettu ohjastajaa ja tallikommentteja)</div>'
+        if ra.is_novice_race and ra.uncertainty_warning
+        else ""
+    )
     return f"""
       <div class="kaksari-box" id="kaksari-panel-{ra.race.race_number}">
         <div class="kaksari-title">Kaksari-ylikertoimet <span class="kaksari-names">(Ankkuri ≥ 25 %, Tod.näk ≥ 10 %, EV ≥ 1.10, max 2)</span></div>
+        {warn_banner}
         <div class="kaksari-content">{body}</div>
       </div>
     """
@@ -269,11 +275,21 @@ def _render_race_section(ra: RaceAnalysis) -> str:
     rows_html = "\n".join(_render_horse_row(h, race.start_method) for h in ordered_runners)
     kaksari_html = _render_kaksari_box(ra)
 
+    novice_pill = (
+        f'<span class="badge-novice-warn">⚠ {_esc(ra.uncertainty_warning)}</span>'
+        if ra.is_novice_race and ra.uncertainty_warning
+        else ""
+    )
+    seg_pill = (
+        f'<span class="segment-pill">{_esc(ra.segment_breed)} · {_esc(ra.segment_tier)}</span>'
+        if ra.segment_breed and ra.segment_tier
+        else ""
+    )
     return f"""
     <section class="race-section{finished_cls}" id="race-{race.race_number}" data-race="{race.race_number}" data-status="{_esc(race.race_status)}" data-start-ms="{start_ms_attr}">
       <header class="race-header">
         <div>
-          <span class="race-tag">Lähtö {race.race_number}</span> {toto_tag} {status_pill}
+          <span class="race-tag">Lähtö {race.race_number}</span> {toto_tag} {status_pill} {seg_pill} {novice_pill}
           <h2>{_esc(race.name)}</h2>
         </div>
         <div class="race-meta">
@@ -849,6 +865,37 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       margin: 0;
       font-size: 0.82rem;
       color: var(--muted);
+    }}
+    .segment-pill {{
+      display: inline-block;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.14rem 0.45rem;
+      border-radius: 999px;
+      margin-left: 0.25rem;
+    }}
+    .badge-novice-warn {{
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      margin-left: 0.25rem;
+    }}
+    .novice-warning {{
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      border-radius: 6px;
+      padding: 0.38rem 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 0.45rem;
     }}
 
     @media (max-width: 780px) {{

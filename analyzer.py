@@ -6,7 +6,8 @@ import math
 from datetime import datetime
 import json
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+import re
+from typing import Any, Dict, List, Optional, Tuple
 
 from models import (
     FactorDetail,
@@ -34,6 +35,112 @@ DEFAULT_FACTOR_WEIGHTS: Dict[str, float] = {
     "post_position": 1.0,
     "weather_season": 1.0,
 }
+
+BREED_LABELS: Dict[str, str] = {
+    "coldblood": "Suomenhevoset",
+    "warmblood": "Lämminveriset",
+}
+
+TIER_LABELS: Dict[str, str] = {
+    "novice": "Aloittelijat",
+    "mid": "Keskitaso",
+    "experienced": "Kokeneet/Avoin",
+}
+
+NOVICE_WARNING_TEXT = "Aloittelijoiden lähtö – korkea epävarmuus"
+
+
+def classify_race_segment(race_name: str) -> Tuple[str, str]:
+    """Luokittele lähtö rodun (coldblood/warmblood) ja sarjatason (novice/mid/experienced) mukaan."""
+    nml = (race_name or "").lower()
+    breed = (
+        "coldblood"
+        if any(k in nml for k in ("kylmäver", "suomenhev", "kaltbl", "suomen cup", "kuningatar", "kunink"))
+        else "warmblood"
+    )
+
+    m_max = re.search(r"enint(?:ään|\.)\s*([\d\s]+)\s*e\b", nml)
+    max_eur = int(re.sub(r"\s+", "", m_max.group(1))) if m_max else None
+    all_eur = [
+        int(re.sub(r"\s+", "", x))
+        for x in re.findall(r"(\d[\d\s]*)\s*e\b", nml)
+        if re.sub(r"\s+", "", x).isdigit()
+    ]
+    m_p = re.search(r"\bp\.\s*([\d\s]+)\s*e\b", nml)
+    base_eur = int(re.sub(r"\s+", "", m_p.group(1))) if m_p else None
+
+    if any(k in nml for k in ("aloittel", "opetus", "koelähtö", "ensimm", "nuorten lähtö")):
+        tier = "novice"
+    elif max_eur is not None and max_eur <= 3500:
+        tier = "novice"
+    elif max_eur is None and base_eur is not None and base_eur <= 3500 and (max(all_eur) <= 5000 if all_eur else True):
+        tier = "novice"
+    elif max_eur is not None and max_eur <= 25000:
+        tier = "mid"
+    elif base_eur is not None and base_eur < 3000:
+        tier = "mid"
+    elif max_eur is None and all_eur and (
+        max(all_eur) <= 25000 or (base_eur is not None and base_eur <= 15000 and max(all_eur) <= 35000)
+    ):
+        tier = "mid"
+    elif (max_eur is not None and max_eur > 25000) or (all_eur and max(all_eur) > 25000) or any(
+        k in nml
+        for k in (
+            "avoin",
+            "divisioona",
+            "kriterium",
+            "derby",
+            "mestaruus",
+            "valio",
+            "finlandia",
+            "st leger",
+            "villimieh",
+            "tammatähti",
+        )
+    ):
+        tier = "experienced"
+    else:
+        tier = "mid"
+
+    return breed, tier
+
+
+def get_segment_factor_weights(breed: str, tier: str) -> Dict[str, float]:
+    """
+    Palauta 365 pv segmenttianalyysiin perustuvat tekijäkertoimet:
+    - Aloittelijoilla ohjastaja (r=+0.211) ja valmentajakommentit painavat selvästi enemmän kuin historia/tauot.
+    - Suomenhevosilla lähtöradan painoa lasketaan (+0.064 vs LV +0.112) ja kuntoa/kuskia painotetaan.
+    - Kokeneilla/keskitason lämminverisillä kengitys, perusvire ja lähtörata korostuvat.
+    """
+    if tier == "novice":
+        return {
+            "form": 0.85,
+            "home_driver": 1.28,
+            "shoeing": 0.72,
+            "layoff": 0.65,
+            "post_position": 0.82 if breed == "coldblood" else 1.00,
+            "weather_season": 0.90,
+            "comment": 1.35,
+        }
+    if breed == "coldblood":
+        return {
+            "form": 1.05,
+            "home_driver": 1.08,
+            "shoeing": 0.90,
+            "layoff": 1.05,
+            "post_position": 0.72,
+            "weather_season": 1.05,
+            "comment": 1.05,
+        }
+    return {
+        "form": 1.06,
+        "home_driver": 1.00,
+        "shoeing": 1.12,
+        "layoff": 1.00,
+        "post_position": 1.12,
+        "weather_season": 1.00,
+        "comment": 1.00,
+    }
 
 
 def load_factor_weights(weights_path: Optional[Path] = None) -> Dict[str, float]:
@@ -623,6 +730,8 @@ def analyze_race(
     from trainer_tracker import compute_trainer_reliability
 
     active_weights = factor_weights if factor_weights is not None else load_factor_weights()
+    breed_code, tier_code = classify_race_segment(race.name)
+    segment_weights = get_segment_factor_weights(breed_code, tier_code)
     track = resolve_track(race_card.track_name)
     race_date = _parse_date(race_card.date_str) or datetime.now()
 
@@ -675,10 +784,6 @@ def analyze_race(
             "post_position": f_post,
             "weather_season": f_weather,
         }
-        for f_key, f_obj in factors.items():
-            mult = active_weights.get(f_key, 1.0)
-            if mult != 1.0:
-                f_obj.score = round(f_obj.score * mult, 3)
 
         signals: List[str] = []
         for s in (s_form, s_layoff, s_shoe, s_post, s_weather):
@@ -712,6 +817,11 @@ def analyze_race(
                 signals.append("luotettavan valmentajan +2 kuntoarvio")
             elif ca.score == 2 and rel.positive_calls == 0:
                 signals.append("vahva +2 tallikommentti")
+
+        for f_key, f_obj in factors.items():
+            combined_mult = active_weights.get(f_key, 1.0) * segment_weights.get(f_key, 1.0)
+            if combined_mult != 1.0:
+                f_obj.score = round(f_obj.score * combined_mult, 3)
 
         raw_score = sum(f.score for f in factors.values())
 
@@ -747,7 +857,16 @@ def analyze_race(
 
     combined = sorted(active_analyses + scratched_analyses, key=lambda a: a.program_number)
     kaksari_picks = compute_kaksari_value_picks(combined, race.kaksari_odds)
-    return RaceAnalysis(race=race, analyses=combined, kaksari_value_picks=kaksari_picks)
+    is_novice = tier_code == "novice"
+    return RaceAnalysis(
+        race=race,
+        analyses=combined,
+        kaksari_value_picks=kaksari_picks,
+        segment_breed=BREED_LABELS.get(breed_code, ""),
+        segment_tier=TIER_LABELS.get(tier_code, ""),
+        is_novice_race=is_novice,
+        uncertainty_warning=NOVICE_WARNING_TEXT if is_novice else "",
+    )
 
 
 def analyze_race_card(

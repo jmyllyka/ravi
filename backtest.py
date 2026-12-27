@@ -15,7 +15,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from analyzer import analyze_race, compute_kaksari_value_picks
+from analyzer import analyze_race, classify_race_segment, compute_kaksari_value_picks
 from comment_analyzer import (
     CommentAnalysis,
     _call_gemini_batch,
@@ -795,6 +795,9 @@ def evaluate_backtest(
         for s in SEASONS
     }
 
+    # Segmenttikohtainen tilastointi (rotu ja sarjataso)
+    segment_data: Dict[str, Dict[str, Any]] = {}
+
     # Empiirinen valmentajatilasto kaikista 365 pv lähdöistä (kuka tuo hevoset useimmin Top-2/Top-3)
     emp_trainer: Dict[str, Dict[str, int]] = {}
 
@@ -806,6 +809,34 @@ def evaluate_backtest(
     for rec in records:
         win_pair = rec.outcome.top2_pair
         payout = rec.outcome.kaksari_payout or 0.0
+        breed_code, tier_code = classify_race_segment(rec.race.name)
+        seg_keys = [
+            f"Rotu: {'Suomenhevoset' if breed_code == 'coldblood' else 'Lämminveriset'}",
+            f"Sarja: {'Aloittelijat (<3k €)' if tier_code == 'novice' else ('Keskitaso (3-25k €)' if tier_code == 'mid' else 'Kokeneet (>25k €)')}",
+        ]
+        active_with_odds = [r for r in rec.race.runners if not r.scratched and r.win_odds and r.win_odds > 0]
+        fav_top2 = 0
+        has_fav = 0
+        if active_with_odds:
+            has_fav = 1
+            fav_num = min(active_with_odds, key=lambda r: r.win_odds or 9999.0).program_number
+            if fav_num in rec.outcome.top2_set:
+                fav_top2 = 1
+
+        for sk in seg_keys:
+            sd = segment_data.setdefault(
+                sk,
+                {"races": 0, "fav_n": 0, "fav_top2": 0, "bets": 0, "wins": 0, "ret": 0.0},
+            )
+            sd["races"] += 1
+            sd["fav_n"] += has_fav
+            sd["fav_top2"] += fav_top2
+            for p in rec.kaksari_picks:
+                sd["bets"] += 1
+                if win_pair and (p.runner1, p.runner2) == win_pair:
+                    sd["wins"] += 1
+                    sd["ret"] += payout
+
         season = _month_to_season(rec.date_str)
         if season in season_data:
             season_data[season]["races"] += 1
@@ -997,6 +1028,7 @@ def evaluate_backtest(
         "filter_stats": filter_stats,
         "comment_trainers": comment_trainers[:10],
         "empirical_top_trainers": empirical_top_trainers[:10],
+        "segment_metrics": segment_data,
     }
 
 
@@ -1077,6 +1109,20 @@ def print_backtest_report(summary: Dict[str, Any], days: int) -> None:
             f"    - {et['trainer']:<24} | Startit: {et['starts']:>3} | "
             f"Top-3: {et['top3_pct']:>5.1f} % | Top-2: {et['top2_pct']:>5.1f} %"
         )
+
+    if summary.get("segment_metrics"):
+        print("\n5B. SEGMENTTIKOHTAINEN VERTAILU (ROTU & SARJATASO)")
+        for sk, sd in summary["segment_metrics"].items():
+            b = int(sd["bets"])
+            w = int(sd["wins"])
+            r_sum = sd["ret"]
+            roi = ((r_sum - b) / b * 100.0) if b > 0 else 0.0
+            hr = (w / b * 100.0) if b > 0 else 0.0
+            fav_r = (sd["fav_top2"] / sd["fav_n"] * 100.0) if sd["fav_n"] > 0 else 0.0
+            print(
+                f"  - {sk:<28} | Lähdöt: {sd['races']:>4} | Suosikki Top-2: {fav_r:>5.1f} % | "
+                f"Kaksari: {w:>2}/{b:<4} ({hr:>5.2f} %) | ROI: {roi:+6.1f} %"
+            )
 
     print("-" * 82)
     print("6. LOPULLINEN PAINOEHDOTUS analyzer.py-TIEDOSTOON:")
