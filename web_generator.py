@@ -416,6 +416,9 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       font-size: 0.8rem;
       color: #cbd5e1;
     }}
+    .refresh-status.ok {{ color: #86efac; }}
+    .refresh-status.warn {{ color: #fde68a; }}
+    .refresh-status.err {{ color: #fca5a5; font-weight: 600; }}
 
     .nav-strip {{
       margin-top: 0.65rem;
@@ -782,10 +785,12 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     }}
 
     async function fetchJsonWithCorsFallback(targetUrl) {{
+      const sep = targetUrl.includes("?") ? "&" : "?";
+      const freshUrl = `${{targetUrl}}${{sep}}_=${{Date.now()}}`;
       const candidates = [
-        targetUrl,
-        "https://corsproxy.io/?" + encodeURIComponent(targetUrl),
-        "https://api.allorigins.win/raw?url=" + encodeURIComponent(targetUrl)
+        freshUrl,
+        "https://corsproxy.io/?" + encodeURIComponent(freshUrl),
+        "https://api.allorigins.win/raw?url=" + encodeURIComponent(freshUrl)
       ];
       for (const url of candidates) {{
         try {{
@@ -1085,11 +1090,17 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       const btn = document.getElementById("refresh-odds-btn");
       const statusEl = document.getElementById("refresh-status");
       if (btn) btn.disabled = true;
-      if (statusEl) statusEl.textContent = "Päivitetään Toto-peliprosentteja, voittaja- ja kaksarikertoimia...";
+      if (statusEl) {{
+        statusEl.className = "refresh-status";
+        statusEl.textContent = "Päivitetään Toto-peliprosentteja, voittaja- ja kaksarikertoimia...";
+      }}
 
       const raceRunnerData = {{}}; // key: "race-runner" -> {{ pct, label, odds, openingOdds, scratched }}
       const kaksariByRace = {{}};  // raceNum -> {{ "r1-r2": odds }}
-      let sourceLabel = "";
+      let liveWinOrTotoOk = false;
+      let liveKaksariOk = false;
+      let cacheUsed = false;
+      let cacheTime = "";
 
       // Ladataan avauskertoimet staattisesta välimuistista (opening_odds.json)
       const openingMap = {{}};
@@ -1122,7 +1133,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
                   if (rr.raceNumber && p.poolId) winPoolsMap[String(rr.raceNumber)] = p.poolId;
                 }}
               }}
-              if (pt === "KAK" || pt === "QUINELLA" || pt === "QUI" || bts.includes("KAK") || bts.includes("QUINELLA")) {{
+              if (pt === "KAK" || pt === "QUINELLA" || pt === "QUI" || bts.includes("KAK") || bts.includes("QUINELLA") || String(p.poolName || "").trim().toLowerCase() === "kaksari") {{
                 for (const rr of p.races || []) {{
                   if (rr.raceNumber && p.poolId) kakPoolsMap[String(rr.raceNumber)] = p.poolId;
                 }}
@@ -1154,7 +1165,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
                   scratched: Boolean(item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER")
                 }};
               }}
-              sourceLabel = "Veikkaus Live";
+              liveWinOrTotoOk = true;
             }} catch (_) {{}}
           }})
         );
@@ -1188,12 +1199,12 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
                   }};
                 }}
               }}
-              sourceLabel = sourceLabel || "Veikkaus Live";
+              liveWinOrTotoOk = true;
             }} catch (_) {{}}
           }})
         );
 
-        // 3. Haetaan Kaksari-pelin (KAK / QUINELLA) yhdistelmäkertoimet kaikkiin lähtöihin rinnakkain
+        // 3. Haetaan Kaksari-pelin (KAK / QUINELLA) tarkat yhdistelmäkertoimet omasta pool/{{poolId}}/odds-osoitteesta
         await Promise.all(
           Object.entries(kakPoolsMap).map(async ([raceNum, kakPoolId]) => {{
             const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${{kakPoolId}}/odds`;
@@ -1201,9 +1212,15 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
               const data = await fetchJsonWithCorsFallback(apiUrl);
               const pairMap = {{}};
               for (const item of data.odds || []) {{
-                if (item.scratched || item.nonRunner || item.status === "SCRATCHED") continue;
-                const r1 = parseInt(item.runnerNumber1 || 0, 10);
-                const r2 = parseInt(item.runnerNumber2 || 0, 10);
+                if (item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER") continue;
+                if (item.amount !== undefined && Number(item.amount) <= 0) continue;
+                let r1 = parseInt(item.runnerNumber1 || 0, 10);
+                let r2 = parseInt(item.runnerNumber2 || 0, 10);
+                if ((!r1 || !r2) && typeof item.combination === "string" && item.combination.includes("-")) {{
+                  const parts = item.combination.split("-");
+                  r1 = parseInt(parts[0], 10) || 0;
+                  r2 = parseInt(parts[1], 10) || 0;
+                }}
                 const rawOdd = item.probableOdds ?? item.probable ?? item.odds;
                 if (r1 > 0 && r2 > 0 && rawOdd && Number(rawOdd) > 0) {{
                   const a = Math.min(r1, r2);
@@ -1211,26 +1228,26 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
                   pairMap[`${{a}}-${{b}}`] = Number(rawOdd) >= 100 ? Number(rawOdd) / 100.0 : Number(rawOdd);
                 }}
               }}
-              if (Object.keys(pairMap).length > 0) {{
-                kaksariByRace[String(raceNum)] = pairMap;
-                sourceLabel = sourceLabel || "Veikkaus Live";
-              }}
+              kaksariByRace[String(raceNum)] = pairMap;
+              liveKaksariOk = true;
             }} catch (_) {{}}
           }})
         );
       }} catch (_) {{}}
 
       // 4. Varalla paikallinen/GitHub Pagesin toto_odds.json
-      if (Object.keys(raceRunnerData).length === 0 || Object.keys(kaksariByRace).length === 0) {{
+      if (!liveWinOrTotoOk || !liveKaksariOk) {{
         try {{
           const resp = await fetch("./toto_odds.json?t=" + Date.now(), {{ cache: "no-store" }});
           if (resp.ok) {{
             const cached = await resp.json();
+            cacheUsed = true;
+            cacheTime = cached.updated_at || "";
             for (const [raceNum, rObj] of Object.entries(cached.races || {{}})) {{
               if (!kaksariByRace[raceNum] && rObj.kaksari_odds && Object.keys(rObj.kaksari_odds).length > 0) {{
                 kaksariByRace[raceNum] = rObj.kaksari_odds;
               }}
-              if (Object.keys(raceRunnerData).length === 0 || !raceRunnerData[`${{raceNum}}-1`]) {{
+              if (!liveWinOrTotoOk) {{
                 for (const [runnerNum, runner] of Object.entries(rObj.runners || {{}})) {{
                   const key = `${{raceNum}}-${{runnerNum}}`;
                   if (raceRunnerData[key]) continue;
@@ -1247,13 +1264,11 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
                 }}
               }}
             }}
-            sourceLabel = sourceLabel || `toto_odds.json (${{cached.updated_at || "välimuisti"}})`;
           }}
         }} catch (_) {{}}
       }}
 
       if (Object.keys(raceRunnerData).length > 0) {{
-        // Skaalataan jäljelle jääneiden hevosten Ennuste-% uudelleen 100 %:iin (huomioiden sisäradan poisjäännit)
         const raceNums = new Set();
         document.querySelectorAll(".horse-card[data-race]").forEach(el => raceNums.add(el.dataset.race));
         raceNums.forEach(rn => rescaleRaceForecasts(rn, raceRunnerData));
@@ -1273,19 +1288,27 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
 
         // Päivitetään Kaksari-ylikertoimet jokaiselle lähdölle Harvillen kaavalla
         raceNums.forEach(rn => {{
-          if (kaksariByRace[rn]) {{
-            updateRaceKaksari(rn, kaksariByRace[rn]);
-          }}
+          updateRaceKaksari(rn, kaksariByRace[rn] || {{}});
         }});
 
         const pill = document.getElementById("upset-summary-pill");
         if (pill) pill.textContent = `Yllättäjiä: ${{upsetCount}}`;
         if (statusEl) {{
           const nowStr = new Date().toLocaleTimeString("fi-FI", {{ hour: "2-digit", minute: "2-digit" }});
-          statusEl.textContent = `Päivitetty klo ${{nowStr}} (${{sourceLabel}})`;
+          if (liveWinOrTotoOk && liveKaksariOk) {{
+            statusEl.className = "refresh-status ok";
+            statusEl.textContent = `Päivitetty klo ${{nowStr}} (Veikkaus Live)`;
+          }} else if (liveWinOrTotoOk || liveKaksariOk) {{
+            statusEl.className = "refresh-status warn";
+            statusEl.textContent = `Osittain päivitetty klo ${{nowStr}} (varalla välimuisti ${{cacheTime}})`;
+          }} else {{
+            statusEl.className = "refresh-status warn";
+            statusEl.textContent = `Veikkauksen rajapinta ei vastannut – käytetään välimuistia (${{cacheTime || nowStr}})`;
+          }}
         }}
       }} else if (statusEl) {{
-        statusEl.textContent = "Näytetään sivun generointihetken kertoimet ja peliprosentit";
+        statusEl.className = "refresh-status err";
+        statusEl.textContent = "Virhe: Veikkauksen rajapinta ei vastaa juuri nyt. Kokeile hetken kuluttua uudelleen.";
       }}
 
       if (btn) btn.disabled = false;

@@ -183,6 +183,20 @@ class TestRaviavustaja(unittest.TestCase):
         self.assertAlmostEqual(p12.odds_limit, 2.23, places=2)
         self.assertGreaterEqual(p12.expected_value or 0.0, 1.40)
 
+    def test_kaksari_odds_parsing_ignores_zero_amount_and_converts_hundredths(self) -> None:
+        client = VeikkausTotoClient()
+        mock_payload = {
+            "odds": [
+                {"runnerNumber1": 2, "runnerNumber2": 7, "probable": 1840, "amount": 1200},
+                {"runnerNumber1": 1, "runnerNumber2": 3, "probable": 500, "amount": 0},
+                {"runnerNumber1": 4, "runnerNumber2": 5, "probable": 0, "amount": 500},
+                {"runnerNumber1": 1, "runnerNumber2": 6, "probable": 845, "amount": 29600, "scratched": True},
+            ]
+        }
+        with patch.object(client, "_get_json", return_value=mock_payload):
+            res = client._fetch_kaksari_odds(123456)
+        self.assertEqual(res, {"2-7": 18.4})
+
     def test_scratch_detection_renormalization_and_inner_lane_shift(self) -> None:
         self.assertTrue(_is_runner_scratched({"scratched": True}))
         self.assertTrue(_is_runner_scratched({"nonRunner": True}))

@@ -548,7 +548,7 @@ class VeikkausTotoClient:
                         rnum = int(r_ref.get("raceNumber") or 0)
                         if rnum > 0:
                             win_pools_by_race[rnum] = int(pid)
-                if ptype in {"KAK", "QUINELLA", "QUI"} or "KAK" in btypes or "QUINELLA" in btypes:
+                if ptype in {"KAK", "QUINELLA", "QUI"} or "KAK" in btypes or "QUINELLA" in btypes or str(p.get("poolName", "")).strip().lower() == "kaksari":
                     for r_ref in p.get("races") or []:
                         rnum = int(r_ref.get("raceNumber") or 0)
                         if rnum > 0:
@@ -591,7 +591,7 @@ class VeikkausTotoClient:
         return toto_by_race, win_pools_by_race, kak_pools_by_race
 
     def _fetch_kaksari_odds(self, kak_pool_id: Any) -> Dict[str, float]:
-        """Hae Kaksari-pelin (KAK / QUINELLA) yhdistelmäkertoimet muodossa {'1-10': 4.11}."""
+        """Hae Kaksari-pelin (KAK / QUINELLA) tarkat yhdistelmäkertoimet muodossa {'1-10': 4.11}."""
         kaksari_map: Dict[str, float] = {}
         try:
             odds_raw = self._get_json(f"/pool/{kak_pool_id}/odds")
@@ -599,8 +599,14 @@ class VeikkausTotoClient:
             for item in odds_items or []:
                 if _is_runner_scratched(item):
                     continue
+                if item.get("amount") is not None and float(item.get("amount")) <= 0:
+                    continue
                 r1 = int(item.get("runnerNumber1") or 0)
                 r2 = int(item.get("runnerNumber2") or 0)
+                if (r1 == 0 or r2 == 0) and isinstance(item.get("combination"), str) and "-" in item["combination"]:
+                    parts = item["combination"].split("-", 1)
+                    if parts[0].strip().isdigit() and parts[1].strip().isdigit():
+                        r1, r2 = int(parts[0].strip()), int(parts[1].strip())
                 raw_odd = item.get("probableOdds") or item.get("probable") or item.get("odds")
                 if r1 > 0 and r2 > 0 and raw_odd and float(raw_odd) > 0:
                     a, b = min(r1, r2), max(r1, r2)
