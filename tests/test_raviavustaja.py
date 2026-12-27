@@ -159,6 +159,10 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertNotIn("refreshSingleRace(1, this)", content)
             self.assertIn("isRaceFinished", content)
             self.assertIn("fetchAndRenderRace", content)
+            self.assertIn("updateRaceStartTimeDisplay", content)
+            self.assertIn("race-start-time", content)
+            # Varmistetaan ettei lähtöä koskaan ohiteta pelkän kellonajan perusteella
+            self.assertNotIn("startMs + 5 * 60 * 1000", content)
             self.assertIn("toggleAccordion", content)
             self.assertIn("Taukoanalyysi", content)
             self.assertIn("Kengitys &amp; varusteet", content)

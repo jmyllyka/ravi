@@ -249,7 +249,7 @@ def _render_race_section(ra: RaceAnalysis) -> str:
           <h2>{_esc(race.name)}</h2>
         </div>
         <div class="race-meta">
-          <span>klo {_esc(race.start_time)}</span>
+          <span class="race-start-time" data-initial-time="{_esc(race.start_time)}">klo {_esc(race.start_time)}</span>
           <span>{race.distance_m} m</span>
           <span>{method_fi}</span>
           {refresh_btn}
@@ -1157,11 +1157,41 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     const openingMap = {{}};
     let openingLoaded = false;
 
-    function getHelsinkiTodayStr() {{
-      try {{
-        return new Intl.DateTimeFormat("en-CA", {{ timeZone: "Europe/Helsinki" }}).format(new Date());
-      }} catch (_) {{
-        return new Date().toISOString().slice(0, 10);
+    function formatHelsinkiTime(rawStartTime) {{
+      if (!rawStartTime) return null;
+      const ms = Number(rawStartTime);
+      if (!Number.isNaN(ms) && ms > 1000000000) {{
+        const ts = ms > 10000000000 ? ms : ms * 1000;
+        try {{
+          return new Intl.DateTimeFormat("fi-FI", {{
+            timeZone: "Europe/Helsinki",
+            hour: "2-digit",
+            minute: "2-digit"
+          }}).format(new Date(ts)).replace(".", ":");
+        }} catch (_) {{
+          const d = new Date(ts);
+          return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+        }}
+      }}
+      const s = String(rawStartTime);
+      if (s.includes("T")) return s.split("T")[1].slice(0, 5);
+      return s.slice(-5);
+    }}
+
+    function updateRaceStartTimeDisplay(raceNum, newStartTimeRaw) {{
+      const sec = document.getElementById(`race-${{raceNum}}`);
+      if (!sec) return;
+      const formatted = formatHelsinkiTime(newStartTimeRaw);
+      if (!formatted) return;
+      const timeEl = sec.querySelector(".race-start-time");
+      if (!timeEl) return;
+      const initial = timeEl.dataset.initialTime || "";
+      if (initial && formatted !== initial) {{
+        timeEl.textContent = `klo ${{formatted}} (siirretty, alk. ${{initial}})`;
+        timeEl.style.color = "#b45309";
+        timeEl.style.fontWeight = "700";
+      }} else {{
+        timeEl.textContent = `klo ${{formatted}}`;
       }}
     }}
 
@@ -1169,14 +1199,8 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       const meta = (RAVI_CONFIG.races_meta || {{}})[String(raceNum)] || {{}};
       const sec = document.getElementById(`race-${{raceNum}}`);
       const status = String(meta.status || sec?.dataset.status || "OPEN").toUpperCase();
-      if (FINISHED_STATUSES.has(status)) return true;
-
-      const startMs = Number(meta.start_ms || sec?.dataset.startMs || 0);
-      if (startMs > 0 && RAVI_CONFIG.date_str === getHelsinkiTodayStr()) {{
-        // Ohitetaan lähdöt, joiden lähtöaika on kulunut yli 5 min sitten
-        if (Date.now() > startMs + 5 * 60 * 1000) return true;
-      }}
-      return false;
+      // Tarkistetaan AINOASTAAN Veikkauksen virallinen lähdön/pelikohteen tila – ei koskaan kellonaikaa!
+      return FINISHED_STATUSES.has(status);
     }}
 
     function markRaceFinished(raceNum) {{
@@ -1404,7 +1428,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       Object.keys(totoPoolCache).forEach(k => delete totoPoolCache[k]);
       await ensureOpeningOddsLoaded();
 
-      // 0. Haetaan lähtöjen tuoreet tilat (OFFICIAL/FINISHED/CLOSED/OPEN) ja ohitetaan jo ajetut lähdöt
+      // 0. Haetaan lähtöjen tuoreet tilat (OPEN / OFFICIAL / FINISHED / CLOSED) ja päivittynyt startTime
       const racesMeta = RAVI_CONFIG.races_meta || {{}};
       if (RAVI_CONFIG.card_id) {{
         try {{
@@ -1414,8 +1438,15 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           for (const r of racesResp.collection || []) {{
             const rkey = String(r.number || r.raceNumber || "");
             if (rkey && racesMeta[rkey]) {{
-              racesMeta[rkey].status = String(r.raceStatus || r.status || racesMeta[rkey].status || "OPEN").toUpperCase();
-              if (r.startTime) racesMeta[rkey].start_ms = Number(r.startTime);
+              const liveStatus = String(r.raceStatus || r.status || racesMeta[rkey].status || "OPEN").toUpperCase();
+              racesMeta[rkey].status = liveStatus;
+              const sec = document.getElementById(`race-${{rkey}}`);
+              if (sec) sec.dataset.status = liveStatus;
+              if (r.startTime) {{
+                racesMeta[rkey].start_ms = Number(r.startTime);
+                if (sec) sec.dataset.startMs = String(r.startTime);
+                updateRaceStartTimeDisplay(rkey, r.startTime);
+              }}
             }}
           }}
         }} catch (_) {{}}

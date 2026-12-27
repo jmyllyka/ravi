@@ -281,10 +281,15 @@ def _parse_driver_stats_text(name: str, raw_stats: Any) -> DriverStats:
 
 
 def _format_start_time(raw_start_time: Any) -> str:
-    """Muunna epoch-millisekunnit tai ISO-aika muotoon HH:MM."""
+    """Muunna epoch-millisekunnit tai ISO-aika muotoon HH:MM (Suomen aika)."""
     if isinstance(raw_start_time, (int, float)) and raw_start_time > 1_000_000_000:
         ts = float(raw_start_time) / (1000.0 if raw_start_time > 10_000_000_000 else 1.0)
-        return datetime.fromtimestamp(ts).strftime("%H:%M")
+        try:
+            from zoneinfo import ZoneInfo
+
+            return datetime.fromtimestamp(ts, tz=ZoneInfo("Europe/Helsinki")).strftime("%H:%M")
+        except Exception:
+            return datetime.fromtimestamp(ts).strftime("%H:%M")
     s = str(raw_start_time or "18:00")
     if "T" in s:
         return s.split("T")[1][:5]
