@@ -24,7 +24,15 @@ from comment_analyzer import (
     _strip_html,
 )
 from data_fetcher import VeikkausTotoClient
-from models import HorseAnalysis, Race, RaceCard
+from models import (
+    DriverStats,
+    HorseAnalysis,
+    HorseEntry,
+    PastStart,
+    Race,
+    RaceCard,
+    WeatherInfo,
+)
 from tracks import is_major_track
 from trainer_tracker import (
     compute_trainer_reliability,
@@ -210,7 +218,7 @@ def fetch_historical_records(
             except Exception:
                 empty_dates = set()
 
-    records: List[BacktestRaceRecord] = []
+    card_bundles: List[Tuple[RaceCard, List[Race], List[RaceOutcome]]] = []
     finished_statuses = {"OFFICIAL", "FINISHED", "RESULTS"}
     skipped_small_tracks: set[str] = set()
 
@@ -229,11 +237,7 @@ def fetch_historical_records(
                     if major_tracks_only and not is_major_track(t_name, has_t_pools=has_t):
                         skipped_small_tracks.add(t_name)
                         continue
-                    records.extend(
-                        _deserialize_card_records(
-                            cached, min_prob_pct, min_ev, max_picks, trainer_records=trainer_records
-                        )
-                    )
+                    card_bundles.append(_load_cached_card(cached))
                     loaded_any = True
                 except Exception:
                     pass
@@ -282,11 +286,7 @@ def fetch_historical_records(
             if use_cache and cache_file.is_file():
                 try:
                     cached = json.loads(cache_file.read_text(encoding="utf-8"))
-                    records.extend(
-                        _deserialize_card_records(
-                            cached, min_prob_pct, min_ev, max_picks, trainer_records=trainer_records
-                        )
-                    )
+                    card_bundles.append(_load_cached_card(cached))
                     continue
                 except Exception:
                     pass
@@ -325,43 +325,40 @@ def fetch_historical_records(
                     )
                 )
 
-            card_records: List[BacktestRaceRecord] = []
-            for race, outcome in zip(finished_races, outcomes):
-                if not outcome.top2_pair:
-                    continue
-
-                _strip_future_starts(race, d_str)
-                ra = analyze_race(race, race_card, trainer_records=trainer_records)
-                picks = compute_kaksari_value_picks(
-                    ra.analyses,
-                    race.kaksari_odds,
-                    min_prob_pct=min_prob_pct,
-                    max_odds_limit=20.0,
-                    min_ev=min_ev,
-                    max_picks=max_picks,
-                )
-                card_records.append(
-                    BacktestRaceRecord(
-                        date_str=d_str,
-                        track_name=race_card.track_name,
-                        race=race,
-                        analyses=ra.analyses,
-                        outcome=outcome,
-                        kaksari_picks=picks,
-                    )
-                )
-
-            if use_cache and card_records:
-                _save_card_cache(cache_file, race_card, card_records)
-            records.extend(card_records)
+            valid_pairs = [
+                (race, outcome)
+                for race, outcome in zip(finished_races, outcomes)
+                if outcome.top2_pair
+            ]
+            if valid_pairs:
+                valid_races = [rp[0] for rp in valid_pairs]
+                valid_outcomes = [rp[1] for rp in valid_pairs]
+                if use_cache:
+                    _save_card_cache(cache_file, race_card, valid_races, valid_outcomes)
+                card_bundles.append((race_card, valid_races, valid_outcomes))
             time.sleep(delay_sec)
 
     if skipped_small_tracks:
         logger.info("Ohitetut pienet kesä-/paikallisradat: %s", ", ".join(sorted(skipped_small_tracks)))
-    return records
+    return reconstruct_and_analyze_chronologically(
+        card_bundles,
+        min_prob_pct=min_prob_pct,
+        min_ev=min_ev,
+        max_picks=max_picks,
+        trainer_records=trainer_records,
+    )
 
 
-def _save_card_cache(cache_file: Path, race_card: RaceCard, records: List[BacktestRaceRecord]) -> None:
+def _norm_horse_key(name: str) -> str:
+    return re.sub(r"\s+", " ", (name or "").strip().upper())
+
+
+def _save_card_cache(
+    cache_file: Path,
+    race_card: RaceCard,
+    races: List[Race],
+    outcomes: List[RaceOutcome],
+) -> None:
     """Tallenna kortin raakakilpailut ja lopputulokset välimuistiin nopeaa uusinta-ajoa varten."""
     payload = {
         "date_str": race_card.date_str,
@@ -372,21 +369,21 @@ def _save_card_cache(cache_file: Path, race_card: RaceCard, records: List[Backte
         "races": [
             {
                 "race": {
-                    "race_number": rec.race.race_number,
-                    "name": rec.race.name,
-                    "start_time": rec.race.start_time,
-                    "distance_m": rec.race.distance_m,
-                    "start_method": rec.race.start_method,
-                    "prize_eur": rec.race.prize_eur,
-                    "track_name": rec.race.track_name,
-                    "race_id": rec.race.race_id,
-                    "win_pool_id": rec.race.win_pool_id,
-                    "kaksari_pool_id": rec.race.kaksari_pool_id,
-                    "kaksari_odds": rec.race.kaksari_odds,
-                    "toto_pool_name": rec.race.toto_pool_name,
-                    "toto_pool_id": rec.race.toto_pool_id,
-                    "race_status": rec.race.race_status,
-                    "start_timestamp_ms": rec.race.start_timestamp_ms,
+                    "race_number": race.race_number,
+                    "name": race.name,
+                    "start_time": race.start_time,
+                    "distance_m": race.distance_m,
+                    "start_method": race.start_method,
+                    "prize_eur": race.prize_eur,
+                    "track_name": race.track_name,
+                    "race_id": race.race_id,
+                    "win_pool_id": race.win_pool_id,
+                    "kaksari_pool_id": race.kaksari_pool_id,
+                    "kaksari_odds": race.kaksari_odds,
+                    "toto_pool_name": race.toto_pool_name,
+                    "toto_pool_id": race.toto_pool_id,
+                    "race_status": race.race_status,
+                    "start_timestamp_ms": race.start_timestamp_ms,
                 },
                 "runners": [
                     {
@@ -398,29 +395,22 @@ def _save_card_cache(cache_file: Path, race_card: RaceCard, records: List[Backte
                         "driver": h.driver.__dict__,
                         "past_starts": [ps.__dict__ for ps in h.past_starts],
                     }
-                    for h in rec.race.runners
+                    for h in race.runners
                 ],
                 "outcome": {
-                    "top2_pair": list(rec.outcome.top2_pair) if rec.outcome.top2_pair else None,
-                    "placements": {str(k): v for k, v in rec.outcome.placements.items()},
-                    "kaksari_payout": rec.outcome.kaksari_payout,
+                    "top2_pair": list(outcome.top2_pair) if outcome.top2_pair else None,
+                    "placements": {str(k): v for k, v in outcome.placements.items()},
+                    "kaksari_payout": outcome.kaksari_payout,
                 },
             }
-            for rec in records
+            for race, outcome in zip(races, outcomes)
         ],
     }
     cache_file.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
 
 
-def _deserialize_card_records(
-    cached: Dict[str, Any],
-    min_prob_pct: float,
-    min_ev: float,
-    max_picks: int,
-    trainer_records: Optional[List[Dict[str, Any]]] = None,
-) -> List[BacktestRaceRecord]:
-    from models import DriverStats, HorseEntry, PastStart, WeatherInfo
-
+def _load_cached_card(cached: Dict[str, Any]) -> Tuple[RaceCard, List[Race], List[RaceOutcome]]:
+    """Lue yhden kortin raakakilpailut ja lopputulokset välimuistista."""
     weather = WeatherInfo(**cached["weather"])
     race_objs: List[Race] = []
     outcomes: List[RaceOutcome] = []
@@ -463,29 +453,112 @@ def _deserialize_card_records(
         source="veikkaus-cache",
         card_id=cached.get("card_id"),
     )
+    return card, race_objs, outcomes
 
+
+def reconstruct_and_analyze_chronologically(
+    card_bundles: List[Tuple[RaceCard, List[Race], List[RaceOutcome]]],
+    min_prob_pct: float = 5.0,
+    min_ev: float = 1.50,
+    max_picks: int = 3,
+    trainer_records: Optional[List[Dict[str, Any]]] = None,
+) -> List[BacktestRaceRecord]:
+    """
+    Rekonstruoi jokaisen hevosen kilpailuhistoria aikajärjestyksessä välimuistikorteista
+    ennen kunkin lähdön pisteytystä (täysin ilman tulevaisuustietovuotoa).
+    """
+    ordered_bundles = sorted(card_bundles, key=lambda b: (b[0].date_str, b[0].card_id or 0))
+    history_by_horse: Dict[str, List[PastStart]] = {}
     records: List[BacktestRaceRecord] = []
-    for race, outcome in zip(race_objs, outcomes):
-        _strip_future_starts(race, card.date_str)
-        ra = analyze_race(race, card, trainer_records=trainer_records)
-        picks = compute_kaksari_value_picks(
-            ra.analyses,
-            race.kaksari_odds,
-            min_prob_pct=min_prob_pct,
-            max_odds_limit=20.0,
-            min_ev=min_ev,
-            max_picks=max_picks,
+    runners_enriched = 0
+
+    for card, race_objs, outcomes in ordered_bundles:
+        paired = sorted(
+            zip(race_objs, outcomes),
+            key=lambda ro: (ro[0].start_timestamp_ms or 0, ro[0].race_number),
         )
-        records.append(
-            BacktestRaceRecord(
-                date_str=card.date_str,
-                track_name=card.track_name,
-                race=race,
-                analyses=ra.analyses,
-                outcome=outcome,
-                kaksari_picks=picks,
+        pending_history_updates: List[Tuple[str, PastStart]] = []
+
+        for race, outcome in paired:
+            _strip_future_starts(race, card.date_str)
+
+            for runner in race.runners:
+                h_key = _norm_horse_key(runner.name)
+                had_api_starts = bool(runner.past_starts)
+                recon_starts = [
+                    ps for ps in history_by_horse.get(h_key, []) if ps.date < card.date_str
+                ]
+
+                if recon_starts:
+                    by_date: Dict[str, PastStart] = {ps.date: ps for ps in recon_starts}
+                    for api_ps in runner.past_starts:
+                        by_date[api_ps.date] = api_ps
+                    merged = sorted(by_date.values(), key=lambda ps: ps.date, reverse=True)[:25]
+                    runner.past_starts = merged
+                    runners_enriched += 1
+
+                    if not had_api_starts and merged:
+                        runner.prev_shoeing = merged[0].shoeing or runner.current_shoeing
+                        runner.prev_equipment = list(merged[0].equipment)
+
+            ra = analyze_race(race, card, trainer_records=trainer_records)
+            picks = compute_kaksari_value_picks(
+                ra.analyses,
+                race.kaksari_odds,
+                min_prob_pct=min_prob_pct,
+                max_odds_limit=20.0,
+                min_ev=min_ev,
+                max_picks=max_picks,
             )
-        )
+            records.append(
+                BacktestRaceRecord(
+                    date_str=card.date_str,
+                    track_name=card.track_name,
+                    race=race,
+                    analyses=ra.analyses,
+                    outcome=outcome,
+                    kaksari_picks=picks,
+                )
+            )
+
+            active_field = sum(1 for r in race.runners if not r.scratched)
+            for runner in race.runners:
+                if runner.scratched:
+                    continue
+                h_key = _norm_horse_key(runner.name)
+                pos = outcome.placements.get(runner.program_number)
+                if pos is None and outcome.placements:
+                    pos = 6
+                pending_history_updates.append(
+                    (
+                        h_key,
+                        PastStart(
+                            date=card.date_str,
+                            track=card.track_name,
+                            distance_m=runner.distance_m,
+                            start_method=race.start_method,
+                            post_position=runner.post_position,
+                            placement=pos,
+                            is_gallop=False,
+                            is_dq=False,
+                            km_time_sec=None,
+                            track_condition=card.weather.track_condition,
+                            shoeing=runner.current_shoeing,
+                            equipment=list(runner.current_equipment),
+                            field_size=active_field or len(race.runners),
+                        ),
+                    )
+                )
+
+        for h_key, ps in pending_history_updates:
+            history_by_horse.setdefault(h_key, []).append(ps)
+
+    logger.info(
+        "Rekonstruoitu historia %d hevosen ja %d starttimerkinnän osalta aikajärjestyksessä.",
+        len(history_by_horse),
+        runners_enriched,
+    )
+    records.sort(key=lambda r: (r.date_str, r.race.race_number), reverse=True)
     return records
 
 

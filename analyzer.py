@@ -271,7 +271,7 @@ def _analyze_shoeing_and_equipment(
         notes.append("Talvikenkäpakko voimassa (CC pakollinen)")
 
     if added_eq:
-        score += 0.03
+        score += 0.06
         if signal is None:
             signal = "varustemuutos"
         notes.append(f"Uudet varusteet: {', '.join(added_eq)}")
@@ -296,9 +296,8 @@ def _analyze_home_and_driver(
     score = 0.0
     signals: List[str] = []
 
-    if is_home:
-        score += 0.08
-        signals.append("kotirataetu")
+    # 365 pv otannassa pelkkä kotirataetu toi 16.3 % Top-2 (-2.9 %-yks. alle perustason),
+    # joten kotirataetu-bonus pidetään nollassa (0.00) ja pääpaino pidetään ohjastajan tasossa.
 
     # Kuskin peruslaatu + ratakohtainen poikkeama
     score += max(-0.20, min(0.35, (track_w - 11.0) * 0.025))

@@ -142,6 +142,190 @@ def _write_toto_odds_json(report: Any, target_path: Path) -> None:
     target_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def _settle_prediction_race_outcome(race_dict: Dict[str, Any], client: VeikkausTotoClient) -> bool:
+    """Täydennä aiemmin tallennetun lähdön viralliset 1.–3. sijat ja Kaksari-kerroin."""
+    race_id = race_dict.get("race_id")
+    if not race_id:
+        return False
+    try:
+        res_raw = client._get_json(f"/race/{race_id}/results")
+    except Exception:
+        return False
+
+    placements: Dict[str, int] = {}
+    p1 = p2 = None
+    for item in res_raw.get("results", []) or []:
+        pos = item.get("position")
+        sn = item.get("startNumber")
+        if pos and sn:
+            pos_i, sn_i = int(pos), int(sn)
+            placements.setdefault(str(sn_i), pos_i)
+            if pos_i == 1 and p1 is None:
+                p1 = sn_i
+            elif pos_i == 2 and p2 is None:
+                p2 = sn_i
+
+    if p1 is None or p2 is None:
+        return False
+
+    kaksari_payout = None
+    k_pool_id = race_dict.get("kaksari_pool_id")
+    if k_pool_id:
+        try:
+            kres = client._get_json(f"/pool/{k_pool_id}/results")
+            for item in kres.get("results", []) or []:
+                if item.get("refund"):
+                    continue
+                prob = item.get("probable") or item.get("probableOdds")
+                if prob and float(prob) > 0:
+                    val = float(prob)
+                    kaksari_payout = round(val / 100.0 if val >= 100 else val, 2)
+                    break
+        except Exception:
+            pass
+
+    race_dict["outcome"] = {
+        "top2_pair": sorted([p1, p2]),
+        "placements": placements,
+        "kaksari_payout": kaksari_payout,
+    }
+    return True
+
+
+def _update_predictions_history(
+    report: Any,
+    history_path: Path,
+    client: Optional[VeikkausTotoClient] = None,
+    settle_past: bool = True,
+) -> Dict[str, Any]:
+    """
+    Tallenna päivän lasketut ennusteet ja kertoimet tiedostoon predictions_history.json.
+    Säilyttää lähdön viimeisen OPEN-hetken ennusteen lukittuna lähdön sulkeuduttua
+    ja päivittää aiempien päivien toteutuneet tulokset.
+    """
+    data: Dict[str, Any] = {"updated_at": "", "cards": []}
+    if history_path.is_file():
+        try:
+            loaded = json.loads(history_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict) and isinstance(loaded.get("cards"), list):
+                data = loaded
+            elif isinstance(loaded, list):
+                data = {"updated_at": "", "cards": loaded}
+        except Exception as exc:
+            logger.warning("Ennustehistorian luku epäonnistui (%s), alustetaan uusi.", exc)
+
+    cards: list[Dict[str, Any]] = list(data.get("cards") or [])
+    card = report.race_card
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    finished_statuses = {"OFFICIAL", "FINISHED", "RESULTS"}
+
+    if settle_past and client is not None:
+        for past_card in cards:
+            for past_race in past_card.get("races", []) or []:
+                if past_race.get("outcome") is None and past_race.get("race_id"):
+                    _settle_prediction_race_outcome(past_race, client)
+
+    existing_card: Optional[Dict[str, Any]] = None
+    for c_item in cards:
+        same_date = c_item.get("date_str") == card.date_str
+        same_id = card.card_id is not None and c_item.get("card_id") == card.card_id
+        same_track = str(c_item.get("track_name", "")).lower() == card.track_name.lower()
+        if same_date and (same_id or same_track):
+            existing_card = c_item
+            break
+
+    existing_races = {
+        int(r.get("race_number")): r
+        for r in (existing_card.get("races", []) if existing_card else [])
+        if r.get("race_number") is not None
+    }
+
+    new_races_list = []
+    for ra in report.race_analyses:
+        r = ra.race
+        status_upper = str(r.race_status or "OPEN").upper()
+        prev_r = existing_races.get(r.race_number)
+
+        should_freeze = bool(
+            prev_r
+            and prev_r.get("runners")
+            and (prev_r.get("prediction_locked") or status_upper != "OPEN")
+        )
+
+        if should_freeze and prev_r is not None:
+            race_entry = dict(prev_r)
+            race_entry["race_status"] = status_upper
+            race_entry["prediction_locked"] = True
+            race_entry["start_time"] = r.start_time
+        else:
+            race_entry = {
+                "race_number": r.race_number,
+                "race_id": r.race_id,
+                "start_time": r.start_time,
+                "distance_m": r.distance_m,
+                "start_method": r.start_method,
+                "race_status": status_upper,
+                "prediction_locked": status_upper != "OPEN",
+                "predicted_at": now_str,
+                "kaksari_pool_id": r.kaksari_pool_id,
+                "kaksari_picks": [
+                    {
+                        "pair": f"{p.runner1}-{p.runner2}",
+                        "prob_pct": p.prob_pct,
+                        "odds_limit": p.odds_limit,
+                        "market_odds": p.market_odds,
+                        "ev": p.expected_value,
+                    }
+                    for p in ra.kaksari_value_picks
+                ],
+                "runners": [
+                    {
+                        "program_number": h.program_number,
+                        "horse_name": h.horse_name,
+                        "driver_name": h.driver_name,
+                        "forecast_pct": h.forecast_pct,
+                        "betting_share_pct": h.betting_share_pct,
+                        "toto_pool_name": h.toto_pool_name,
+                        "toto_pool_pct": h.toto_pool_pct,
+                        "win_odds": h.win_odds,
+                        "opening_win_odds": h.opening_win_odds,
+                        "scratched": h.scratched,
+                        "is_upset": h.is_upset,
+                        "comment_score": h.comment_score,
+                        "positive_signals": list(h.positive_signals),
+                    }
+                    for h in ra.analyses
+                ],
+                "outcome": prev_r.get("outcome") if prev_r else None,
+            }
+
+        if status_upper in finished_statuses and race_entry.get("outcome") is None and client is not None:
+            _settle_prediction_race_outcome(race_entry, client)
+
+        new_races_list.append(race_entry)
+
+    card_payload = {
+        "date_str": card.date_str,
+        "track_name": card.track_name,
+        "card_id": card.card_id,
+        "track_condition": card.weather.track_condition,
+        "updated_at": now_str,
+        "races": new_races_list,
+    }
+
+    if existing_card is not None:
+        idx = cards.index(existing_card)
+        cards[idx] = card_payload
+    else:
+        cards.append(card_payload)
+
+    cards.sort(key=lambda c: (str(c.get("date_str") or ""), str(c.get("track_name") or "")), reverse=True)
+    out_data = {"updated_at": now_str, "cards": cards}
+    history_path.parent.mkdir(parents=True, exist_ok=True)
+    history_path.write_text(json.dumps(out_data, ensure_ascii=False, indent=2), encoding="utf-8")
+    return out_data
+
+
 def run_pipeline(
     target_date: Optional[str] = None,
     track_name: Optional[str] = None,
@@ -178,6 +362,8 @@ def run_pipeline(
                 raise RuntimeError("Päivän suomalaisia raveja ei löytynyt eikä demo-varatila ole käytössä.")
             logger.info("Suomalaisia raveja ei saatu rajapinnasta – siirrytään demo-varatilaan.")
             race_card = build_demo_race_card(target_date=date_str, track_name=track_name or "Vermo")
+
+    live_client = None if (demo or input_json or race_card.source == "demo") else VeikkausTotoClient()
 
     root_dir = Path(__file__).resolve().parent
     trainer_path = root_dir / "trainer_comments.json"
@@ -217,6 +403,9 @@ def run_pipeline(
 
     out_path = generate_web_report(report, output_html)
     _write_toto_odds_json(report, out_path.parent / "toto_odds.json")
+    if live_client is not None:
+        _update_predictions_history(report, root_dir / "predictions_history.json", client=live_client)
+        logger.info("Ennustehistoria päivitetty: %s", root_dir / "predictions_history.json")
     root_index = root_dir / "index.html"
     if out_path.resolve() != root_index.resolve():
         generate_web_report(report, root_index)

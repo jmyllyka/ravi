@@ -15,7 +15,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from analyzer import analyze_race, analyze_race_card, compute_kaksari_value_picks  # noqa: E402
-from backtest import BacktestRaceRecord, RaceOutcome, _strip_future_starts, evaluate_backtest  # noqa: E402
+from backtest import (  # noqa: E402
+    BacktestRaceRecord,
+    RaceOutcome,
+    _strip_future_starts,
+    evaluate_backtest,
+    reconstruct_and_analyze_chronologically,
+)
 from comment_analyzer import CommentAnalysis, analyze_card_comments  # noqa: E402
 from trainer_tracker import (  # noqa: E402
     compute_trainer_reliability,
@@ -31,7 +37,7 @@ from data_fetcher import (  # noqa: E402
     estimate_track_condition,
 )
 from mailer import send_summary_email  # noqa: E402
-from main import _apply_opening_odds  # noqa: E402
+from main import _apply_opening_odds, _update_predictions_history  # noqa: E402
 from models import DriverStats, HorseAnalysis, HorseEntry, PastStart, Race, RaceCard, WeatherInfo  # noqa: E402
 from upset_detector import build_daily_report, detect_upsets  # noqa: E402
 from web_generator import generate_web_report  # noqa: E402
@@ -422,6 +428,74 @@ class TestRaviavustaja(unittest.TestCase):
         self.assertEqual(starts[1].date, "2026-06-05")
         self.assertEqual(starts[1].placement, 10)
         self.assertEqual(starts[1].shoeing, "C/")
+
+    def test_chronological_history_reconstruction_and_predictions_ledger(self) -> None:
+        w = WeatherInfo("Vermo", 60.2, 24.8, 12.0, 0.0, 12.0, 12.0, 0.0, 2.0, "Pouta", "hyvä", "Hyvä")
+        h_jan = HorseEntry(
+            program_number=1,
+            name="Rekonstruktio-Ruusu",
+            age=6,
+            home_track="Vermo",
+            driver=DriverStats("Kuski A", 400, 60, 150, 80, 15, 35),
+            post_position=2,
+            current_shoeing="CC",
+            prev_shoeing="CC",
+            current_equipment=[],
+            prev_equipment=[],
+            betting_share_pct=15.0,
+            win_odds=5.5,
+            past_starts=[],
+        )
+        r_jan = Race(1, "Talvilähtö", "18:00", 2100, "auto", 3000, "Vermo", [h_jan], race_id=101, race_status="OFFICIAL")
+        o_jan = RaceOutcome(1, 101, (1, 2), {1, 2}, 8.5, {1, 2}, {1: 1})
+        c_jan = RaceCard("2026-01-10", "Vermo", "H", w, [r_jan], card_id=10)
+
+        h_feb = HorseEntry(
+            program_number=4,
+            name="Rekonstruktio-Ruusu",
+            age=6,
+            home_track="Vermo",
+            driver=DriverStats("Kuski A", 400, 60, 150, 80, 15, 35),
+            post_position=4,
+            current_shoeing="C/",
+            prev_shoeing="C/",
+            current_equipment=["jenkkikärryt"],
+            prev_equipment=[],
+            betting_share_pct=12.0,
+            win_odds=6.8,
+            past_starts=[],
+        )
+        r_feb = Race(2, "Helmikuu", "18:30", 2100, "auto", 3000, "Vermo", [h_feb], race_id=202, race_status="OFFICIAL")
+        o_feb = RaceOutcome(2, 202, (2, 4), {2, 4}, 12.0, {2, 4}, {4: 2})
+        c_feb = RaceCard("2026-02-05", "Teivo", "T", w, [r_feb], card_id=20)
+
+        recs = reconstruct_and_analyze_chronologically([(c_feb, [r_feb], [o_feb]), (c_jan, [r_jan], [o_jan])])
+        feb_rec = next(r for r in recs if r.date_str == "2026-02-05")
+        jan_rec = next(r for r in recs if r.date_str == "2026-01-10")
+
+        self.assertEqual(len(jan_rec.race.runners[0].past_starts), 0)
+        self.assertEqual(len(feb_rec.race.runners[0].past_starts), 1)
+        self.assertEqual(feb_rec.race.runners[0].past_starts[0].date, "2026-01-10")
+        self.assertEqual(feb_rec.race.runners[0].past_starts[0].placement, 1)
+        self.assertEqual(feb_rec.race.runners[0].prev_shoeing, "CC")
+
+        # Ennustehistorian lukitus ja päivitys
+        card = build_demo_race_card(target_date="2026-07-15", track_name="Vermo", use_live_weather=False)
+        card.card_id = 777
+        card.races[0].race_status = "OPEN"
+        report1 = build_daily_report(card, analyze_race_card(card))
+        orig_pct = report1.race_analyses[0].analyses[0].forecast_pct
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            hist_file = Path(tmp_dir) / "predictions_history.json"
+            _update_predictions_history(report1, hist_file, client=None, settle_past=False)
+            card.races[0].race_status = "OFFICIAL"
+            report2 = build_daily_report(card, analyze_race_card(card))
+            report2.race_analyses[0].analyses[0].forecast_pct = 99.9
+            res = _update_predictions_history(report2, hist_file, client=None, settle_past=False)
+            saved_r1 = res["cards"][0]["races"][0]
+            self.assertTrue(saved_r1["prediction_locked"])
+            self.assertEqual(saved_r1["runners"][0]["forecast_pct"], orig_pct)
 
 
 if __name__ == "__main__":

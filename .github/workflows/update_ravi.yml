@@ -68,10 +68,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git pull --rebase
-          git add index.html toto_odds.json opening_odds.json trainer_comments.json
+          git add index.html toto_odds.json opening_odds.json trainer_comments.json predictions_history.json
           if git diff --staged --quiet; then
-            echo "Ei muutoksia tiedostoissa index.html, toto_odds.json, opening_odds.json tai trainer_comments.json."
+            echo "Ei muutoksia tiedostoissa index.html, toto_odds.json, opening_odds.json, trainer_comments.json tai predictions_history.json."
           else
-            git commit -m "Päivitä raviraportti, kertoimet ja valmentajakommentit ($(date +'%Y-%m-%d %H:%M'))"
+            git commit -m "Päivitä raviraportti, kertoimet, ennustehistoria ja valmentajakommentit ($(date +'%Y-%m-%d %H:%M'))"
             git push
           fi
