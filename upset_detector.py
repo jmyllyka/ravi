@@ -31,11 +31,12 @@ def detect_upsets(
 
             market_pct = h.toto_pool_pct if h.toto_pool_pct is not None else h.betting_share_pct
             market_label = f"{h.toto_pool_name} " if h.toto_pool_name else ""
+            has_reliable_plus2 = (h.comment_score == 2 and h.trainer_is_reliable)
             has_prob_edge = (
                 h.forecast_pct > min_forecast_pct
                 and 0.0 <= market_pct < max_betting_pct
             )
-            has_signals = len(h.positive_signals) >= min_positive_signals
+            has_signals = (len(h.positive_signals) >= min_positive_signals) or has_reliable_plus2
 
             if has_prob_edge and has_signals:
                 edge = h.forecast_pct - market_pct
@@ -82,6 +83,14 @@ def extract_statistical_highlights(
                         (h.odds_drop_pct or 25.0) + 10.0,
                         f"L{h.race_number} #{h.program_number} {h.horse_name}: KERROIN LASKUSSA "
                         f"({h.opening_win_odds:.2f} → {h.win_odds:.2f}, -{h.odds_drop_pct:.1f} %).",
+                    )
+                )
+            if h.comment_score == 2 and h.trainer_is_reliable and h.comment_summary:
+                candidates.append(
+                    (
+                        22.0,
+                        f"L{h.race_number} #{h.program_number} {h.horse_name} (valm. {h.trainer_name}, {h.trainer_reliability_text}): "
+                        f"+2 kuntoarvio – \"{h.comment_summary}\"",
                     )
                 )
             if h.is_upset:

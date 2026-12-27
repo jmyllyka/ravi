@@ -351,6 +351,40 @@
       font-size: 0.86rem;
       margin-bottom: 0.6rem;
     }
+    .comment-callout {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: #115e59;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 0.6rem;
+    }
+    .comment-callout.is-empty {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      color: #475569;
+    }
+    .comment-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.2rem;
+    }
+    .comment-text { margin: 0.15rem 0 0.25rem; color: #0f172a; }
+    .comment-rel { font-size: 0.78rem; color: #475569; }
+    .cscore-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+    }
+    .cscore-pos2 { background: #dcfce7; color: #166534; }
+    .cscore-pos1 { background: #d1fae5; color: #065f46; }
+    .cscore-neu { background: #e5e7eb; color: #374151; }
+    .cscore-neg1 { background: #fef3c7; color: #92400e; }
+    .cscore-neg2 { background: #fee2e2; color: #991b1b; }
     .meta-strip {
       display: flex;
       flex-wrap: wrap;
@@ -518,7 +552,7 @@
         
     <div
       class="horse-card is-dropping"
-      data-race="1" data-runner="1" data-forecast="14.1" data-raw-score="-0.3810" data-post="1" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-opening-odds="3.55"
+      data-race="1" data-runner="1" data-forecast="14.1" data-raw-score="-0.3810" data-post="1" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="3.55"
     >
       <button
         type="button"
@@ -537,6 +571,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 3.55 → 2.06 (-42.0 %).</div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Sami Lokkinen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>48.5 %</strong></span>
@@ -601,7 +636,7 @@
 
     <div
       class="horse-card"
-      data-race="1" data-runner="2" data-forecast="7.8" data-raw-score="-0.9560" data-post="2" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-opening-odds="58.65"
+      data-race="1" data-runner="2" data-forecast="7.8" data-raw-score="-0.9560" data-post="2" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="58.65"
     >
       <button
         type="button"
@@ -620,6 +655,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Tamara Väänänen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>1.1 %</strong></span>
@@ -684,7 +720,7 @@
 
     <div
       class="horse-card"
-      data-race="1" data-runner="3" data-forecast="6.4" data-raw-score="-1.1450" data-post="3" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-opening-odds="15.64"
+      data-race="1" data-runner="3" data-forecast="6.4" data-raw-score="-1.1450" data-post="3" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="15.64"
     >
       <button
         type="button"
@@ -703,6 +739,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Tamara Väänänen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>3</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>3.6 %</strong></span>
@@ -767,7 +804,7 @@
 
     <div
       class="horse-card"
-      data-race="1" data-runner="4" data-forecast="5.7" data-raw-score="-1.2630" data-post="1" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-opening-odds="19.55"
+      data-race="1" data-runner="4" data-forecast="5.7" data-raw-score="-1.2630" data-post="1" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="19.55"
     >
       <button
         type="button"
@@ -786,6 +823,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Susanna Mäkinen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2140 m, +20m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>2.7 %</strong></span>
@@ -850,7 +888,7 @@
 
     <div
       class="horse-card"
-      data-race="1" data-runner="5" data-forecast="12.4" data-raw-score="-0.5050" data-post="2" data-handicap="20" data-start-method="volt" data-signals-count="1" data-signals="kotirataetu" data-opening-odds="33.51"
+      data-race="1" data-runner="5" data-forecast="12.4" data-raw-score="-0.5050" data-post="2" data-handicap="20" data-start-method="volt" data-signals-count="1" data-signals="kotirataetu" data-reliable-plus2="0" data-opening-odds="33.51"
     >
       <button
         type="button"
@@ -869,6 +907,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Sanni Paaso-Rantala: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2140 m, +20m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>2.0 %</strong></span>
@@ -933,7 +972,7 @@
 
     <div
       class="horse-card"
-      data-race="1" data-runner="6" data-forecast="8.7" data-raw-score="-0.8510" data-post="3" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-opening-odds="8.18"
+      data-race="1" data-runner="6" data-forecast="8.7" data-raw-score="-0.8510" data-post="3" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="8.18"
     >
       <button
         type="button"
@@ -952,6 +991,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Jukka Tenhu: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>3</strong> (2140 m, +20m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>11.6 %</strong></span>
@@ -1016,7 +1056,7 @@
 
     <div
       class="horse-card"
-      data-race="1" data-runner="7" data-forecast="7.1" data-raw-score="-1.0500" data-post="4" data-handicap="20" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-opening-odds="14.66"
+      data-race="1" data-runner="7" data-forecast="7.1" data-raw-score="-1.0500" data-post="4" data-handicap="20" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="14.66"
     >
       <button
         type="button"
@@ -1035,6 +1075,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Veli-Pekka Sunnari: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2140 m, +20m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>7.9 %</strong></span>
@@ -1099,7 +1140,7 @@
 
     <div
       class="horse-card"
-      data-race="1" data-runner="8" data-forecast="7.1" data-raw-score="-1.0490" data-post="5" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-opening-odds="21.32"
+      data-race="1" data-runner="8" data-forecast="7.1" data-raw-score="-1.0490" data-post="5" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="21.32"
     >
       <button
         type="button"
@@ -1118,6 +1159,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Robert Isomäki: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2140 m, +20m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>2.9 %</strong></span>
@@ -1182,7 +1224,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="1" data-runner="9" data-forecast="19.7" data-raw-score="-0.0520" data-post="6" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-opening-odds="39.10"
+      data-race="1" data-runner="9" data-forecast="19.7" data-raw-score="-0.0520" data-post="6" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="39.10"
     >
       <button
         type="button"
@@ -1201,6 +1243,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 39.10 → 20.48 (-47.6 %).</div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Markus Pulkkinen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>6</strong> (2140 m, +20m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>4.9 %</strong></span>
@@ -1265,7 +1308,7 @@
 
     <div
       class="horse-card"
-      data-race="1" data-runner="10" data-forecast="11.0" data-raw-score="-0.6210" data-post="7" data-handicap="20" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-opening-odds="2.25"
+      data-race="1" data-runner="10" data-forecast="11.0" data-raw-score="-0.6210" data-post="7" data-handicap="20" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="2.25"
     >
       <button
         type="button"
@@ -1284,6 +1327,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Esko Falin: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>7</strong> (2140 m, +20m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>29.8 %</strong></span>
@@ -1379,7 +1423,7 @@
         
     <div
       class="horse-card is-dropping"
-      data-race="2" data-runner="1" data-forecast="38.6" data-raw-score="0.8160" data-post="1" data-handicap="0" data-start-method="volt" data-signals-count="2" data-signals="juoksurataetu voltissa, talvihevonen talvikelissä" data-opening-odds="3.16"
+      data-race="2" data-runner="1" data-forecast="38.6" data-raw-score="0.8160" data-post="1" data-handicap="0" data-start-method="volt" data-signals-count="2" data-signals="juoksurataetu voltissa, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="3.16"
     >
       <button
         type="button"
@@ -1398,6 +1442,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 3.16 → 1.61 (-49.1 %).</div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Maria Mikkola: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>62.1 %</strong></span>
@@ -1462,7 +1507,7 @@
 
     <div
       class="horse-card"
-      data-race="2" data-runner="2" data-forecast="6.2" data-raw-score="-0.9720" data-post="2" data-handicap="0" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-opening-odds="16.89"
+      data-race="2" data-runner="2" data-forecast="6.2" data-raw-score="-0.9720" data-post="2" data-handicap="0" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="16.89"
     >
       <button
         type="button"
@@ -1481,6 +1526,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Juhani Harmoinen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>5.4 %</strong></span>
@@ -1545,7 +1591,7 @@
 
     <div
       class="horse-card"
-      data-race="2" data-runner="3" data-forecast="5.5" data-raw-score="-1.1010" data-post="3" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-opening-odds="20.27"
+      data-race="2" data-runner="3" data-forecast="5.5" data-raw-score="-1.1010" data-post="3" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="20.27"
     >
       <button
         type="button"
@@ -1564,6 +1610,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Tamara Väänänen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>3</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>4.3 %</strong></span>
@@ -1626,7 +1673,7 @@
     </div>
     
 
-        <div class="horse-card scratched" data-race="2" data-runner="4" data-forecast="0.0" data-raw-score="-99.0000" data-post="4" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-opening-odds="">
+        <div class="horse-card scratched" data-race="2" data-runner="4" data-forecast="0.0" data-raw-score="-99.0000" data-post="4" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="">
           <div class="horse-row" aria-disabled="true">
             <span class="col-num">4</span>
             <span class="col-name">Hopeatörmän Hepe</span>
@@ -1639,7 +1686,7 @@
 
     <div
       class="horse-card"
-      data-race="2" data-runner="5" data-forecast="4.3" data-raw-score="-1.3440" data-post="1" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-opening-odds="18.42"
+      data-race="2" data-runner="5" data-forecast="4.3" data-raw-score="-1.3440" data-post="1" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="18.42"
     >
       <button
         type="button"
@@ -1658,6 +1705,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Mervi Rantanen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2140 m, +20m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>3.4 %</strong></span>
@@ -1722,7 +1770,7 @@
 
     <div
       class="horse-card"
-      data-race="2" data-runner="6" data-forecast="25.1" data-raw-score="0.3950" data-post="2" data-handicap="20" data-start-method="volt" data-signals-count="1" data-signals="vahva perusvire" data-opening-odds="3.55"
+      data-race="2" data-runner="6" data-forecast="25.1" data-raw-score="0.3950" data-post="2" data-handicap="20" data-start-method="volt" data-signals-count="1" data-signals="vahva perusvire" data-reliable-plus2="0" data-opening-odds="3.55"
     >
       <button
         type="button"
@@ -1741,6 +1789,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Jani Hartikainen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2140 m, +20m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>13.9 %</strong></span>
@@ -1805,7 +1854,7 @@
 
     <div
       class="horse-card"
-      data-race="2" data-runner="7" data-forecast="7.8" data-raw-score="-0.7470" data-post="1" data-handicap="40" data-start-method="volt" data-signals-count="0" data-signals="" data-opening-odds="13.51"
+      data-race="2" data-runner="7" data-forecast="7.8" data-raw-score="-0.7470" data-post="1" data-handicap="40" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="13.51"
     >
       <button
         type="button"
@@ -1824,6 +1873,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Juha-Matti Paavola: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2160 m, +40m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>2.9 %</strong></span>
@@ -1888,7 +1938,7 @@
 
     <div
       class="horse-card"
-      data-race="2" data-runner="8" data-forecast="12.5" data-raw-score="-0.2890" data-post="2" data-handicap="40" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-opening-odds="3.16"
+      data-race="2" data-runner="8" data-forecast="12.5" data-raw-score="-0.2890" data-post="2" data-handicap="40" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="3.16"
     >
       <button
         type="button"
@@ -1907,6 +1957,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Martti Aikio: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2160 m, +40m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>23.0 %</strong></span>
@@ -2002,7 +2053,7 @@
         
     <div
       class="horse-card is-dropping"
-      data-race="3" data-runner="1" data-forecast="12.5" data-raw-score="0.0390" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-opening-odds="14.91"
+      data-race="3" data-runner="1" data-forecast="12.5" data-raw-score="0.0390" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="14.91"
     >
       <button
         type="button"
@@ -2021,6 +2072,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 14.91 → 10.38 (-30.4 %).</div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Teija Karjalainen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>9.6 %</strong></span>
@@ -2085,7 +2137,7 @@
 
     <div
       class="horse-card"
-      data-race="3" data-runner="2" data-forecast="8.8" data-raw-score="-0.3030" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, kotirataetu" data-opening-odds="26.10"
+      data-race="3" data-runner="2" data-forecast="8.8" data-raw-score="-0.3030" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, kotirataetu" data-reliable-plus2="0" data-opening-odds="26.10"
     >
       <button
         type="button"
@@ -2104,6 +2156,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Arto Johansson: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>4.2 %</strong></span>
@@ -2168,7 +2221,7 @@
 
     <div
       class="horse-card"
-      data-race="3" data-runner="3" data-forecast="14.7" data-raw-score="0.1940" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, talvihevonen talvikelissä" data-opening-odds="2.74"
+      data-race="3" data-runner="3" data-forecast="14.7" data-raw-score="0.1940" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="2.74"
     >
       <button
         type="button"
@@ -2187,6 +2240,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Marko Ahola: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>3</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>13.8 %</strong></span>
@@ -2251,7 +2305,7 @@
 
     <div
       class="horse-card"
-      data-race="3" data-runner="4" data-forecast="15.0" data-raw-score="0.2120" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-opening-odds="4.74"
+      data-race="3" data-runner="4" data-forecast="15.0" data-raw-score="0.2120" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="4.74"
     >
       <button
         type="button"
@@ -2270,6 +2324,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Markus Pulkkinen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>23.3 %</strong></span>
@@ -2334,7 +2389,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="3" data-runner="5" data-forecast="30.1" data-raw-score="0.8940" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-opening-odds="4.53"
+      data-race="3" data-runner="5" data-forecast="30.1" data-raw-score="0.8940" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="4.53"
     >
       <button
         type="button"
@@ -2353,6 +2408,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 4.53 → 2.15 (-52.5 %).</div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Sami Lokkinen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>46.5 %</strong></span>
@@ -2417,7 +2473,7 @@
 
     <div
       class="horse-card"
-      data-race="3" data-runner="6" data-forecast="8.4" data-raw-score="-0.3500" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="kotirataetu" data-opening-odds="14.91"
+      data-race="3" data-runner="6" data-forecast="8.4" data-raw-score="-0.3500" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="kotirataetu" data-reliable-plus2="0" data-opening-odds="14.91"
     >
       <button
         type="button"
@@ -2436,6 +2492,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Sanna Jokilehto: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>6</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>4.6 %</strong></span>
@@ -2500,7 +2557,7 @@
 
     <div
       class="horse-card"
-      data-race="3" data-runner="7" data-forecast="5.6" data-raw-score="-0.7480" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-opening-odds="8.70"
+      data-race="3" data-runner="7" data-forecast="5.6" data-raw-score="-0.7480" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="8.70"
     >
       <button
         type="button"
@@ -2519,6 +2576,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Tiina Rintala: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>7</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>10.9 %</strong></span>
@@ -2583,7 +2641,7 @@
 
     <div
       class="horse-card"
-      data-race="3" data-runner="8" data-forecast="4.9" data-raw-score="-0.8790" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-opening-odds="14.91"
+      data-race="3" data-runner="8" data-forecast="4.9" data-raw-score="-0.8790" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="14.91"
     >
       <button
         type="button"
@@ -2602,6 +2660,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Eveliina Leppänen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>8</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>2.1 %</strong></span>
@@ -2698,7 +2757,7 @@
         
     <div
       class="horse-card"
-      data-race="4" data-runner="1" data-forecast="9.9" data-raw-score="-0.1110" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-opening-odds="31.49"
+      data-race="4" data-runner="1" data-forecast="9.9" data-raw-score="-0.1110" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="31.49"
     >
       <button
         type="button"
@@ -2717,6 +2776,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Sandra Ranta: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>1.6 %</strong></span>
@@ -2781,7 +2841,7 @@
 
     <div
       class="horse-card"
-      data-race="4" data-runner="2" data-forecast="6.3" data-raw-score="-0.5490" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-opening-odds="22.49"
+      data-race="4" data-runner="2" data-forecast="6.3" data-raw-score="-0.5490" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="22.49"
     >
       <button
         type="button"
@@ -2800,6 +2860,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Tiina Rintala: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>0.8 %</strong></span>
@@ -2862,7 +2923,7 @@
     </div>
     
 
-        <div class="horse-card scratched" data-race="4" data-runner="3" data-forecast="0.0" data-raw-score="-99.0000" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-opening-odds="">
+        <div class="horse-card scratched" data-race="4" data-runner="3" data-forecast="0.0" data-raw-score="-99.0000" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="">
           <div class="horse-row" aria-disabled="true">
             <span class="col-num">3</span>
             <span class="col-name">Standalone Royalty</span>
@@ -2875,7 +2936,7 @@
 
     <div
       class="horse-card"
-      data-race="4" data-runner="4" data-forecast="9.6" data-raw-score="-0.1440" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, kotirataetu" data-opening-odds="11.24"
+      data-race="4" data-runner="4" data-forecast="9.6" data-raw-score="-0.1440" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, kotirataetu" data-reliable-plus2="0" data-opening-odds="11.24"
     >
       <button
         type="button"
@@ -2894,6 +2955,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Riikka Airisniemi: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>7.4 %</strong></span>
@@ -2958,7 +3020,7 @@
 
     <div
       class="horse-card"
-      data-race="4" data-runner="5" data-forecast="30.6" data-raw-score="0.9970" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="4" data-signals="vahva perusvire, lähtörataetu, talvihevonen talvikelissä, kotirataetu" data-opening-odds="4.25"
+      data-race="4" data-runner="5" data-forecast="30.6" data-raw-score="0.9970" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="4" data-signals="vahva perusvire, lähtörataetu, talvihevonen talvikelissä, kotirataetu" data-reliable-plus2="0" data-opening-odds="4.25"
     >
       <button
         type="button"
@@ -2977,6 +3039,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Kari Niemelä: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>28.5 %</strong></span>
@@ -3041,7 +3104,7 @@
 
     <div
       class="horse-card"
-      data-race="4" data-runner="6" data-forecast="10.6" data-raw-score="-0.0410" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-opening-odds="26.24"
+      data-race="4" data-runner="6" data-forecast="10.6" data-raw-score="-0.0410" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="26.24"
     >
       <button
         type="button"
@@ -3060,6 +3123,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Paula Ruonala: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>6</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>3.0 %</strong></span>
@@ -3124,7 +3188,7 @@
 
     <div
       class="horse-card"
-      data-race="4" data-runner="7" data-forecast="18.8" data-raw-score="0.5170" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="vahva perusvire, varustemuutos" data-opening-odds="1.94"
+      data-race="4" data-runner="7" data-forecast="18.8" data-raw-score="0.5170" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="vahva perusvire, varustemuutos" data-reliable-plus2="0" data-opening-odds="1.94"
     >
       <button
         type="button"
@@ -3143,6 +3207,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Riku Salminen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>7</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>44.5 %</strong></span>
@@ -3207,7 +3272,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="4" data-runner="8" data-forecast="9.8" data-raw-score="-0.1200" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="kotirataetu" data-opening-odds="12.11"
+      data-race="4" data-runner="8" data-forecast="9.8" data-raw-score="-0.1200" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="kotirataetu" data-reliable-plus2="0" data-opening-odds="12.11"
     >
       <button
         type="button"
@@ -3226,6 +3291,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 12.11 → 5.39 (-55.5 %).</div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Teija Särkelä: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>8</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>13.5 %</strong></span>
@@ -3290,7 +3356,7 @@
 
     <div
       class="horse-card"
-      data-race="4" data-runner="9" data-forecast="4.4" data-raw-score="-0.9100" data-post="9" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-opening-odds="8.74"
+      data-race="4" data-runner="9" data-forecast="4.4" data-raw-score="-0.9100" data-post="9" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="8.74"
     >
       <button
         type="button"
@@ -3309,6 +3375,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Maiju Leppäjärvi: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>9</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>0.6 %</strong></span>
@@ -3406,7 +3473,7 @@
         
     <div
       class="horse-card"
-      data-race="5" data-runner="1" data-forecast="12.7" data-raw-score="-0.0870" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-opening-odds="11.15"
+      data-race="5" data-runner="1" data-forecast="12.7" data-raw-score="-0.0870" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="11.15"
     >
       <button
         type="button"
@@ -3425,6 +3492,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Jouni Karppinen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>9.4 %</strong></span>
@@ -3489,7 +3557,7 @@
 
     <div
       class="horse-card"
-      data-race="5" data-runner="2" data-forecast="12.2" data-raw-score="-0.1270" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-opening-odds="4.54"
+      data-race="5" data-runner="2" data-forecast="12.2" data-raw-score="-0.1270" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="4.54"
     >
       <button
         type="button"
@@ -3508,6 +3576,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Esa Marin: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>27.0 %</strong></span>
@@ -3572,7 +3641,7 @@
 
     <div
       class="horse-card"
-      data-race="5" data-runner="3" data-forecast="10.6" data-raw-score="-0.2610" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, kotirataetu" data-opening-odds="24.53"
+      data-race="5" data-runner="3" data-forecast="10.6" data-raw-score="-0.2610" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, kotirataetu" data-reliable-plus2="0" data-opening-odds="24.53"
     >
       <button
         type="button"
@@ -3591,6 +3660,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Katja Savilakso: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>3</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>0.7 %</strong></span>
@@ -3655,7 +3725,7 @@
 
     <div
       class="horse-card is-upset"
-      data-race="5" data-runner="4" data-forecast="17.0" data-raw-score="0.2000" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, talvihevonen talvikelissä" data-opening-odds="3.71"
+      data-race="5" data-runner="4" data-forecast="17.0" data-raw-score="0.2000" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="3.71"
     >
       <button
         type="button"
@@ -3674,6 +3744,7 @@
         
       <div class="upset-callout"><strong>YLLÄTTÄJÄ:</strong> Ennuste 17.0 % vs. Toto4 pelattu 4.5 % (+12.5 %-yks. arvoetu). Positiiviset signaalit: lähtörataetu, talvihevonen talvikelissä.</div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Ari Aatsinki: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>4.5 %</strong></span>
@@ -3738,7 +3809,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="5" data-runner="5" data-forecast="21.5" data-raw-score="0.4400" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-opening-odds="4.23"
+      data-race="5" data-runner="5" data-forecast="21.5" data-raw-score="0.4400" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="4.23"
     >
       <button
         type="button"
@@ -3757,6 +3828,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 4.23 → 2.56 (-39.5 %).</div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Veera Vekola: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>29.8 %</strong></span>
@@ -3821,7 +3893,7 @@
 
     <div
       class="horse-card"
-      data-race="5" data-runner="6" data-forecast="13.9" data-raw-score="0.0010" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-opening-odds="10.22"
+      data-race="5" data-runner="6" data-forecast="13.9" data-raw-score="0.0010" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="10.22"
     >
       <button
         type="button"
@@ -3840,6 +3912,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Viivi Pasanen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>6</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>8.2 %</strong></span>
@@ -3904,7 +3977,7 @@
 
     <div
       class="horse-card"
-      data-race="5" data-runner="7" data-forecast="5.9" data-raw-score="-0.8430" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-opening-odds="6.13"
+      data-race="5" data-runner="7" data-forecast="5.9" data-raw-score="-0.8430" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="6.13"
     >
       <button
         type="button"
@@ -3923,6 +3996,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Kari Alapekkala: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>7</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>19.7 %</strong></span>
@@ -3987,7 +4061,7 @@
 
     <div
       class="horse-card"
-      data-race="5" data-runner="8" data-forecast="6.2" data-raw-score="-0.7950" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="kotirataetu" data-opening-odds="30.66"
+      data-race="5" data-runner="8" data-forecast="6.2" data-raw-score="-0.7950" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="kotirataetu" data-reliable-plus2="0" data-opening-odds="30.66"
     >
       <button
         type="button"
@@ -4006,6 +4080,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Antti Sangi: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>8</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>0.6 %</strong></span>
@@ -4103,7 +4178,7 @@
         
     <div
       class="horse-card is-dropping"
-      data-race="6" data-runner="1" data-forecast="5.4" data-raw-score="-1.4970" data-post="1" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-opening-odds="122.49"
+      data-race="6" data-runner="1" data-forecast="5.4" data-raw-score="-1.4970" data-post="1" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="122.49"
     >
       <button
         type="button"
@@ -4122,6 +4197,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 122.49 → 64.14 (-47.6 %).</div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Paula Ruonala: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>1.7 %</strong></span>
@@ -4184,7 +4260,7 @@
     </div>
     
 
-        <div class="horse-card scratched" data-race="6" data-runner="2" data-forecast="0.0" data-raw-score="-99.0000" data-post="2" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-opening-odds="">
+        <div class="horse-card scratched" data-race="6" data-runner="2" data-forecast="0.0" data-raw-score="-99.0000" data-post="2" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="">
           <div class="horse-row" aria-disabled="true">
             <span class="col-num">2</span>
             <span class="col-name">Nooran Patu</span>
@@ -4197,7 +4273,7 @@
 
     <div
       class="horse-card"
-      data-race="6" data-runner="3" data-forecast="20.6" data-raw-score="-0.1920" data-post="3" data-handicap="0" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-opening-odds="3.31"
+      data-race="6" data-runner="3" data-forecast="20.6" data-raw-score="-0.1920" data-post="3" data-handicap="0" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="3.31"
     >
       <button
         type="button"
@@ -4216,6 +4292,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Jukka Kerola: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>3</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>24.7 %</strong></span>
@@ -4280,7 +4357,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="6" data-runner="4" data-forecast="6.4" data-raw-score="-1.3300" data-post="4" data-handicap="0" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-opening-odds="122.49"
+      data-race="6" data-runner="4" data-forecast="6.4" data-raw-score="-1.3300" data-post="4" data-handicap="0" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="122.49"
     >
       <button
         type="button"
@@ -4299,6 +4376,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 122.49 → 11.05 (-91.0 %).</div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Juhani Harmoinen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>9.3 %</strong></span>
@@ -4363,7 +4441,7 @@
 
     <div
       class="horse-card"
-      data-race="6" data-runner="5" data-forecast="14.2" data-raw-score="-0.5560" data-post="5" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-opening-odds="3.82"
+      data-race="6" data-runner="5" data-forecast="14.2" data-raw-score="-0.5560" data-post="5" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="3.82"
     >
       <button
         type="button"
@@ -4382,6 +4460,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Tanja Jetsonen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>15.6 %</strong></span>
@@ -4446,7 +4525,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="6" data-runner="6" data-forecast="9.0" data-raw-score="-1.0000" data-post="1" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-opening-odds="30.62"
+      data-race="6" data-runner="6" data-forecast="9.0" data-raw-score="-1.0000" data-post="1" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="30.62"
     >
       <button
         type="button"
@@ -4465,6 +4544,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 30.62 → 14.57 (-52.4 %).</div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Satu Haaraoja: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2140 m, +20m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>6.8 %</strong></span>
@@ -4529,7 +4609,7 @@
 
     <div
       class="horse-card"
-      data-race="6" data-runner="7" data-forecast="9.4" data-raw-score="-0.9640" data-post="2" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-opening-odds="10.20"
+      data-race="6" data-runner="7" data-forecast="9.4" data-raw-score="-0.9640" data-post="2" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="10.20"
     >
       <button
         type="button"
@@ -4548,6 +4628,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Petri Rojo: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2140 m, +20m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>4.9 %</strong></span>
@@ -4612,7 +4693,7 @@
 
     <div
       class="horse-card"
-      data-race="6" data-runner="8" data-forecast="17.5" data-raw-score="-0.3530" data-post="1" data-handicap="40" data-start-method="volt" data-signals-count="0" data-signals="" data-opening-odds="2.91"
+      data-race="6" data-runner="8" data-forecast="17.5" data-raw-score="-0.3530" data-post="1" data-handicap="40" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="2.91"
     >
       <button
         type="button"
@@ -4631,6 +4712,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Juha-Matti Paavola: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2160 m, +40m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>26.1 %</strong></span>
@@ -4695,7 +4777,7 @@
 
     <div
       class="horse-card"
-      data-race="6" data-runner="9" data-forecast="17.5" data-raw-score="-0.3510" data-post="1" data-handicap="60" data-start-method="volt" data-signals-count="1" data-signals="hyvä tauolta paluu" data-opening-odds="10.38"
+      data-race="6" data-runner="9" data-forecast="17.5" data-raw-score="-0.3510" data-post="1" data-handicap="60" data-start-method="volt" data-signals-count="1" data-signals="hyvä tauolta paluu" data-reliable-plus2="0" data-opening-odds="10.38"
     >
       <button
         type="button"
@@ -4714,6 +4796,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Timo Mäkäräinen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2180 m, +60m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>11.0 %</strong></span>
@@ -4809,7 +4892,7 @@
         
     <div
       class="horse-card"
-      data-race="7" data-runner="1" data-forecast="8.5" data-raw-score="-0.1220" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-opening-odds="9.07"
+      data-race="7" data-runner="1" data-forecast="8.5" data-raw-score="-0.1220" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="9.07"
     >
       <button
         type="button"
@@ -4828,6 +4911,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Esko Falin: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>14.6 %</strong></span>
@@ -4892,7 +4976,7 @@
 
     <div
       class="horse-card"
-      data-race="7" data-runner="2" data-forecast="24.2" data-raw-score="0.9050" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="3" data-signals="vahva perusvire, lähtörataetu, talvihevonen talvikelissä" data-opening-odds="1.85"
+      data-race="7" data-runner="2" data-forecast="24.2" data-raw-score="0.9050" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="3" data-signals="vahva perusvire, lähtörataetu, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="1.85"
     >
       <button
         type="button"
@@ -4911,6 +4995,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Kari Alapekkala: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>31.7 %</strong></span>
@@ -4975,7 +5060,7 @@
 
     <div
       class="horse-card"
-      data-race="7" data-runner="3" data-forecast="9.2" data-raw-score="-0.0420" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, talvihevonen talvikelissä" data-opening-odds="15.42"
+      data-race="7" data-runner="3" data-forecast="9.2" data-raw-score="-0.0420" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="15.42"
     >
       <button
         type="button"
@@ -4994,6 +5079,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Evina Koponen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>3</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>0.9 %</strong></span>
@@ -5058,7 +5144,7 @@
 
     <div
       class="horse-card"
-      data-race="7" data-runner="4" data-forecast="8.2" data-raw-score="-0.1530" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-opening-odds="13.66"
+      data-race="7" data-runner="4" data-forecast="8.2" data-raw-score="-0.1530" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="13.66"
     >
       <button
         type="button"
@@ -5077,6 +5163,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Jukka Mämmelä: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>1.0 %</strong></span>
@@ -5141,7 +5228,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="7" data-runner="5" data-forecast="9.7" data-raw-score="0.0090" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-opening-odds="22.03"
+      data-race="7" data-runner="5" data-forecast="9.7" data-raw-score="0.0090" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="22.03"
     >
       <button
         type="button"
@@ -5160,6 +5247,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 22.03 → 8.98 (-59.2 %).</div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Pinja Puustinen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>8.6 %</strong></span>
@@ -5224,7 +5312,7 @@
 
     <div
       class="horse-card"
-      data-race="7" data-runner="6" data-forecast="4.9" data-raw-score="-0.6610" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="varustemuutos" data-opening-odds="77.11"
+      data-race="7" data-runner="6" data-forecast="4.9" data-raw-score="-0.6610" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="varustemuutos" data-reliable-plus2="0" data-opening-odds="77.11"
     >
       <button
         type="button"
@@ -5243,6 +5331,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Valde Salminen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>6</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>0.7 %</strong></span>
@@ -5307,7 +5396,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="7" data-runner="7" data-forecast="7.6" data-raw-score="-0.2270" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-opening-odds="8.56"
+      data-race="7" data-runner="7" data-forecast="7.6" data-raw-score="-0.2270" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="8.56"
     >
       <button
         type="button"
@@ -5326,6 +5415,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 8.56 → 4.78 (-44.2 %).</div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Ari Aatsinki: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>7</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>16.3 %</strong></span>
@@ -5390,7 +5480,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="7" data-runner="8" data-forecast="19.8" data-raw-score="0.7080" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="vahva perusvire, vahva talvirekordi" data-opening-odds="9.07"
+      data-race="7" data-runner="8" data-forecast="19.8" data-raw-score="0.7080" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="vahva perusvire, vahva talvirekordi" data-reliable-plus2="0" data-opening-odds="9.07"
     >
       <button
         type="button"
@@ -5409,6 +5499,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 9.07 → 6.47 (-28.7 %).</div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Kari Niemelä: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>8</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>22.6 %</strong></span>
@@ -5473,7 +5564,7 @@
 
     <div
       class="horse-card"
-      data-race="7" data-runner="9" data-forecast="2.6" data-raw-score="-1.2750" data-post="9" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-opening-odds="77.11"
+      data-race="7" data-runner="9" data-forecast="2.6" data-raw-score="-1.2750" data-post="9" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="77.11"
     >
       <button
         type="button"
@@ -5492,6 +5583,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Miia Kosamo: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>9</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>0.6 %</strong></span>
@@ -5556,7 +5648,7 @@
 
     <div
       class="horse-card"
-      data-race="7" data-runner="10" data-forecast="5.3" data-raw-score="-0.5830" data-post="10" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-opening-odds="15.42"
+      data-race="7" data-runner="10" data-forecast="5.3" data-raw-score="-0.5830" data-post="10" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="15.42"
     >
       <button
         type="button"
@@ -5575,6 +5667,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Tiina Rintala: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>10</strong> (2120 m)</span>
         <span class="meta-share">Pelijakauma (Toto4): <strong>3.1 %</strong></span>
@@ -5670,7 +5763,7 @@
         
     <div
       class="horse-card"
-      data-race="8" data-runner="1" data-forecast="7.5" data-raw-score="-0.4140" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="kotirataetu" data-opening-odds="29.79"
+      data-race="8" data-runner="1" data-forecast="7.5" data-raw-score="-0.4140" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="kotirataetu" data-reliable-plus2="0" data-opening-odds="29.79"
     >
       <button
         type="button"
@@ -5689,6 +5782,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Marja-Leena Pahkala: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>1.7 %</strong></span>
@@ -5753,7 +5847,7 @@
 
     <div
       class="horse-card"
-      data-race="8" data-runner="2" data-forecast="8.4" data-raw-score="-0.2980" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-opening-odds="59.59"
+      data-race="8" data-runner="2" data-forecast="8.4" data-raw-score="-0.2980" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="59.59"
     >
       <button
         type="button"
@@ -5772,6 +5866,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Tiina Rintala: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>2.0 %</strong></span>
@@ -5836,7 +5931,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="8" data-runner="3" data-forecast="9.9" data-raw-score="-0.1470" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-opening-odds="29.79"
+      data-race="8" data-runner="3" data-forecast="9.9" data-raw-score="-0.1470" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="29.79"
     >
       <button
         type="button"
@@ -5855,6 +5950,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 29.79 → 16.12 (-45.9 %).</div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Tuija Karjalainen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>3</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>6.2 %</strong></span>
@@ -5919,7 +6015,7 @@
 
     <div
       class="horse-card"
-      data-race="8" data-runner="4" data-forecast="15.5" data-raw-score="0.2980" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, kotirataetu" data-opening-odds="6.62"
+      data-race="8" data-runner="4" data-forecast="15.5" data-raw-score="0.2980" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, kotirataetu" data-reliable-plus2="0" data-opening-odds="6.62"
     >
       <button
         type="button"
@@ -5938,6 +6034,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Nina Mustonen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>19.2 %</strong></span>
@@ -6002,7 +6099,7 @@
 
     <div
       class="horse-card"
-      data-race="8" data-runner="5" data-forecast="20.0" data-raw-score="0.5440" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="vahva perusvire, talvihevonen talvikelissä" data-opening-odds="4.76"
+      data-race="8" data-runner="5" data-forecast="20.0" data-raw-score="0.5440" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="vahva perusvire, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="4.76"
     >
       <button
         type="button"
@@ -6021,6 +6118,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Jukka-Pekka Korkiakoski: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>27.9 %</strong></span>
@@ -6085,7 +6183,7 @@
 
     <div
       class="horse-card"
-      data-race="8" data-runner="6" data-forecast="12.5" data-raw-score="0.0850" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="talvihevonen talvikelissä, kotirataetu" data-opening-odds="8.51"
+      data-race="8" data-runner="6" data-forecast="12.5" data-raw-score="0.0850" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="talvihevonen talvikelissä, kotirataetu" data-reliable-plus2="0" data-opening-odds="8.51"
     >
       <button
         type="button"
@@ -6104,6 +6202,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Antti Harju: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>6</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>8.6 %</strong></span>
@@ -6168,7 +6267,7 @@
 
     <div
       class="horse-card"
-      data-race="8" data-runner="7" data-forecast="15.4" data-raw-score="0.2940" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="vahva perusvire" data-opening-odds="2.59"
+      data-race="8" data-runner="7" data-forecast="15.4" data-raw-score="0.2940" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="vahva perusvire" data-reliable-plus2="0" data-opening-odds="2.59"
     >
       <button
         type="button"
@@ -6187,6 +6286,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Teuvo Mämmelä: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>7</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>42.2 %</strong></span>
@@ -6251,7 +6351,7 @@
 
     <div
       class="horse-card"
-      data-race="8" data-runner="8" data-forecast="3.8" data-raw-score="-1.0770" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="kotirataetu" data-opening-odds="59.59"
+      data-race="8" data-runner="8" data-forecast="3.8" data-raw-score="-1.0770" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="kotirataetu" data-reliable-plus2="0" data-opening-odds="59.59"
     >
       <button
         type="button"
@@ -6270,6 +6370,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Veera Järvelä: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>8</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>0.9 %</strong></span>
@@ -6334,7 +6435,7 @@
 
     <div
       class="horse-card"
-      data-race="8" data-runner="9" data-forecast="7.0" data-raw-score="-0.4810" data-post="9" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-opening-odds="5.41"
+      data-race="8" data-runner="9" data-forecast="7.0" data-raw-score="-0.4810" data-post="9" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="5.41"
     >
       <button
         type="button"
@@ -6353,6 +6454,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Veli Vähäkuopus: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>9</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>6.5 %</strong></span>
@@ -6448,7 +6550,7 @@
         
     <div
       class="horse-card"
-      data-race="9" data-runner="1" data-forecast="8.2" data-raw-score="-0.5300" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-opening-odds="63.76"
+      data-race="9" data-runner="1" data-forecast="8.2" data-raw-score="-0.5300" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="63.76"
     >
       <button
         type="button"
@@ -6467,6 +6569,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Reetta Kuusela: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>0.8 %</strong></span>
@@ -6531,7 +6634,7 @@
 
     <div
       class="horse-card"
-      data-race="9" data-runner="2" data-forecast="10.9" data-raw-score="-0.2500" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-opening-odds="12.75"
+      data-race="9" data-runner="2" data-forecast="10.9" data-raw-score="-0.2500" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="12.75"
     >
       <button
         type="button"
@@ -6550,6 +6653,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Nina Mustonen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>3.5 %</strong></span>
@@ -6612,7 +6716,7 @@
     </div>
     
 
-        <div class="horse-card scratched" data-race="9" data-runner="3" data-forecast="0.0" data-raw-score="-99.0000" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-opening-odds="">
+        <div class="horse-card scratched" data-race="9" data-runner="3" data-forecast="0.0" data-raw-score="-99.0000" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="">
           <div class="horse-row" aria-disabled="true">
             <span class="col-num">3</span>
             <span class="col-name">Southpaw</span>
@@ -6625,7 +6729,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="9" data-runner="4" data-forecast="31.6" data-raw-score="0.7990" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, talvihevonen talvikelissä" data-opening-odds="2.65"
+      data-race="9" data-runner="4" data-forecast="31.6" data-raw-score="0.7990" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="2.65"
     >
       <button
         type="button"
@@ -6644,6 +6748,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 2.65 → 1.65 (-37.7 %).</div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Pinja Puustinen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>60.6 %</strong></span>
@@ -6708,7 +6813,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="9" data-runner="5" data-forecast="8.1" data-raw-score="-0.5380" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-opening-odds="15.94"
+      data-race="9" data-runner="5" data-forecast="8.1" data-raw-score="-0.5380" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="15.94"
     >
       <button
         type="button"
@@ -6727,6 +6832,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 15.94 → 11.74 (-26.3 %).</div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Nina Koivumäki: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>8.5 %</strong></span>
@@ -6791,7 +6897,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="9" data-runner="6" data-forecast="18.2" data-raw-score="0.2540" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-opening-odds="12.75"
+      data-race="9" data-runner="6" data-forecast="18.2" data-raw-score="0.2540" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="12.75"
     >
       <button
         type="button"
@@ -6810,6 +6916,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut 12.75 → 9.07 (-28.9 %).</div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Asko Ritola: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>6</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>11.0 %</strong></span>
@@ -6874,7 +6981,7 @@
 
     <div
       class="horse-card"
-      data-race="9" data-runner="7" data-forecast="9.1" data-raw-score="-0.4230" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-opening-odds="21.25"
+      data-race="9" data-runner="7" data-forecast="9.1" data-raw-score="-0.4230" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="21.25"
     >
       <button
         type="button"
@@ -6893,6 +7000,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Kimmo Kehusmaa: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>7</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>0.8 %</strong></span>
@@ -6957,7 +7065,7 @@
 
     <div
       class="horse-card"
-      data-race="9" data-runner="8" data-forecast="6.5" data-raw-score="-0.7600" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-opening-odds="9.10"
+      data-race="9" data-runner="8" data-forecast="6.5" data-raw-score="-0.7600" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="9.10"
     >
       <button
         type="button"
@@ -6976,6 +7084,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Jouni Karppinen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>8</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>9.2 %</strong></span>
@@ -7040,7 +7149,7 @@
 
     <div
       class="horse-card"
-      data-race="9" data-runner="9" data-forecast="7.4" data-raw-score="-0.6240" data-post="9" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-opening-odds="2.62"
+      data-race="9" data-runner="9" data-forecast="7.4" data-raw-score="-0.6240" data-post="9" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="2.62"
     >
       <button
         type="button"
@@ -7059,6 +7168,7 @@
         
       <div class="upset-callout" hidden></div>
       <div class="drop-callout" hidden></div>
+      <div class="comment-callout is-empty"><div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div><div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja Matti Nisonen: Ei vielä arviohistoriaa</div></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>9</strong> (2120 m)</span>
         <span class="meta-share">Implisiittinen tn (100/kerroin): <strong>20.8 %</strong></span>
@@ -7228,11 +7338,12 @@
         metaEdge.innerHTML = `Arvoero: <strong>${edge >= 0 ? "+" : ""}${edge.toFixed(1)} %-yks.</strong>`;
       }
 
+      const reliablePlus2 = cardEl.dataset.reliablePlus2 === "1";
       const isUpset = (
         effectiveMarketPct !== null &&
         forecast > RAVI_CONFIG.upset_min_forecast &&
         effectiveMarketPct < RAVI_CONFIG.upset_max_betting &&
-        signalsCount >= RAVI_CONFIG.upset_min_signals
+        (signalsCount >= RAVI_CONFIG.upset_min_signals || reliablePlus2)
       );
 
       const badgeParts = [];

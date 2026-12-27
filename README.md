@@ -12,8 +12,11 @@ Modulaarinen Python-pohjainen raviavustaja-järjestelmä Suomen raveihin. Järje
   - Kotirataetu ja ohjastajan ratakohtainen tilasto vs. yleinen voitto-%
   - Lähtörata ja lähtötapa (autolähtö vs. tasoitusajo, volttilähdön juoksuradat 1, 6, 7, takamatkat, laukka-% voltissa)
   - Sää ja vuodenaika (raskaan/kuraisen radan vaikutus sekä talvi-/kesähevosprofiili)
-- `upset_detector.py` – Tunnistaa yllättäjät (esim. `Ennuste-% > 15 %` ja `Pelattu-% < 6 %` sekä vähintään 2 vahvaa positiivista signaalia) ja koostaa päivän tilastopoikkeamat.
-- `web_generator.py` – Generoi kevyen, mobiiliystävällisen HTML/CSS/JS-sivun (`output/index.html`), jossa oletusrivillä näkyy vain lähtönumero, hevosen nimi, ohjastaja, ennuste-% sekä mahdollinen `YLLÄTTÄJÄ`-merkintä. Riviä napsauttamalla avautuu tarkempi haitarivalikko.
+- `comment_analyzer.py` – Hakee päivän ravien tallikommentit ja ennakot julkisista syötteistä ja pisteyttää ne Google Gemini API:lla (`gemini-2.5-flash`, asteikko -2..+2).
+- `trainer_tracker.py` – Tallentaa arvioidut kommentit tiedostoon `trainer_comments.json`, tarkistaa toteutuneet tulokset ja laskee valmentajakohtaisen historiallisen luotettavuuden.
+- `upset_detector.py` – Tunnistaa yllättäjät (esim. `Ennuste-% > 15 %` ja `Pelattu-% < 6 %` sekä vähintään 2 vahvaa positiivista signaalia tai luotettavan valmentajan `+2` kuntoarvio) ja koostaa päivän tilastopoikkeamat.
+- `backtest.py` – Historiallinen backtest-työkalu menneiden ravipäivien Kaksari-osumien ja attribuuttien korrelaation analysointiin.
+- `web_generator.py` – Generoi mobiiliystävällisen HTML/CSS/JS-sivun (`index.html`), jossa näkyy reaaliaikaiset Toto-peliprosentit, Voittaja- ja Kaksari-kertoimet, Harvillen Kaksari-ylikertoimet, kerroinlaskut sekä valmentajakommentit.
 - `mailer.py` – Lähettää HTML- ja tekstitiivistelmän Gmailiin Pythonin `smtplib`-kirjastolla.
 - `tracks.py` – Suomen raviratojen koordinaatit, ratakoodit sekä auto- ja volttilähtöjen ratapainot.
 - `models.py` – Tietomallit (`dataclass`).
@@ -42,7 +45,8 @@ Gmailin SMTP-kirjautuminen vaatii Google-tilin **App Passwordin** (sovellussalas
    - `GMAIL_SENDER` – Lähettäjän Gmail-osoite (esim. `oma.nimi@gmail.com`)
    - `GMAIL_APP_PASSWORD` – 16-merkkinen App Password (ilman välilyöntejä)
    - `GMAIL_RECIPIENT` – Vastaanottajan osoite (valinnainen, oletus sama kuin `GMAIL_SENDER`)
-   - `REPORT_URL` – Julkinen URL päivän nettisivulle (valinnainen, esim. Vercel/GitHub Pages/oma palvelin; jos puuttuu, käytetään tiedostopolkua)
+   - `GEMINI_API_KEY` – Google Gemini API -avain tallikommenttien ja ennakoiden analysointiin (`gemini-2.5-flash`)
+   - `REPORT_URL` – Julkinen URL päivän nettisivulle (valinnainen, oletus `https://jmyllyka.github.io/ravi/`)
 
 ### Windows PowerShell (pysyvästi käyttäjälle)
 

@@ -579,8 +579,15 @@ def compute_kaksari_value_picks(
     return picks[:max_picks]
 
 
-def analyze_race(race: Race, race_card: RaceCard) -> RaceAnalysis:
+def analyze_race(
+    race: Race,
+    race_card: RaceCard,
+    comment_map: Optional[Dict[Tuple[int, int], Any]] = None,
+    trainer_records: Optional[List[Dict[str, Any]]] = None,
+) -> RaceAnalysis:
     """Analysoi kaikki yhden lähdön hevoset ja laske Ennuste-%."""
+    from trainer_tracker import compute_trainer_reliability
+
     track = resolve_track(race_card.track_name)
     race_date = _parse_date(race_card.date_str) or datetime.now()
 
@@ -633,13 +640,41 @@ def analyze_race(race: Race, race_card: RaceCard) -> RaceAnalysis:
             "post_position": f_post,
             "weather_season": f_weather,
         }
-        raw_score = sum(f.score for f in factors.values())
 
         signals: List[str] = []
         for s in (s_form, s_layoff, s_shoe, s_post, s_weather):
             if s:
                 signals.append(s)
         signals.extend(s_home_drv)
+
+        trainer_name = horse.trainer or horse.driver.name
+        ca = (comment_map or {}).get((race.race_number, horse.program_number))
+        rel = compute_trainer_reliability(trainer_records or [], ca.trainer_name if ca else trainer_name)
+        comment_summary = ""
+        comment_score: Optional[int] = None
+
+        if ca is not None:
+            comment_summary = ca.summary
+            comment_score = ca.score
+            base_map = {-2: -0.28, -1: -0.10, 0: 0.0, 1: 0.14, 2: 0.30}
+            base_impact = base_map.get(ca.score, 0.0)
+            if ca.score > 0:
+                c_factor_score = round(base_impact * rel.reliability_multiplier, 3)
+            else:
+                c_factor_score = round(base_impact, 3)
+            rel_txt = rel.format_badge_text()
+            factors["comment"] = FactorDetail(
+                "comment",
+                "Tallikommentti & Kuntoarvio",
+                c_factor_score,
+                f"{ca.summary} (Arvio: {ca.score:+d}; {ca.trainer_name}: {rel_txt}).",
+            )
+            if ca.score == 2 and rel.is_reliable:
+                signals.append("luotettavan valmentajan +2 kuntoarvio")
+            elif ca.score == 2 and rel.positive_calls == 0:
+                signals.append("vahva +2 tallikommentti")
+
+        raw_score = sum(f.score for f in factors.values())
 
         active_analyses.append(
             HorseAnalysis(
@@ -657,6 +692,11 @@ def analyze_race(race: Race, race_card: RaceCard) -> RaceAnalysis:
                 scratched=False,
                 toto_pool_name=horse.toto_pool_name,
                 toto_pool_pct=horse.toto_pool_pct,
+                trainer_name=trainer_name,
+                comment_summary=comment_summary,
+                comment_score=comment_score,
+                trainer_reliability_text=rel.format_badge_text(),
+                trainer_is_reliable=rel.is_reliable,
                 factors=factors,
                 positive_signals=signals,
             )
@@ -671,6 +711,13 @@ def analyze_race(race: Race, race_card: RaceCard) -> RaceAnalysis:
     return RaceAnalysis(race=race, analyses=combined, kaksari_value_picks=kaksari_picks)
 
 
-def analyze_race_card(race_card: RaceCard) -> List[RaceAnalysis]:
+def analyze_race_card(
+    race_card: RaceCard,
+    comment_map: Optional[Dict[Tuple[int, int], Any]] = None,
+    trainer_records: Optional[List[Dict[str, Any]]] = None,
+) -> List[RaceAnalysis]:
     """Analysoi kaikki ravipäivän lähdöt."""
-    return [analyze_race(race, race_card) for race in race_card.races]
+    return [
+        analyze_race(race, race_card, comment_map=comment_map, trainer_records=trainer_records)
+        for race in race_card.races
+    ]

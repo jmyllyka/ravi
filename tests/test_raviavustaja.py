@@ -16,6 +16,12 @@ if str(ROOT) not in sys.path:
 
 from analyzer import analyze_race, analyze_race_card, compute_kaksari_value_picks  # noqa: E402
 from backtest import BacktestRaceRecord, RaceOutcome, _strip_future_starts, evaluate_backtest  # noqa: E402
+from comment_analyzer import CommentAnalysis, analyze_card_comments  # noqa: E402
+from trainer_tracker import (  # noqa: E402
+    compute_trainer_reliability,
+    record_card_comments,
+    update_historical_outcomes,
+)
 from data_fetcher import (  # noqa: E402
     VeikkausTotoClient,
     _is_runner_scratched,
@@ -164,6 +170,7 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertIn("race-start-time", content)
             # Varmistetaan ettei lähtöä koskaan ohiteta pelkän kellonajan perusteella
             self.assertNotIn("startMs + 5 * 60 * 1000", content)
+            self.assertIn("Tallikommentti &amp; Kuntoarvio", content)
             self.assertIn("toggleAccordion", content)
             self.assertIn("Taukoanalyysi", content)
             self.assertIn("Kengitys &amp; varusteet", content)
@@ -242,6 +249,59 @@ class TestRaviavustaja(unittest.TestCase):
         self.assertEqual(summary["total_races"], 1)
         self.assertGreaterEqual(summary["total_bets"], 1)
         self.assertGreater(summary["return_pct"], 0.0)
+
+    def test_comment_analyzer_gemini_mock_and_trainer_reliability_weighting(self) -> None:
+        card = build_demo_race_card(target_date="2026-07-15", track_name="Vermo", use_live_weather=False)
+
+        # Mockataan Gemini REST API -vastaus
+        mock_gemini_resp = [{"race_number": 1, "program_number": 2, "summary": "Hevonen on elämänsä kunnossa ja hakee voittoa.", "score": 2}]
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "fake-key"}, clear=False), patch(
+            "comment_analyzer._call_gemini_batch", return_value=mock_gemini_resp
+        ):
+            cmap = analyze_card_comments(card, fetch_feeds=False)
+        self.assertIn((1, 2), cmap)
+        self.assertEqual(cmap[(1, 2)].score, 2)
+        self.assertEqual(cmap[(1, 2)].source, "gemini")
+
+        # Rakennetaan valmentajalle Markku Nieminen korkea luotettavuushistoria (4/4 Top-3, 3/4 Top-2)
+        good_history = [
+            {"date": "2026-07-01", "track": "Vermo", "race_number": 1, "race_id": 101, "program_number": 1, "trainer": "Markku Nieminen", "score": 2, "evaluated": True, "placement": 1, "top2_hit": True, "top3_hit": True},
+            {"date": "2026-07-05", "track": "Vermo", "race_number": 2, "race_id": 102, "program_number": 2, "trainer": "Markku Nieminen", "score": 2, "evaluated": True, "placement": 2, "top2_hit": True, "top3_hit": True},
+            {"date": "2026-07-08", "track": "Teivo", "race_number": 3, "race_id": 103, "program_number": 3, "trainer": "Markku Nieminen", "score": 1, "evaluated": True, "placement": 1, "top2_hit": True, "top3_hit": True},
+            {"date": "2026-07-10", "track": "Vermo", "race_number": 4, "race_id": 104, "program_number": 4, "trainer": "Markku Nieminen", "score": 2, "evaluated": True, "placement": 3, "top2_hit": False, "top3_hit": True},
+        ]
+        # Ja heikosti osuvalle valmentajalle huono historia (0/4 Top-3)
+        bad_history = [
+            {"date": f"2026-07-0{i}", "track": "Vermo", "race_number": i, "race_id": 200 + i, "program_number": 1, "trainer": "Katteeton Lupailija", "score": 2, "evaluated": True, "placement": 8, "top2_hit": False, "top3_hit": False}
+            for i in range(1, 5)
+        ]
+
+        rel_good = compute_trainer_reliability(good_history, "Markku Nieminen")
+        rel_bad = compute_trainer_reliability(bad_history, "Katteeton Lupailija")
+        self.assertTrue(rel_good.is_reliable)
+        self.assertFalse(rel_bad.is_reliable)
+        self.assertGreater(rel_good.reliability_multiplier, rel_bad.reliability_multiplier)
+
+        ra_good = analyze_race(card.races[0], card, comment_map=cmap, trainer_records=good_history)
+        h2 = next(h for h in ra_good.analyses if h.program_number == 2)
+        self.assertIn("luotettavan valmentajan +2 kuntoarvio", h2.positive_signals)
+        self.assertTrue(h2.trainer_is_reliable)
+        self.assertIn("comment", h2.factors)
+
+        # Testataan aiempien arvioiden tulospäivitys (update_historical_outcomes)
+        pending = []
+        record_card_comments(pending, card, cmap)
+        self.assertEqual(len(pending), 2)
+        pending[0]["race_id"] = 999
+        mock_client = MagicMock()
+        mock_client._get_json.return_value = {
+            "raceStatus": "OFFICIAL",
+            "results": [{"position": 1, "startNumber": pending[0]["program_number"]}],
+        }
+        updated = update_historical_outcomes(pending, "2026-07-15", client=mock_client)
+        self.assertEqual(updated, 1)
+        self.assertTrue(pending[0]["evaluated"])
+        self.assertTrue(pending[0]["top2_hit"])
 
     def test_scratch_detection_renormalization_and_inner_lane_shift(self) -> None:
         self.assertTrue(_is_runner_scratched({"scratched": True}))

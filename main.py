@@ -27,12 +27,19 @@ def _load_dotenv(env_path: Path) -> None:
             os.environ[key] = val
 
 from analyzer import analyze_race_card
+from comment_analyzer import analyze_card_comments
 from data_fetcher import (
     VeikkausTotoClient,
     build_demo_race_card,
     load_race_card_from_json,
 )
 from mailer import send_summary_email
+from trainer_tracker import (
+    load_trainer_comments,
+    record_card_comments,
+    save_trainer_comments,
+    update_historical_outcomes,
+)
 from upset_detector import build_daily_report
 from web_generator import generate_web_report
 
@@ -172,7 +179,28 @@ def run_pipeline(
             logger.info("Suomalaisia raveja ei saatu rajapinnasta – siirrytään demo-varatilaan.")
             race_card = build_demo_race_card(target_date=date_str, track_name=track_name or "Vermo")
 
-    race_analyses = analyze_race_card(race_card)
+    root_dir = Path(__file__).resolve().parent
+    trainer_path = root_dir / "trainer_comments.json"
+    trainer_records = load_trainer_comments(trainer_path)
+    if not demo:
+        try:
+            settled = update_historical_outcomes(trainer_records, date_str)
+            if settled > 0:
+                logger.info("Päivitetty %d aiemman valmentajakommentin toteutunut tulos.", settled)
+        except Exception as exc:
+            logger.warning("Aiempien kommenttitulosten päivitys ohitettiin: %s", exc)
+
+    comment_map = analyze_card_comments(race_card, fetch_feeds=not demo)
+    if comment_map:
+        logger.info("Analysoitu %d valmentaja-/ennakkokommenttia.", len(comment_map))
+        record_card_comments(trainer_records, race_card, comment_map)
+    save_trainer_comments(trainer_path, trainer_records)
+
+    race_analyses = analyze_race_card(
+        race_card,
+        comment_map=comment_map,
+        trainer_records=trainer_records,
+    )
     report = build_daily_report(
         race_card=race_card,
         race_analyses=race_analyses,
@@ -180,7 +208,6 @@ def run_pipeline(
         max_betting_pct=max_betting_pct,
     )
 
-    root_dir = Path(__file__).resolve().parent
     out_path = Path(output_html)
     opening_path = root_dir / "opening_odds.json" if (root_dir / "opening_odds.json").exists() or out_path.parent == Path(".") else (out_path.parent / "opening_odds.json")
     _apply_opening_odds(report, opening_path)

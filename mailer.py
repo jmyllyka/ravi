@@ -53,13 +53,33 @@ def build_email_bodies(report: DailyReport, report_url: Optional[str] = None) ->
         for u in report.upsets:
             u_pct = u.toto_pool_pct if u.toto_pool_pct is not None else u.betting_share_pct
             u_lbl = f"{u.toto_pool_name} " if u.toto_pool_name else ""
+            comment_line = (
+                f"\n  Tallikommentti ({u.comment_score:+d}, {u.trainer_reliability_text}): {u.comment_summary}"
+                if u.comment_summary
+                else ""
+            )
             lines.append(
                 f"• L{u.race_number} #{u.program_number} {u.horse_name} ({u.driver_name}) — "
                 f"Ennuste {u.forecast_pct:.1f} % vs. {u_lbl}pelattu {u_pct:.1f} %\n"
-                f"  Perustelu: {u.upset_reason}"
+                f"  Perustelu: {u.upset_reason}{comment_line}"
             )
     else:
         lines.append("• Ei kriteerit täyttäviä yllättäjiä tälle päivälle.")
+
+    comment_highlights = [
+        h
+        for ra in report.race_analyses
+        for h in ra.analyses
+        if not h.scratched and h.comment_summary and (h.comment_score or 0) >= 1
+    ]
+    if comment_highlights:
+        lines.append("")
+        lines.append("TALLIKOMMENTTIEN NOSTOT:")
+        for ch in comment_highlights[:5]:
+            lines.append(
+                f"• L{ch.race_number} #{ch.program_number} {ch.horse_name} (valm. {ch.trainer_name}, "
+                f"arvio {ch.comment_score:+d}, {ch.trainer_reliability_text}): {ch.comment_summary}"
+            )
 
     lines.extend(["", f"Katso interaktiivinen raportti: {link}"])
     text_body = "\n".join(lines)
@@ -76,12 +96,25 @@ def build_email_bodies(report: DailyReport, report_url: Optional[str] = None) ->
               <span style="color:#0f766e;font-weight:700;">Ennuste {u.forecast_pct:.1f} %</span>
               vs. {html.escape(u.toto_pool_name + ' ' if u.toto_pool_name else '')}pelattu {(u.toto_pool_pct if u.toto_pool_pct is not None else u.betting_share_pct):.1f} %<br/>
               <span style="color:#4b5563;font-size:13px;">{html.escape(u.upset_reason)}</span>
+              {f'<br/><span style="color:#0f766e;font-size:12px;">Tallikommentti ({u.comment_score:+d}, {html.escape(u.trainer_reliability_text)}): {html.escape(u.comment_summary)}</span>' if u.comment_summary else ''}
             </li>
             """
             for u in report.upsets
         )
     else:
         upsets_html = "<li>Ei kriteerit täyttäviä yllättäjiä tälle päivälle.</li>"
+
+    comments_html_items = "".join(
+        f"<li><strong>L{ch.race_number} #{ch.program_number} {html.escape(ch.horse_name)}</strong> "
+        f"(valm. {html.escape(ch.trainer_name)}, arvio {ch.comment_score:+d}, {html.escape(ch.trainer_reliability_text)}): "
+        f"{html.escape(ch.comment_summary)}</li>"
+        for ch in comment_highlights[:5]
+    )
+    comments_section_html = (
+        f'<h3 style="color:#0f766e;border-bottom:1px solid #e5e7eb;padding-bottom:4px;">Tallikommenttien nostot</h3><ul>{comments_html_items}</ul>'
+        if comments_html_items
+        else ""
+    )
 
     html_body = f"""<!DOCTYPE html>
 <html lang="fi">
@@ -94,6 +127,8 @@ def build_email_bodies(report: DailyReport, report_url: Optional[str] = None) ->
 
   <h3 style="color:#c2410c;border-bottom:1px solid #e5e7eb;padding-bottom:4px;">Tunnistetut yllättäjät</h3>
   <ul>{upsets_html}</ul>
+
+  {comments_section_html}
 
   <p style="margin-top:20px;">
     <a href="{html.escape(link, quote=True)}"

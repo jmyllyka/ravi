@@ -97,10 +97,37 @@ def _render_factor_rows(h: HorseAnalysis) -> str:
         if h.is_odds_dropping and h.odds_drop_pct is not None
         else '<div class="drop-callout" hidden></div>'
     )
+    score_badge_map = {
+        2: ("+2 Huippukunto", "cscore-pos2"),
+        1: ("+1 Toiveikas", "cscore-pos1"),
+        0: ("0 Neutraali", "cscore-neu"),
+        -1: ("-1 Varovainen", "cscore-neg1"),
+        -2: ("-2 Vaikeuksia", "cscore-neg2"),
+    }
+    if h.comment_summary:
+        c_label, c_cls = score_badge_map.get(h.comment_score or 0, ("0 Neutraali", "cscore-neu"))
+        rel_badge = f" · Valmentaja {_esc(h.trainer_name)}: {_esc(h.trainer_reliability_text)}"
+        comment_box = (
+            f'<div class="comment-callout">'
+            f'<div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong> '
+            f'<span class="cscore-pill {c_cls}">{_esc(c_label)}</span></div>'
+            f'<p class="comment-text">{_esc(h.comment_summary)}</p>'
+            f'<div class="comment-rel">{rel_badge.lstrip(" · ")}</div>'
+            f'</div>'
+        )
+    else:
+        rel_txt = h.trainer_reliability_text or "Ei vielä arviohistoriaa"
+        comment_box = (
+            f'<div class="comment-callout is-empty">'
+            f'<div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div>'
+            f'<div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja {_esc(h.trainer_name or h.driver_name)}: {_esc(rel_txt)}</div>'
+            f'</div>'
+        )
 
     return f"""
       {upset_box}
       {drop_box}
+      {comment_box}
       <div class="meta-strip">
         <span>Lähtörata: <strong>{h.post_position}</strong> ({h.distance_m} m{f', +{h.handicap_m}m' if h.handicap_m else ''})</span>
         <span class="meta-share">{share_desc}: <strong>{active_share:.1f} %</strong></span>
@@ -137,6 +164,7 @@ def _render_horse_row(h: HorseAnalysis, start_method: str) -> str:
         f'data-start-method="{_esc(start_method)}" '
         f'data-signals-count="{len(h.positive_signals)}" '
         f'data-signals="{_esc(signals_joined)}" '
+        f'data-reliable-plus2="{"1" if (h.comment_score == 2 and h.trainer_is_reliable) else "0"}" '
         f'data-opening-odds="{open_attr}"'
     )
 
@@ -699,6 +727,40 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       font-size: 0.86rem;
       margin-bottom: 0.6rem;
     }}
+    .comment-callout {{
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: #115e59;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 0.6rem;
+    }}
+    .comment-callout.is-empty {{
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      color: #475569;
+    }}
+    .comment-head {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.2rem;
+    }}
+    .comment-text {{ margin: 0.15rem 0 0.25rem; color: #0f172a; }}
+    .comment-rel {{ font-size: 0.78rem; color: #475569; }}
+    .cscore-pill {{
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+    }}
+    .cscore-pos2 {{ background: #dcfce7; color: #166534; }}
+    .cscore-pos1 {{ background: #d1fae5; color: #065f46; }}
+    .cscore-neu {{ background: #e5e7eb; color: #374151; }}
+    .cscore-neg1 {{ background: #fef3c7; color: #92400e; }}
+    .cscore-neg2 {{ background: #fee2e2; color: #991b1b; }}
     .meta-strip {{
       display: flex;
       flex-wrap: wrap;
@@ -931,11 +993,12 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         metaEdge.innerHTML = `Arvoero: <strong>${{edge >= 0 ? "+" : ""}}${{edge.toFixed(1)}} %-yks.</strong>`;
       }}
 
+      const reliablePlus2 = cardEl.dataset.reliablePlus2 === "1";
       const isUpset = (
         effectiveMarketPct !== null &&
         forecast > RAVI_CONFIG.upset_min_forecast &&
         effectiveMarketPct < RAVI_CONFIG.upset_max_betting &&
-        signalsCount >= RAVI_CONFIG.upset_min_signals
+        (signalsCount >= RAVI_CONFIG.upset_min_signals || reliablePlus2)
       );
 
       const badgeParts = [];

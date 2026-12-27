@@ -500,6 +500,12 @@ class VeikkausTotoClient:
                         toto_pool_pct=0.0 if (is_scratched and toto_pct is not None) else toto_pct,
                         past_starts=prev_starts,
                         scratched=is_scratched,
+                        raw_comment=str(
+                            h_raw.get("trainerComment")
+                            or h_raw.get("driverComment")
+                            or h_raw.get("comment")
+                            or ""
+                        ).strip(),
                     )
                 )
 
@@ -844,6 +850,7 @@ def build_demo_race_card(
                 prev_equipment=[],
                 betting_share_pct=4.8,
                 win_odds=17.5,
+                raw_comment="Hevonen on huippukunnossa ja viimeistely sujui loistavasti, tänään haetaan voittoa.",
                 past_starts=[
                     PastStart(d_ago(42), track_profile.name, 2120, "auto", 9, 4, False, False, 74.3, "hyvä", "CC"),
                     PastStart(d_ago(110), "Kouvola", 2100, "auto", 4, 1, False, False, 73.2, "kostea", "//"),
@@ -1069,6 +1076,7 @@ def build_demo_race_card(
                 prev_shoeing="CC",
                 betting_share_pct=42.0,
                 win_odds=2.1,
+                raw_comment="Ollaan tauon jäljiltä hieman varovaisia, haetaan ehjää juoksua ja rahasijaa.",
                 past_starts=[
                     PastStart(d_ago(75), "Teivo", 2100, "auto", 2, 1, False, False, 72.8, "hyvä", "CC"),
                     PastStart(d_ago(92), "Vermo", 1620, "auto", 3, 1, False, False, 72.4, "hyvä", "CC"),

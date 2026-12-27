@@ -51,6 +51,7 @@ jobs:
           GMAIL_SENDER: ${{ secrets.GMAIL_SENDER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           GMAIL_RECIPIENT: ${{ secrets.GMAIL_RECIPIENT }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           REPORT_URL: https://jmyllyka.github.io/ravi/
           IS_EMAIL_WINDOW: ${{ github.event.schedule == '0 15 * * 1-5' || github.event.schedule == '30 11 * * 6' || inputs.send_email == true }}
         run: |
@@ -62,15 +63,15 @@ jobs:
             python main.py --output index.html --report-url "$REPORT_URL" --dry-run-email
           fi
 
-      - name: Julkaise päivitetty index.html, toto_odds.json ja opening_odds.json main-haaraan
+      - name: Julkaise päivitetty index.html, JSON-välimuistit ja trainer_comments.json main-haaraan
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git pull --rebase
-          git add index.html toto_odds.json opening_odds.json
+          git add index.html toto_odds.json opening_odds.json trainer_comments.json
           if git diff --staged --quiet; then
-            echo "Ei muutoksia tiedostoissa index.html, toto_odds.json tai opening_odds.json."
+            echo "Ei muutoksia tiedostoissa index.html, toto_odds.json, opening_odds.json tai trainer_comments.json."
           else
-            git commit -m "Päivitä raviraportti, peliprosentit ja kertoimet ($(date +'%Y-%m-%d %H:%M'))"
+            git commit -m "Päivitä raviraportti, kertoimet ja valmentajakommentit ($(date +'%Y-%m-%d %H:%M'))"
             git push
           fi
