@@ -337,6 +337,7 @@ class VeikkausTotoClient:
         self,
         target_date: Optional[str] = None,
         preferred_track: Optional[str] = None,
+        preferred_card_id: Optional[Any] = None,
     ) -> Optional[RaceCard]:
         """Hae päivän suomalainen ravitapahtuma lähtöineen, historia- ja pelijakaumatietoineen."""
         date_str = target_date or date.today().isoformat()
@@ -352,7 +353,12 @@ class VeikkausTotoClient:
             return None
 
         chosen = fi_cards[0]
-        if preferred_track:
+        if preferred_card_id is not None:
+            for c in fi_cards:
+                if str(c.get("cardId") or c.get("id")) == str(preferred_card_id):
+                    chosen = c
+                    break
+        elif preferred_track:
             pref_lower = preferred_track.strip().lower()
             for c in fi_cards:
                 track_label = str(c.get("trackName") or c.get("name") or "").lower()

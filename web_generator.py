@@ -325,10 +325,10 @@ def _build_live_config(report: DailyReport) -> Dict[str, Any]:
         "upset_max_betting": 6.0,
         "upset_min_signals": 2,
         "odds_drop_threshold_pct": 25.0,
-        "kaksari_min_prob_pct": 4.0,
-        "kaksari_max_odds_limit": 25.0,
-        "kaksari_min_ev": 1.10,
-        "kaksari_max_picks": 5,
+        "kaksari_min_prob_pct": 5.0,
+        "kaksari_max_odds_limit": 20.0,
+        "kaksari_min_ev": 1.50,
+        "kaksari_max_picks": 3,
     }
 
 
@@ -1031,7 +1031,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
 
       if (!activeCards.length) return;
       const maxS = Math.max(...activeScores);
-      const exps = activeScores.map(s => Math.exp((s - maxS) / 1.15));
+      const exps = activeScores.map(s => Math.exp((s - maxS) / 0.98));
       const totalExp = exps.reduce((a, b) => a + b, 0);
       const rounded = exps.map(e => Math.round((e / totalExp) * 1000) / 10);
       const sumRounded = rounded.reduce((a, b) => a + b, 0);
@@ -1083,10 +1083,10 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         return;
       }}
 
-      const minProb = RAVI_CONFIG.kaksari_min_prob_pct || 4.0;
-      const maxLimit = RAVI_CONFIG.kaksari_max_odds_limit || 25.0;
-      const minEv = RAVI_CONFIG.kaksari_min_ev || 1.10;
-      const maxPicks = RAVI_CONFIG.kaksari_max_picks || 5;
+      const minProb = RAVI_CONFIG.kaksari_min_prob_pct || 5.0;
+      const maxLimit = RAVI_CONFIG.kaksari_max_odds_limit || 20.0;
+      const minEv = RAVI_CONFIG.kaksari_min_ev || 1.50;
+      const maxPicks = RAVI_CONFIG.kaksari_max_picks || 3;
       const picks = [];
 
       for (let i = 0; i < active.length; i++) {{

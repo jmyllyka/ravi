@@ -103,7 +103,7 @@ def _analyze_form(
             adj_times.append(adj)
 
     avg_place_score = place_score_sum / weight_sum if weight_sum > 0 else 0.35
-    form_score = (avg_place_score - 0.45) * 1.45
+    form_score = (avg_place_score - 0.45) * 1.78
 
     # Kilometriajan vertailu lähdön mediaanitasoon
     km_note = "ei km-aikoja"
@@ -142,7 +142,7 @@ def _analyze_layoff(horse: HorseEntry, race_date: datetime) -> Tuple[FactorDetai
 
     days_since = max(0, (race_date - last_dt).days)
     if days_since <= 30:
-        score = 0.12 if 7 <= days_since <= 21 else 0.04
+        score = 0.04 if 7 <= days_since <= 21 else 0.01
         return (
             FactorDetail(
                 "layoff",
@@ -271,7 +271,7 @@ def _analyze_shoeing_and_equipment(
         notes.append("Talvikenkäpakko voimassa (CC pakollinen)")
 
     if added_eq:
-        score += 0.12
+        score += 0.03
         if signal is None:
             signal = "varustemuutos"
         notes.append(f"Uudet varusteet: {', '.join(added_eq)}")
@@ -297,7 +297,7 @@ def _analyze_home_and_driver(
     signals: List[str] = []
 
     if is_home:
-        score += 0.22
+        score += 0.08
         signals.append("kotirataetu")
 
     # Kuskin peruslaatu + ratakohtainen poikkeama
@@ -493,7 +493,7 @@ def _analyze_weather_and_season(
     return FactorDetail("weather_season", "Sää ja vuodenaika", round(score, 3), ". ".join(notes) + "."), signal
 
 
-def _softmax_percentages(scores: List[float], temperature: float = 1.15) -> List[float]:
+def _softmax_percentages(scores: List[float], temperature: float = 0.98) -> List[float]:
     """Muunna raakapisteet todennäköisyysprosenteiksi (summa = 100.0 %)."""
     if not scores:
         return []
@@ -512,10 +512,10 @@ def _softmax_percentages(scores: List[float], temperature: float = 1.15) -> List
 def compute_kaksari_value_picks(
     analyses: List[HorseAnalysis],
     market_odds_map: Optional[Dict[str, float]] = None,
-    min_prob_pct: float = 4.0,
-    max_odds_limit: float = 25.0,
-    min_ev: float = 1.10,
-    max_picks: int = 5,
+    min_prob_pct: float = 5.0,
+    max_odds_limit: float = 20.0,
+    min_ev: float = 1.50,
+    max_picks: int = 3,
 ) -> List[KaksariPairAnalysis]:
     """
     Laske Harvillen kaavalla Kaksari-parien (i, j) todennäköisyydet ja kerroinrajat

@@ -15,6 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from analyzer import analyze_race, analyze_race_card, compute_kaksari_value_picks  # noqa: E402
+from backtest import BacktestRaceRecord, RaceOutcome, _strip_future_starts, evaluate_backtest  # noqa: E402
 from data_fetcher import (  # noqa: E402
     VeikkausTotoClient,
     _is_runner_scratched,
@@ -196,6 +197,11 @@ class TestRaviavustaja(unittest.TestCase):
         self.assertAlmostEqual(p12.odds_limit, 2.23, places=2)
         self.assertGreaterEqual(p12.expected_value or 0.0, 1.40)
 
+        # Uusi tiukempi oletussuodatus: EV >= 1.50, P >= 5.0%, max 3 paria
+        strict_picks = compute_kaksari_value_picks(horses, market_odds_map={"1-2": 3.20, "1-3": 4.20, "2-3": 6.50})
+        self.assertLessEqual(len(strict_picks), 3)
+        self.assertTrue(all((p.expected_value or 0.0) >= 1.50 and p.prob_pct >= 5.0 for p in strict_picks))
+
     def test_kaksari_odds_parsing_ignores_zero_amount_and_converts_hundredths(self) -> None:
         client = VeikkausTotoClient()
         mock_payload = {
@@ -209,6 +215,33 @@ class TestRaviavustaja(unittest.TestCase):
         with patch.object(client, "_get_json", return_value=mock_payload):
             res = client._fetch_kaksari_odds(123456)
         self.assertEqual(res, {"2-7": 18.4})
+
+    def test_backtest_evaluation_and_leakage_prevention(self) -> None:
+        card = build_demo_race_card(target_date="2026-07-15", track_name="Vermo", use_live_weather=False)
+        race = card.races[0]
+        # Lisätään keinotekoinen tulevaisuuden startti, joka täytyy siivota ennen analyysiä
+        race.runners[0].past_starts.insert(
+            0, PastStart("2026-07-15", "Vermo", 2120, "auto", 1, 1, False, False, 71.0, "hyvä", "CC")
+        )
+        _strip_future_starts(race, "2026-07-15")
+        self.assertTrue(all(ps.date < "2026-07-15" for ps in race.runners[0].past_starts))
+
+        ra = analyze_race(race, card)
+        h1, h2 = ra.analyses[0], ra.analyses[1]
+        r1, r2 = sorted((h1.program_number, h2.program_number))
+        picks = compute_kaksari_value_picks(ra.analyses, {f"{r1}-{r2}": 15.0}, min_prob_pct=4.0, min_ev=1.10)
+        rec = BacktestRaceRecord(
+            date_str="2026-07-15",
+            track_name="Vermo",
+            race=race,
+            analyses=ra.analyses,
+            outcome=RaceOutcome(race.race_number, 1, (r1, r2), {r1, r2}, 15.0),
+            kaksari_picks=picks,
+        )
+        summary = evaluate_backtest([rec])
+        self.assertEqual(summary["total_races"], 1)
+        self.assertGreaterEqual(summary["total_bets"], 1)
+        self.assertGreater(summary["return_pct"], 0.0)
 
     def test_scratch_detection_renormalization_and_inner_lane_shift(self) -> None:
         self.assertTrue(_is_runner_scratched({"scratched": True}))
