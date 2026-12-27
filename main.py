@@ -43,6 +43,57 @@ logging.basicConfig(
 logger = logging.getLogger("raviavustaja")
 
 
+def _apply_opening_odds(report: Any, opening_path: Path, drop_threshold_pct: float = 25.0) -> None:
+    """
+    Lue tai tallenna päivän ensimmäiset voittajakertoimet tiedostoon opening_odds.json
+    ja merkitse yli 25 % pudonneet kertoimet tägillä KERROIN LASKUSSA.
+    """
+    card = report.race_card
+    existing: Dict[str, Any] = {}
+    if opening_path.is_file():
+        try:
+            loaded = json.loads(opening_path.read_text(encoding="utf-8"))
+            if (
+                loaded.get("date_str") == card.date_str
+                and str(loaded.get("track_name", "")).lower() == card.track_name.lower()
+            ):
+                existing = loaded
+        except Exception as exc:
+            logger.warning("Avauskerrointen luku epäonnistui (%s), luodaan uusi.", exc)
+
+    races_map: Dict[str, Dict[str, float]] = dict(existing.get("races") or {})
+
+    for ra in report.race_analyses:
+        r_key = str(ra.race.race_number)
+        race_openings = dict(races_map.get(r_key) or {})
+        for h in ra.analyses:
+            if h.scratched:
+                continue
+            h_key = str(h.program_number)
+            if h_key not in race_openings and h.win_odds and h.win_odds > 0:
+                race_openings[h_key] = round(float(h.win_odds), 2)
+
+            opening = race_openings.get(h_key)
+            if opening and opening > 0:
+                h.opening_win_odds = float(opening)
+                if h.win_odds and h.win_odds > 0:
+                    drop_pct = (opening - h.win_odds) / opening * 100.0
+                    h.odds_drop_pct = round(drop_pct, 1)
+                    if drop_pct > drop_threshold_pct:
+                        h.is_odds_dropping = True
+        races_map[r_key] = race_openings
+
+    payload = {
+        "date_str": card.date_str,
+        "track_name": card.track_name,
+        "card_id": card.card_id,
+        "updated_at": existing.get("updated_at") or datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "races": races_map,
+    }
+    opening_path.parent.mkdir(parents=True, exist_ok=True)
+    opening_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def _write_toto_odds_json(report: Any, target_path: Path) -> None:
     """Tallenna tuoreimmat Toto-peliprosentit ja kertoimet kevyeen JSON-tiedostoon selainta varten."""
     card = report.race_card
@@ -54,6 +105,9 @@ def _write_toto_odds_json(report: Any, target_path: Path) -> None:
             runners_payload[str(h.program_number)] = {
                 "betting_share_pct": h.betting_share_pct,
                 "win_odds": h.win_odds,
+                "opening_win_odds": h.opening_win_odds,
+                "odds_drop_pct": h.odds_drop_pct,
+                "is_odds_dropping": h.is_odds_dropping,
                 "toto_pool_name": h.toto_pool_name,
                 "toto_pool_pct": h.toto_pool_pct,
                 "scratched": h.scratched,
@@ -122,14 +176,23 @@ def run_pipeline(
         max_betting_pct=max_betting_pct,
     )
 
+    root_dir = Path(__file__).resolve().parent
+    out_path = Path(output_html)
+    opening_path = root_dir / "opening_odds.json" if (root_dir / "opening_odds.json").exists() or out_path.parent == Path(".") else (out_path.parent / "opening_odds.json")
+    _apply_opening_odds(report, opening_path)
+    # Päivitä myös tilastopoikkeamat avauskerrointen laskutiedon jälkeen
+    from upset_detector import extract_statistical_highlights
+    report.statistical_highlights = extract_statistical_highlights(report.race_analyses, report.upsets)
+
     out_path = generate_web_report(report, output_html)
     _write_toto_odds_json(report, out_path.parent / "toto_odds.json")
-    root_dir = Path(__file__).resolve().parent
     root_index = root_dir / "index.html"
     if out_path.resolve() != root_index.resolve():
         generate_web_report(report, root_index)
         _write_toto_odds_json(report, root_dir / "toto_odds.json")
-        logger.info("Web-raportti ja toto_odds.json päivitetty myös juureen: %s", root_index)
+        if opening_path.resolve() != (root_dir / "opening_odds.json").resolve():
+            _apply_opening_odds(report, root_dir / "opening_odds.json")
+        logger.info("Web-raportti, toto_odds.json ja opening_odds.json päivitetty myös juureen: %s", root_index)
     logger.info("Web-raportti luotu: %s", out_path.resolve())
     logger.info("Tunnistettu %d yllättäjää.", len(report.upsets))
     for u in report.upsets:

@@ -2,13 +2,18 @@ name: Päivitä Raviavustaja ja GitHub Pages
 
 on:
   schedule:
-    # Aamupäivitys (klo 09:00 UTC = klo 11:00 talviaikaan)
-    - cron: "0 9 * * *"
-    # Päivän varsinainen ennakkoajastus + Gmail-tiivistelmä (klo 15:00 UTC = klo 17:00 talviaikaan)
-    - cron: "0 15 * * *"
-    # Tiheä päivitys ravien kynnyksellä ja aikana 20 min välein (klo 17:20–21:40 Suomen talviaikaa)
+    # Lauantain T75/iltapäiväravien Gmail-tiivistelmä klo 13:30 Suomen talviaikaan (11:30 UTC)
+    - cron: "30 11 * * 6"
+    # Joka tunti klo 13:00–16:00 Suomen talviaikaan (11:00–14:00 UTC)
+    - cron: "0 11-14 * * *"
+    # Arkisin klo 17:00 Suomen talviaikaan (15:00 UTC) – päivän Gmail-tiivistelmä
+    - cron: "0 15 * * 1-5"
+    # Viikonloppuisin klo 17:00 päivitys ilman uutta sähköpostia
+    - cron: "0 15 * * 0,6"
+    # Tiheä päivitys 20 min välein klo 17:00–21:00 Suomen talviaikaan
     - cron: "20,40 15 * * *"
-    - cron: "*/20 16-19 * * *"
+    - cron: "0,20,40 16-18 * * *"
+    - cron: "0 19 * * *"
   workflow_dispatch:
     inputs:
       send_email:
@@ -41,31 +46,31 @@ jobs:
       - name: Aja yksikkötestit
         run: python -m unittest discover -s tests -v
 
-      - name: Hae ravidata, luo index.html + toto_odds.json ja lähetä Gmail vain kerran päivässä
+      - name: Hae ravidata, luo index.html + JSON-välimuistit ja lähetä Gmail vain kerran päivässä
         env:
           GMAIL_SENDER: ${{ secrets.GMAIL_SENDER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           GMAIL_RECIPIENT: ${{ secrets.GMAIL_RECIPIENT }}
           REPORT_URL: https://jmyllyka.github.io/ravi/
-          IS_EMAIL_WINDOW: ${{ github.event.schedule == '0 15 * * *' || inputs.send_email == true }}
+          IS_EMAIL_WINDOW: ${{ github.event.schedule == '0 15 * * 1-5' || github.event.schedule == '30 11 * * 6' || inputs.send_email == true }}
         run: |
           if [ "$IS_EMAIL_WINDOW" = "true" ] && [ -n "$GMAIL_SENDER" ] && [ -n "$GMAIL_APP_PASSWORD" ]; then
             echo "Lähetetään päivän Gmail-tiivistelmä..."
             python main.py --output index.html --report-url "$REPORT_URL" --send-email
           else
-            echo "Päivitetään vain data, index.html ja toto_odds.json (ei Gmail-lähetystä tällä ajolla)."
+            echo "Päivitetään vain data, index.html, toto_odds.json ja opening_odds.json (ei Gmail-lähetystä tällä ajolla)."
             python main.py --output index.html --report-url "$REPORT_URL" --dry-run-email
           fi
 
-      - name: Julkaise päivitetty index.html ja toto_odds.json main-haaraan
+      - name: Julkaise päivitetty index.html, toto_odds.json ja opening_odds.json main-haaraan
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git pull --rebase
-          git add index.html toto_odds.json
+          git add index.html toto_odds.json opening_odds.json
           if git diff --staged --quiet; then
-            echo "Ei muutoksia tiedostoissa index.html tai toto_odds.json."
+            echo "Ei muutoksia tiedostoissa index.html, toto_odds.json tai opening_odds.json."
           else
-            git commit -m "Päivitä raviraportti ja peliprosentit ($(date +'%Y-%m-%d %H:%M'))"
+            git commit -m "Päivitä raviraportti, peliprosentit ja kertoimet ($(date +'%Y-%m-%d %H:%M'))"
             git push
           fi

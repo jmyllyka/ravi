@@ -22,6 +22,7 @@ from data_fetcher import (  # noqa: E402
     estimate_track_condition,
 )
 from mailer import send_summary_email  # noqa: E402
+from main import _apply_opening_odds  # noqa: E402
 from models import DriverStats, HorseEntry, PastStart, Race, RaceCard, WeatherInfo  # noqa: E402
 from upset_detector import build_daily_report, detect_upsets  # noqa: E402
 from web_generator import generate_web_report  # noqa: E402
@@ -134,11 +135,17 @@ class TestRaviavustaja(unittest.TestCase):
             h.toto_pool_pct = h.betting_share_pct
         analyses = analyze_race_card(card)
         report = build_daily_report(card, analyses)
+        report.race_analyses[0].analyses[0].opening_win_odds = 12.0
+        report.race_analyses[0].analyses[0].win_odds = 8.5
+        report.race_analyses[0].analyses[0].odds_drop_pct = 29.2
+        report.race_analyses[0].analyses[0].is_odds_dropping = True
         with tempfile.TemporaryDirectory() as tmp_dir:
             out = generate_web_report(report, Path(tmp_dir) / "index.html")
             content = out.read_text(encoding="utf-8")
             self.assertIn("Raviavustaja – Vermo", content)
             self.assertIn("YLLÄTTÄJÄ", content)
+            self.assertIn("KERROIN LASKUSSA", content)
+            self.assertIn("Kerroin: 8.50", content)
             self.assertIn("toggleAccordion", content)
             self.assertIn("Taukoanalyysi", content)
             self.assertIn("Kengitys &amp; varusteet", content)
@@ -146,6 +153,26 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertIn("refreshLiveOdds", content)
             self.assertIn("(Toto65)", content)
             self.assertIn("toto_odds.json", content)
+            self.assertIn("opening_odds.json", content)
+
+    def test_opening_odds_drop_detection(self) -> None:
+        card = build_demo_race_card(target_date="2026-07-15", track_name="Vermo", use_live_weather=False)
+        # Asetetaan avauskerroin 12.0 ensimmäisellä ajolla
+        card.races[0].runners[0].win_odds = 12.0
+        report1 = build_daily_report(card, analyze_race_card(card))
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            opening_file = Path(tmp_dir) / "opening_odds.json"
+            _apply_opening_odds(report1, opening_file)
+            self.assertFalse(report1.race_analyses[0].analyses[0].is_odds_dropping)
+
+            # Toisella ajolla samana päivänä kerroin laskenut 12.0 -> 8.5 (-29.2 %)
+            card.races[0].runners[0].win_odds = 8.5
+            report2 = build_daily_report(card, analyze_race_card(card))
+            _apply_opening_odds(report2, opening_file)
+            h0 = report2.race_analyses[0].analyses[0]
+            self.assertEqual(h0.opening_win_odds, 12.0)
+            self.assertTrue(h0.is_odds_dropping)
+            self.assertGreater(h0.odds_drop_pct or 0.0, 25.0)
 
     def test_mailer_sends_with_mocked_smtp(self) -> None:
         card = build_demo_race_card(target_date="2026-07-15", track_name="Vermo", use_live_weather=False)

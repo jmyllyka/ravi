@@ -1,4 +1,4 @@
-"""Kevyen, mobiiliystävällisen HTML/CSS/JS-raviraportin generointi reaaliaikaisella Toto-peliprosenttien päivityksellä."""
+"""Kevyen, mobiiliystävällisen HTML/CSS/JS-raviraportin generointi reaaliaikaisella Toto-peliprosenttien ja kerroinlaskujen seurannalla."""
 
 from __future__ import annotations
 
@@ -22,12 +22,30 @@ def _esc(val: object) -> str:
 
 
 def _format_share_text(h: HorseAnalysis) -> str:
-    """Muotoile rivillä näkyvä Ennuste-% ja Toto-peliprosentti rinnakkain."""
+    """Muotoile rivillä näkyvä Ennuste-%, Toto-peliprosentti ja voittajakerroin rinnakkain."""
+    odds_txt = f"{h.win_odds:.2f}" if h.win_odds else "–"
     if h.toto_pool_name and h.toto_pool_pct is not None:
-        return f"Ennuste: {h.forecast_pct:.1f} % | Pelattu: {h.toto_pool_pct:.1f} % ({h.toto_pool_name})"
+        return (
+            f"Ennuste: {h.forecast_pct:.1f} % | "
+            f"Pelattu: {h.toto_pool_pct:.1f} % ({h.toto_pool_name}) | "
+            f"Kerroin: {odds_txt}"
+        )
     if h.betting_share_pct > 0:
-        return f"Ennuste: {h.forecast_pct:.1f} % | Pelattu: {h.betting_share_pct:.1f} % (Voittaja)"
-    return f"Ennuste: {h.forecast_pct:.1f} % | Pelattu: –"
+        return (
+            f"Ennuste: {h.forecast_pct:.1f} % | "
+            f"Pelattu: {h.betting_share_pct:.1f} % (Voittaja) | "
+            f"Kerroin: {odds_txt}"
+        )
+    return f"Ennuste: {h.forecast_pct:.1f} % | Pelattu: – | Kerroin: {odds_txt}"
+
+
+def _render_badges_html(h: HorseAnalysis) -> str:
+    badges: List[str] = []
+    if h.is_upset:
+        badges.append('<span class="badge-upset">YLLÄTTÄJÄ</span>')
+    if h.is_odds_dropping:
+        badges.append('<span class="badge-drop">KERROIN LASKUSSA</span>')
+    return " ".join(badges)
 
 
 def _render_factor_rows(h: HorseAnalysis) -> str:
@@ -59,20 +77,30 @@ def _render_factor_rows(h: HorseAnalysis) -> str:
         )
 
     odds_str = f"{h.win_odds:.2f}" if h.win_odds else "–"
+    open_str = f"{h.opening_win_odds:.2f}" if h.opening_win_odds else "–"
+    drop_str = f" ({-h.odds_drop_pct:+.1f} %)" if h.odds_drop_pct is not None else ""
     active_share = h.toto_pool_pct if (h.toto_pool_name and h.toto_pool_pct is not None) else h.betting_share_pct
     share_label = h.toto_pool_name or "Voittaja"
     market_edge = h.forecast_pct - active_share
+
     upset_box = (
         f'<div class="upset-callout"><strong>YLLÄTTÄJÄ:</strong> {_esc(h.upset_reason)}</div>'
         if h.is_upset
         else '<div class="upset-callout" hidden></div>'
     )
+    drop_box = (
+        f'<div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut {open_str} → {odds_str} (-{h.odds_drop_pct:.1f} %).</div>'
+        if h.is_odds_dropping and h.odds_drop_pct is not None
+        else '<div class="drop-callout" hidden></div>'
+    )
 
     return f"""
       {upset_box}
+      {drop_box}
       <div class="meta-strip">
         <span>Lähtörata: <strong>{h.post_position}</strong> ({h.distance_m} m{f', +{h.handicap_m}m' if h.handicap_m else ''})</span>
-        <span class="meta-share">Pelijakauma ({_esc(share_label)}): <strong>{active_share:.1f} %</strong> (voittajakerroin {odds_str})</span>
+        <span class="meta-share">Pelijakauma ({_esc(share_label)}): <strong>{active_share:.1f} %</strong></span>
+        <span class="meta-odds">Kerroin: <strong>{odds_str}</strong> (avaus {open_str}{drop_str})</span>
         <span class="meta-edge">Arvoero: <strong>{market_edge:+.1f} %-yks.</strong></span>
       </div>
       <div class="factor-grid">
@@ -89,15 +117,16 @@ def _render_horse_row(h: HorseAnalysis) -> str:
     - Lähtönumero
     - Hevosen nimi
     - Ohjastaja
-    - Ennuste-% | Pelattu-% (Toto4/5/65/75/76 tai Voittaja)
-    - Mahdollinen selkeä YLLÄTTÄJÄ-korostusmerkki
+    - Ennuste-% | Pelattu-% (Toto4/5/65/75/76 tai Voittaja) | Kerroin
+    - Mahdolliset YLLÄTTÄJÄ- ja KERROIN LASKUSSA -korostusmerkit
     """
     row_id = f"r{h.race_number}-h{h.program_number}"
     signals_joined = ", ".join(h.positive_signals)
+    open_attr = f"{h.opening_win_odds:.2f}" if h.opening_win_odds else ""
 
     if h.scratched:
         return f"""
-        <div class="horse-card scratched" data-race="{h.race_number}" data-runner="{h.program_number}" data-forecast="{h.forecast_pct:.1f}" data-signals-count="{len(h.positive_signals)}" data-signals="{_esc(signals_joined)}" data-toto-pool="{_esc(h.toto_pool_name or '')}">
+        <div class="horse-card scratched" data-race="{h.race_number}" data-runner="{h.program_number}" data-forecast="{h.forecast_pct:.1f}" data-signals-count="{len(h.positive_signals)}" data-signals="{_esc(signals_joined)}" data-opening-odds="{open_attr}">
           <div class="horse-row" aria-disabled="true">
             <span class="col-num">{h.program_number}</span>
             <span class="col-name">{_esc(h.horse_name)}</span>
@@ -108,19 +137,23 @@ def _render_horse_row(h: HorseAnalysis) -> str:
         </div>
         """
 
-    upset_badge = '<span class="badge-upset">YLLÄTTÄJÄ</span>' if h.is_upset else ""
-    upset_cls = " is-upset" if h.is_upset else ""
+    badges_html = _render_badges_html(h)
+    card_classes = ["horse-card"]
+    if h.is_upset:
+        card_classes.append("is-upset")
+    if h.is_odds_dropping:
+        card_classes.append("is-dropping")
     share_text = _format_share_text(h)
 
     return f"""
     <div
-      class="horse-card{upset_cls}"
+      class="{' '.join(card_classes)}"
       data-race="{h.race_number}"
       data-runner="{h.program_number}"
       data-forecast="{h.forecast_pct:.1f}"
       data-signals-count="{len(h.positive_signals)}"
       data-signals="{_esc(signals_joined)}"
-      data-toto-pool="{_esc(h.toto_pool_name or '')}"
+      data-opening-odds="{open_attr}"
     >
       <button
         type="button"
@@ -132,7 +165,7 @@ def _render_horse_row(h: HorseAnalysis) -> str:
         <span class="col-num">{h.program_number}</span>
         <span class="col-name">{_esc(h.horse_name)}</span>
         <span class="col-driver">{_esc(h.driver_name)}</span>
-        <span class="col-badge">{upset_badge}</span>
+        <span class="col-badge">{badges_html}</span>
         <span class="col-pct">{_esc(share_text)}</span>
       </button>
       <div id="panel-{row_id}" class="accordion-panel" hidden>
@@ -167,7 +200,7 @@ def _render_race_section(ra: RaceAnalysis) -> str:
         <span class="col-name">Hevonen</span>
         <span class="col-driver">Ohjastaja</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste | Pelattu</span>
+        <span class="col-pct">Ennuste | Pelattu | Kerroin</span>
       </div>
       <div class="horse-list">
         {rows_html}
@@ -204,6 +237,7 @@ def _build_live_config(report: DailyReport) -> Dict[str, Any]:
         "upset_min_forecast": 15.0,
         "upset_max_betting": 6.0,
         "upset_min_signals": 2,
+        "odds_drop_threshold_pct": 25.0,
     }
 
 
@@ -239,7 +273,8 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       --accent-soft: #ccfbf1;
       --upset-bg: #fff7ed;
       --upset-border: #fb923c;
-      --upset-text: #c2410c;
+      --drop-bg: #eff6ff;
+      --drop-border: #3b82f6;
       --pos: #15803d;
       --neg: #b91c1c;
     }}
@@ -261,7 +296,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
     }}
     .top-inner {{
-      max-width: 980px;
+      max-width: 1040px;
       margin: 0 auto;
     }}
     .top-row {{
@@ -354,7 +389,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     }}
 
     main {{
-      max-width: 980px;
+      max-width: 1040px;
       margin: 1rem auto 2.5rem;
       padding: 0 0.75rem;
     }}
@@ -406,7 +441,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     }}
     .list-header {{
       display: grid;
-      grid-template-columns: 2.2rem 1.2fr 1fr auto minmax(15rem, auto);
+      grid-template-columns: 2.2rem 1.15fr 0.95fr auto minmax(19rem, auto);
       gap: 0.5rem;
       padding: 0.45rem 1rem;
       font-size: 0.72rem;
@@ -420,6 +455,10 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       border-bottom: 1px solid var(--border);
     }}
     .horse-card:last-child {{ border-bottom: none; }}
+    .horse-card.is-dropping {{
+      background: var(--drop-bg);
+      border-left: 4px solid var(--drop-border);
+    }}
     .horse-card.is-upset {{
       background: var(--upset-bg);
       border-left: 4px solid var(--upset-border);
@@ -437,7 +476,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       text-align: left;
       cursor: pointer;
       display: grid;
-      grid-template-columns: 2.2rem 1.2fr 1fr auto minmax(15rem, auto);
+      grid-template-columns: 2.2rem 1.15fr 0.95fr auto minmax(19rem, auto);
       align-items: center;
       gap: 0.5rem;
       padding: 0.75rem 1rem;
@@ -462,10 +501,15 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       text-overflow: ellipsis;
       white-space: nowrap;
     }}
-    .col-badge {{ text-align: right; }}
+    .col-badge {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.25rem;
+    }}
     .col-pct {{
       text-align: right;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: var(--accent);
@@ -474,6 +518,16 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     .badge-upset {{
       display: inline-block;
       background: #ea580c;
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 0.18rem 0.48rem;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }}
+    .badge-drop {{
+      display: inline-block;
+      background: #2563eb;
       color: #fff;
       font-size: 0.68rem;
       font-weight: 800;
@@ -503,7 +557,16 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       padding: 0.55rem 0.75rem;
       border-radius: 8px;
       font-size: 0.86rem;
-      margin-bottom: 0.7rem;
+      margin-bottom: 0.6rem;
+    }}
+    .drop-callout {{
+      background: #dbeafe;
+      border: 1px solid #93c5fd;
+      color: #1e40af;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      margin-bottom: 0.6rem;
     }}
     .meta-strip {{
       display: flex;
@@ -551,7 +614,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       color: #4b5563;
     }}
 
-    @media (max-width: 720px) {{
+    @media (max-width: 780px) {{
       .list-header {{ display: none; }}
       .horse-row {{
         grid-template-columns: 1.8rem 1fr auto;
@@ -566,7 +629,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       .col-name {{ grid-area: name; font-size: 0.96rem; }}
       .col-driver {{ grid-area: driver; font-size: 0.82rem; color: var(--muted); }}
       .col-badge {{ grid-area: badge; }}
-      .col-pct {{ grid-area: pct; text-align: left; font-size: 0.84rem; margin-top: 0.1rem; }}
+      .col-pct {{ grid-area: pct; text-align: left; font-size: 0.82rem; margin-top: 0.1rem; white-space: normal; }}
     }}
   </style>
 </head>
@@ -586,7 +649,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         <button id="refresh-odds-btn" type="button" class="refresh-btn" onclick="refreshLiveOdds()">
           Päivitä kertoimet ja peliprosentit
         </button>
-        <span id="refresh-status" class="refresh-status">Haetaan tuoreita peliprosentteja...</span>
+        <span id="refresh-status" class="refresh-status">Haetaan tuoreita peliprosentteja ja kertoimia...</span>
       </div>
       <nav class="nav-strip" aria-label="Lähdöt">
         {race_nav}
@@ -622,17 +685,15 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           const resp = await fetch(url, {{ cache: "no-store" }});
           if (!resp.ok) continue;
           return await resp.json();
-        }} catch (_) {{
-          // Kokeillaan seuraavaa proxya / lähdettä
-        }}
+        }} catch (_) {{}}
       }}
       throw new Error("Rajapintahaku epäonnistui: " + targetUrl);
     }}
 
-    function applyRunnerUpdate(cardEl, marketPct, poolLabel, winOdds, isScratched) {{
+    function applyRunnerUpdate(cardEl, marketPct, poolLabel, winOdds, openingOdds, isScratched) {{
       if (isScratched) {{
         cardEl.classList.add("scratched");
-        cardEl.classList.remove("is-upset");
+        cardEl.classList.remove("is-upset", "is-dropping");
         const pctEl = cardEl.querySelector(".col-pct");
         const badgeEl = cardEl.querySelector(".col-badge");
         if (pctEl) pctEl.textContent = "POISSA";
@@ -643,26 +704,41 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       const forecast = parseFloat(cardEl.dataset.forecast || "0");
       const signalsCount = parseInt(cardEl.dataset.signalsCount || "0", 10);
       const signalsText = cardEl.dataset.signals || "";
+      const effOpening = openingOdds || parseFloat(cardEl.dataset.openingOdds || "0") || null;
+      if (effOpening && !cardEl.dataset.openingOdds) {{
+        cardEl.dataset.openingOdds = Number(effOpening).toFixed(2);
+      }}
 
+      const oddsTxt = winOdds ? Number(winOdds).toFixed(2) : "–";
       const pctEl = cardEl.querySelector(".col-pct");
       if (pctEl) {{
-        if (marketPct !== null && !Number.isNaN(marketPct)) {{
-          pctEl.textContent = `Ennuste: ${{forecast.toFixed(1)}} % | Pelattu: ${{marketPct.toFixed(1)}} % (${{poolLabel}})`;
-        }} else {{
-          pctEl.textContent = `Ennuste: ${{forecast.toFixed(1)}} % | Pelattu: –`;
-        }}
+        const shareStr = (marketPct !== null && !Number.isNaN(marketPct))
+          ? `${{marketPct.toFixed(1)}} % (${{poolLabel}})`
+          : "–";
+        pctEl.textContent = `Ennuste: ${{forecast.toFixed(1)}} % | Pelattu: ${{shareStr}} | Kerroin: ${{oddsTxt}}`;
+      }}
+
+      let dropPct = null;
+      let isDropping = false;
+      if (effOpening && winOdds && winOdds > 0) {{
+        dropPct = (effOpening - winOdds) / effOpening * 100.0;
+        isDropping = dropPct > (RAVI_CONFIG.odds_drop_threshold_pct || 25.0);
       }}
 
       const metaShare = cardEl.querySelector(".meta-share");
       if (metaShare && marketPct !== null && !Number.isNaN(marketPct)) {{
-        const oddsTxt = winOdds ? Number(winOdds).toFixed(2) : "–";
-        metaShare.innerHTML = `Pelijakauma (${{poolLabel}}): <strong>${{marketPct.toFixed(1)}} %</strong> (voittajakerroin ${{oddsTxt}})`;
+        metaShare.innerHTML = `Pelijakauma (${{poolLabel}}): <strong>${{marketPct.toFixed(1)}} %</strong>`;
+      }}
+      const metaOdds = cardEl.querySelector(".meta-odds");
+      if (metaOdds) {{
+        const openTxt = effOpening ? Number(effOpening).toFixed(2) : "–";
+        const deltaTxt = dropPct !== null ? ` (${{(-dropPct) >= 0 ? "+" : ""}}${{(-dropPct).toFixed(1)}} %)` : "";
+        metaOdds.innerHTML = `Kerroin: <strong>${{oddsTxt}}</strong> (avaus ${{openTxt}}${{deltaTxt}})`;
       }}
       const metaEdge = cardEl.querySelector(".meta-edge");
       if (metaEdge && marketPct !== null && !Number.isNaN(marketPct)) {{
         const edge = forecast - marketPct;
-        const sign = edge >= 0 ? "+" : "";
-        metaEdge.innerHTML = `Arvoero: <strong>${{sign}}${{edge.toFixed(1)}} %-yks.</strong>`;
+        metaEdge.innerHTML = `Arvoero: <strong>${{edge >= 0 ? "+" : ""}}${{edge.toFixed(1)}} %-yks.</strong>`;
       }}
 
       const isUpset = (
@@ -672,11 +748,11 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         signalsCount >= RAVI_CONFIG.upset_min_signals
       );
 
-      const badgeEl = cardEl.querySelector(".col-badge");
+      const badgeParts = [];
       const calloutEl = cardEl.querySelector(".upset-callout");
       if (isUpset) {{
         cardEl.classList.add("is-upset");
-        if (badgeEl) badgeEl.innerHTML = '<span class="badge-upset">YLLÄTTÄJÄ</span>';
+        badgeParts.push('<span class="badge-upset">YLLÄTTÄJÄ</span>');
         if (calloutEl) {{
           const edge = forecast - marketPct;
           calloutEl.hidden = false;
@@ -684,9 +760,25 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         }}
       }} else {{
         cardEl.classList.remove("is-upset");
-        if (badgeEl) badgeEl.innerHTML = "";
         if (calloutEl) calloutEl.hidden = true;
       }}
+
+      const dropCallout = cardEl.querySelector(".drop-callout");
+      if (isDropping && dropPct !== null) {{
+        cardEl.classList.add("is-dropping");
+        badgeParts.push('<span class="badge-drop">KERROIN LASKUSSA</span>');
+        if (dropCallout) {{
+          dropCallout.hidden = false;
+          dropCallout.innerHTML = `<strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut ${{Number(effOpening).toFixed(2)}} → ${{oddsTxt}} (-${{dropPct.toFixed(1)}} %).`;
+        }}
+      }} else {{
+        cardEl.classList.remove("is-dropping");
+        if (dropCallout) dropCallout.hidden = true;
+      }}
+
+      const badgeEl = cardEl.querySelector(".col-badge");
+      if (badgeEl) badgeEl.innerHTML = badgeParts.join(" ");
+
       return isUpset;
     }}
 
@@ -694,13 +786,25 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       const btn = document.getElementById("refresh-odds-btn");
       const statusEl = document.getElementById("refresh-status");
       if (btn) btn.disabled = true;
-      if (statusEl) statusEl.textContent = "Päivitetään Toto-peliprosentteja...";
+      if (statusEl) statusEl.textContent = "Päivitetään Toto-peliprosentteja ja kertoimia...";
 
-      const raceRunnerData = {{}}; // key: "race-runner" -> {{ pct, label, odds, scratched }}
+      const raceRunnerData = {{}}; // key: "race-runner" -> {{ pct, label, odds, openingOdds, scratched }}
       let sourceLabel = "";
 
+      // Ladataan avauskertoimet staattisesta välimuistista (opening_odds.json)
+      const openingMap = {{}};
       try {{
-        // 1. Haetaan tuoreet Toto4/5/65/75/76-prosentit suoraan Veikkauksen rajapinnasta (CORS-varalla)
+        const openResp = await fetch("./opening_odds.json?t=" + Date.now(), {{ cache: "no-store" }});
+        if (openResp.ok) {{
+          const openJson = await openResp.json();
+          if (openJson.date_str === RAVI_CONFIG.date_str) {{
+            Object.assign(openingMap, openJson.races || {{}});
+          }}
+        }}
+      }} catch (_) {{}}
+
+      try {{
+        // 1. Haetaan tuoreet Toto4/5/65/75/76-prosentit Veikkauksen rajapinnasta (CORS-varalla)
         for (const tp of RAVI_CONFIG.toto_pools || []) {{
           const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${{tp.pool_id}}/odds`;
           const data = await fetchJsonWithCorsFallback(apiUrl);
@@ -708,20 +812,20 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
             const key = `${{item.raceNumber}}-${{item.runnerNumber}}`;
             const pct = item.percentage !== undefined ? Number(item.percentage) / 100.0 : null;
             const winOdds = item.winProbable ? Number(item.winProbable) / 100.0 : null;
+            const openVal = openingMap[String(item.raceNumber)]?.[String(item.runnerNumber)] || null;
             raceRunnerData[key] = {{
               pct,
               label: tp.pool_name,
               odds: winOdds,
+              openingOdds: openVal,
               scratched: Boolean(item.scratched)
             }};
           }}
           sourceLabel = "Veikkaus Live";
         }}
 
-        // 2. Haetaan Voittaja-prosentit lähdöille, jotka eivät kuulu Toto4/5/65/75/76-peliin
+        // 2. Haetaan Voittaja-kertoimet ja -jakaumat kaikille lähdöille
         for (const [raceNum, winPoolId] of Object.entries(RAVI_CONFIG.win_pools || {{}})) {{
-          const hasToto = Object.keys(raceRunnerData).some(k => k.startsWith(`${{raceNum}}-`));
-          if (hasToto) continue;
           const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${{winPoolId}}/odds`;
           try {{
             const data = await fetchJsonWithCorsFallback(apiUrl);
@@ -730,22 +834,27 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
             for (const item of items) {{
               const key = `${{raceNum}}-${{item.runnerNumber}}`;
               const odds = item.probable ? Number(item.probable) / 100.0 : null;
-              const pct = totalAmt > 0
-                ? (Number(item.amount) || 0) / totalAmt * 100.0
-                : (odds ? (100.0 / odds) : null);
-              raceRunnerData[key] = {{
-                pct,
-                label: "Voittaja",
-                odds,
-                scratched: Boolean(item.scratched)
-              }};
+              const openVal = openingMap[String(raceNum)]?.[String(item.runnerNumber)] || null;
+              if (raceRunnerData[key]) {{
+                if (odds) raceRunnerData[key].odds = odds;
+                if (openVal) raceRunnerData[key].openingOdds = openVal;
+              }} else {{
+                const pct = totalAmt > 0
+                  ? (Number(item.amount) || 0) / totalAmt * 100.0
+                  : (odds ? (100.0 / odds) : null);
+                raceRunnerData[key] = {{
+                  pct,
+                  label: "Voittaja",
+                  odds,
+                  openingOdds: openVal,
+                  scratched: Boolean(item.scratched)
+                }};
+              }}
             }}
             sourceLabel = sourceLabel || "Veikkaus Live";
           }} catch (_) {{}}
         }}
-      }} catch (_) {{
-        // Ohjataan staattiseen JSON-välimuistiin
-      }}
+      }} catch (_) {{}}
 
       // 3. Varalla paikallinen/GitHub Pagesin toto_odds.json
       if (Object.keys(raceRunnerData).length === 0) {{
@@ -761,6 +870,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
                   pct: hasToto ? Number(runner.toto_pool_pct) : Number(runner.betting_share_pct || 0),
                   label: hasToto ? runner.toto_pool_name : "Voittaja",
                   odds: runner.win_odds || null,
+                  openingOdds: runner.opening_win_odds || null,
                   scratched: Boolean(runner.scratched)
                 }};
               }}
@@ -776,7 +886,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           const key = `${{cardEl.dataset.race}}-${{cardEl.dataset.runner}}`;
           const upd = raceRunnerData[key];
           if (upd) {{
-            if (applyRunnerUpdate(cardEl, upd.pct, upd.label, upd.odds, upd.scratched)) {{
+            if (applyRunnerUpdate(cardEl, upd.pct, upd.label, upd.odds, upd.openingOdds, upd.scratched)) {{
               upsetCount += 1;
             }}
           }} else if (cardEl.classList.contains("is-upset")) {{
@@ -790,7 +900,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           statusEl.textContent = `Päivitetty klo ${{nowStr}} (${{sourceLabel}})`;
         }}
       }} else if (statusEl) {{
-        statusEl.textContent = "Näytetään sivun generointihetken peliprosentit";
+        statusEl.textContent = "Näytetään sivun generointihetken kertoimet ja peliprosentit";
       }}
 
       if (btn) btn.disabled = false;
