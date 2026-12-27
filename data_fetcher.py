@@ -256,6 +256,14 @@ def _parse_km_time_seconds(raw_time: Any) -> Optional[float]:
         return None
 
 
+def _is_runner_scratched(raw: Dict[str, Any]) -> bool:
+    """Tunnista Veikkauksen rajapinnasta poisjäänyt hevonen (scratched / nonRunner / status)."""
+    if raw.get("scratched") or raw.get("nonRunner"):
+        return True
+    status = str(raw.get("status") or raw.get("runnerStatus") or "").strip().upper()
+    return status in {"SCRATCHED", "NON_RUNNER", "NONRUNNER", "POISSA", "WITHDRAWN"}
+
+
 def _parse_driver_stats_text(name: str, raw_stats: Any) -> DriverStats:
     """Jäsennä Veikkauksen driverStats-merkkijono (esim. '9196 975-930-976 3208817 €')."""
     if isinstance(raw_stats, str):
@@ -378,11 +386,12 @@ class VeikkausTotoClient:
                 else runners_raw
             )
 
-            win_shares, win_odds_map, win_pool_id = self._fetch_win_distribution(race_id)
+            win_shares, win_odds_map, win_pool_id, win_scratched = self._fetch_win_distribution(race_id)
             race_toto = toto_by_race.get(race_num, {})
             toto_pool_name = race_toto.get("pool_name")
             toto_pool_id = race_toto.get("pool_id")
             toto_pcts: Dict[int, float] = race_toto.get("percentages", {})
+            toto_scratched: set[int] = race_toto.get("scratched_runners", set())
 
             runners: List[HorseEntry] = []
             for h_raw in runner_items or []:
@@ -441,6 +450,11 @@ class VeikkausTotoClient:
                 if toto_pct is not None and bet_pct == 0.0:
                     bet_pct = toto_pct
 
+                is_scratched = (
+                    _is_runner_scratched(h_raw)
+                    or (prog_no in win_scratched)
+                    or (prog_no in toto_scratched)
+                )
                 runners.append(
                     HorseEntry(
                         program_number=prog_no,
@@ -456,12 +470,12 @@ class VeikkausTotoClient:
                         prev_shoeing=prev_shoes,
                         current_equipment=cur_eq,
                         prev_equipment=prev_eq,
-                        betting_share_pct=bet_pct,
-                        win_odds=win_odds_map.get(prog_no),
+                        betting_share_pct=0.0 if is_scratched else bet_pct,
+                        win_odds=None if is_scratched else win_odds_map.get(prog_no),
                         toto_pool_name=toto_pool_name if toto_pct is not None else None,
-                        toto_pool_pct=toto_pct,
+                        toto_pool_pct=0.0 if (is_scratched and toto_pct is not None) else toto_pct,
                         past_starts=prev_starts,
-                        scratched=bool(h_raw.get("scratched", False)),
+                        scratched=is_scratched,
                     )
                 )
 
@@ -525,28 +539,34 @@ class VeikkausTotoClient:
                 odds_raw = self._get_json(f"/pool/{pid}/odds")
                 odds_items = odds_raw.get("odds", odds_raw.get("collection", [])) if isinstance(odds_raw, dict) else []
                 race_pcts: Dict[int, Dict[int, float]] = {}
+                race_scratched: Dict[int, set[int]] = {}
                 for item in odds_items or []:
                     rnum = int(item.get("runnerNumber") or 0)
                     racenum = int(item.get("raceNumber") or 0)
                     pct_bp = item.get("percentage")
-                    if racenum > 0 and rnum > 0 and pct_bp is not None:
-                        race_pcts.setdefault(racenum, {})[rnum] = round(float(pct_bp) / 100.0, 2)
+                    if racenum > 0 and rnum > 0:
+                        if _is_runner_scratched(item):
+                            race_scratched.setdefault(racenum, set()).add(rnum)
+                        if pct_bp is not None:
+                            race_pcts.setdefault(racenum, {})[rnum] = round(float(pct_bp) / 100.0, 2)
                 for racenum, pct_map in race_pcts.items():
                     by_race[racenum] = {
                         "pool_type": ptype,
                         "pool_name": pname,
                         "pool_id": pid,
                         "percentages": pct_map,
+                        "scratched_runners": race_scratched.get(racenum, set()),
                     }
         except Exception as exc:
             logger.debug("Toto-peliprosenttien haku epäonnistui kortille %s: %s", card_id, exc)
         return by_race
 
-    def _fetch_win_distribution(self, race_id: Any) -> tuple[Dict[int, float], Dict[int, float], Optional[int]]:
-        """Hae Voittaja-pelin kertoimet, pelijakauma (%) ja poolId."""
+    def _fetch_win_distribution(self, race_id: Any) -> tuple[Dict[int, float], Dict[int, float], Optional[int], set[int]]:
+        """Hae Voittaja-pelin kertoimet, pelijakauma (%), poolId ja poolin poisjäännit."""
         shares: Dict[int, float] = {}
         odds_map: Dict[int, float] = {}
         win_pool_id: Optional[int] = None
+        scratched_set: set[int] = set()
         try:
             pools_raw = self._get_json(f"/race/{race_id}/pools")
             pool_items = pools_raw.get("collection", pools_raw) if isinstance(pools_raw, dict) else pools_raw
@@ -555,7 +575,7 @@ class VeikkausTotoClient:
                 None,
             )
             if not win_pool:
-                return shares, odds_map, None
+                return shares, odds_map, None, scratched_set
             pool_id = win_pool.get("poolId") or win_pool.get("id")
             win_pool_id = int(pool_id) if pool_id is not None else None
             odds_raw = self._get_json(f"/pool/{pool_id}/odds")
@@ -564,6 +584,9 @@ class VeikkausTotoClient:
             amounts: Dict[int, float] = {}
             for item in odds_items or []:
                 num = int(item.get("runnerNumber") or item.get("startNumber") or 0)
+                if num > 0 and _is_runner_scratched(item):
+                    scratched_set.add(num)
+                    continue
                 prob_odds = item.get("probable") or item.get("odds")
                 amt = float(item.get("amount") or 0.0)
                 if num > 0 and amt > 0:
@@ -581,7 +604,7 @@ class VeikkausTotoClient:
                     shares[num] = round((1.0 / o_val) / inv_sum * 100.0, 2)
         except Exception as exc:
             logger.debug("Pelijakauman haku epäonnistui lähdölle %s: %s", race_id, exc)
-        return shares, odds_map, win_pool_id
+        return shares, odds_map, win_pool_id, scratched_set
 
     def _parse_past_starts(self, items: List[Dict[str, Any]]) -> List[PastStart]:
         """Muunna aiempien starttien lista PastStart-olioksi (uusimmasta vanhimpaan)."""

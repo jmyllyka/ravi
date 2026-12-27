@@ -109,7 +109,7 @@ def _render_factor_rows(h: HorseAnalysis) -> str:
     """
 
 
-def _render_horse_row(h: HorseAnalysis) -> str:
+def _render_horse_row(h: HorseAnalysis, start_method: str) -> str:
     """
     Muodosta yksittäinen hevosrivi.
 
@@ -118,21 +118,33 @@ def _render_horse_row(h: HorseAnalysis) -> str:
     - Hevosen nimi
     - Ohjastaja
     - Ennuste-% | Pelattu-% (Toto4/5/65/75/76 tai Voittaja) | Kerroin
-    - Mahdolliset YLLÄTTÄJÄ- ja KERROIN LASKUSSA -korostusmerkit
+    - Mahdolliset YLLÄTTÄJÄ-, KERROIN LASKUSSA- ja POISSA-korostusmerkit
     """
     row_id = f"r{h.race_number}-h{h.program_number}"
     signals_joined = ", ".join(h.positive_signals)
     open_attr = f"{h.opening_win_odds:.2f}" if h.opening_win_odds else ""
+    base_attrs = (
+        f'data-race="{h.race_number}" '
+        f'data-runner="{h.program_number}" '
+        f'data-forecast="{h.forecast_pct:.1f}" '
+        f'data-raw-score="{h.raw_score:.4f}" '
+        f'data-post="{h.post_position}" '
+        f'data-handicap="{h.handicap_m}" '
+        f'data-start-method="{_esc(start_method)}" '
+        f'data-signals-count="{len(h.positive_signals)}" '
+        f'data-signals="{_esc(signals_joined)}" '
+        f'data-opening-odds="{open_attr}"'
+    )
 
     if h.scratched:
         return f"""
-        <div class="horse-card scratched" data-race="{h.race_number}" data-runner="{h.program_number}" data-forecast="{h.forecast_pct:.1f}" data-signals-count="{len(h.positive_signals)}" data-signals="{_esc(signals_joined)}" data-opening-odds="{open_attr}">
+        <div class="horse-card scratched" {base_attrs}>
           <div class="horse-row" aria-disabled="true">
             <span class="col-num">{h.program_number}</span>
             <span class="col-name">{_esc(h.horse_name)}</span>
             <span class="col-driver">{_esc(h.driver_name)}</span>
             <span class="col-badge"><span class="badge-scratched">POISSA</span></span>
-            <span class="col-pct">POISSA</span>
+            <span class="col-pct">Ennuste: 0.0 % | POISSA</span>
           </div>
         </div>
         """
@@ -148,12 +160,7 @@ def _render_horse_row(h: HorseAnalysis) -> str:
     return f"""
     <div
       class="{' '.join(card_classes)}"
-      data-race="{h.race_number}"
-      data-runner="{h.program_number}"
-      data-forecast="{h.forecast_pct:.1f}"
-      data-signals-count="{len(h.positive_signals)}"
-      data-signals="{_esc(signals_joined)}"
-      data-opening-odds="{open_attr}"
+      {base_attrs}
     >
       <button
         type="button"
@@ -180,7 +187,7 @@ def _render_race_section(ra: RaceAnalysis) -> str:
     method_fi = "Autolähtö" if race.start_method == "auto" else "Volttilähtö"
     toto_tag = f'<span class="race-toto-pill">{_esc(race.toto_pool_name)}</span>' if race.toto_pool_name else ""
     ordered_runners = sorted(ra.analyses, key=lambda x: x.program_number)
-    rows_html = "\n".join(_render_horse_row(h) for h in ordered_runners)
+    rows_html = "\n".join(_render_horse_row(h, race.start_method) for h in ordered_runners)
 
     return f"""
     <section class="race-section" id="race-{race.race_number}">
@@ -210,12 +217,18 @@ def _render_race_section(ra: RaceAnalysis) -> str:
 
 
 def _build_live_config(report: DailyReport) -> Dict[str, Any]:
-    """Muodosta JavaScriptille upotettava Veikkaus-poolien konfiguraatio."""
+    """Muodosta JavaScriptille upotettava Veikkaus-poolien ja rataprofiilin konfiguraatio."""
+    from tracks import resolve_track
+
+    track_profile = resolve_track(report.race_card.track_name)
     toto_pools: Dict[str, Dict[str, Any]] = {}
     win_pools: Dict[str, int] = {}
+    race_ids: Dict[str, int] = {}
 
     for ra in report.race_analyses:
         r = ra.race
+        if r.race_id:
+            race_ids[str(r.race_number)] = r.race_id
         if r.win_pool_id:
             win_pools[str(r.race_number)] = r.win_pool_id
         if r.toto_pool_id and r.toto_pool_name:
@@ -232,8 +245,11 @@ def _build_live_config(report: DailyReport) -> Dict[str, Any]:
         "card_id": report.race_card.card_id,
         "date_str": report.race_card.date_str,
         "track_name": report.race_card.track_name,
+        "race_ids": race_ids,
         "toto_pools": list(toto_pools.values()),
         "win_pools": win_pools,
+        "auto_post_weights": {str(k): v for k, v in track_profile.auto_post_weights.items()},
+        "volt_post_weights": {str(k): v for k, v in track_profile.volt_post_weights.items()},
         "upset_min_forecast": 15.0,
         "upset_max_betting": 6.0,
         "upset_min_signals": 2,
@@ -464,8 +480,16 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       border-left: 4px solid var(--upset-border);
     }}
     .horse-card.scratched {{
-      opacity: 0.5;
+      opacity: 0.55;
       background: #f3f4f6;
+    }}
+    .horse-card.scratched .col-name,
+    .horse-card.scratched .col-driver {{
+      text-decoration: line-through;
+      color: var(--muted);
+    }}
+    .horse-card.scratched .col-pct {{
+      color: var(--muted);
     }}
     .horse-row {{
       width: 100%;
@@ -694,12 +718,18 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       if (isScratched) {{
         cardEl.classList.add("scratched");
         cardEl.classList.remove("is-upset", "is-dropping");
+        cardEl.dataset.forecast = "0.0";
         const pctEl = cardEl.querySelector(".col-pct");
         const badgeEl = cardEl.querySelector(".col-badge");
-        if (pctEl) pctEl.textContent = "POISSA";
+        const upsetEl = cardEl.querySelector(".upset-callout");
+        const dropEl = cardEl.querySelector(".drop-callout");
+        if (pctEl) pctEl.textContent = "Ennuste: 0.0 % | POISSA";
         if (badgeEl) badgeEl.innerHTML = '<span class="badge-scratched">POISSA</span>';
+        if (upsetEl) upsetEl.hidden = true;
+        if (dropEl) dropEl.hidden = true;
         return false;
       }}
+      cardEl.classList.remove("scratched");
 
       const forecast = parseFloat(cardEl.dataset.forecast || "0");
       const signalsCount = parseInt(cardEl.dataset.signalsCount || "0", 10);
@@ -782,6 +812,81 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       return isUpset;
     }}
 
+    function rescaleRaceForecasts(raceNum, raceRunnerData) {{
+      const cards = Array.from(document.querySelectorAll(`.horse-card[data-race="${{raceNum}}"][data-runner]`));
+      if (!cards.length) return;
+
+      const scratchedList = [];
+      cards.forEach(c => {{
+        const key = `${{raceNum}}-${{c.dataset.runner}}`;
+        const upd = raceRunnerData[key];
+        const isScr = upd ? Boolean(upd.scratched) : c.classList.contains("scratched");
+        if (isScr) {{
+          scratchedList.push({{
+            runner: parseInt(c.dataset.runner, 10),
+            post: parseInt(c.dataset.post || "1", 10),
+            handicap: parseInt(c.dataset.handicap || "0", 10)
+          }});
+        }}
+      }});
+
+      const activeCards = [];
+      const activeScores = [];
+      cards.forEach(c => {{
+        const key = `${{raceNum}}-${{c.dataset.runner}}`;
+        const upd = raceRunnerData[key];
+        const isScr = upd ? Boolean(upd.scratched) : c.classList.contains("scratched");
+        if (isScr) {{
+          c.dataset.forecast = "0.0";
+          return;
+        }}
+        let score = parseFloat(c.dataset.rawScore || "0");
+        const post = parseInt(c.dataset.post || "1", 10);
+        const handicap = parseInt(c.dataset.handicap || "0", 10);
+        const method = c.dataset.startMethod || "auto";
+
+        if (method === "auto") {{
+          const rowMin = post <= 8 ? 1 : 9;
+          const rowMax = post <= 8 ? 8 : 16;
+          const innerScr = scratchedList.filter(s => s.post >= rowMin && s.post < post && post <= rowMax).length;
+          if (innerScr > 0) {{
+            const effPost = Math.max(rowMin, post - innerScr);
+            const origW = (RAVI_CONFIG.auto_post_weights || {{}})[String(post)] || 0.90;
+            const effW = (RAVI_CONFIG.auto_post_weights || {{}})[String(effPost)] || 0.90;
+            score += (effW - origW) * 2.2 + (effW > origW ? 0.04 : 0);
+          }}
+        }} else {{
+          const innerScr = scratchedList.filter(s => s.handicap === handicap && s.post < post).length;
+          if (innerScr > 0) {{
+            const effPost = Math.max(1, post - innerScr);
+            const origW = (RAVI_CONFIG.volt_post_weights || {{}})[String(post)] || 0.92;
+            const effW = (RAVI_CONFIG.volt_post_weights || {{}})[String(effPost)] || 0.92;
+            score += ((effW - origW) / 2.0) * 2.1 + 0.04 * Math.min(2, innerScr);
+          }}
+        }}
+        activeCards.push(c);
+        activeScores.push(score);
+      }});
+
+      if (!activeCards.length) return;
+      const maxS = Math.max(...activeScores);
+      const exps = activeScores.map(s => Math.exp((s - maxS) / 1.15));
+      const totalExp = exps.reduce((a, b) => a + b, 0);
+      const rounded = exps.map(e => Math.round((e / totalExp) * 1000) / 10);
+      const sumRounded = rounded.reduce((a, b) => a + b, 0);
+      const diff = Math.round((100.0 - sumRounded) * 10) / 10;
+      if (diff !== 0) {{
+        let topIdx = 0;
+        for (let i = 1; i < rounded.length; i++) {{
+          if (rounded[i] > rounded[topIdx]) topIdx = i;
+        }}
+        rounded[topIdx] = Math.round((rounded[topIdx] + diff) * 10) / 10;
+      }}
+      activeCards.forEach((c, idx) => {{
+        c.dataset.forecast = rounded[idx].toFixed(1);
+      }});
+    }}
+
     async function refreshLiveOdds() {{
       const btn = document.getElementById("refresh-odds-btn");
       const statusEl = document.getElementById("refresh-status");
@@ -818,13 +923,13 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
               label: tp.pool_name,
               odds: winOdds,
               openingOdds: openVal,
-              scratched: Boolean(item.scratched)
+              scratched: Boolean(item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER")
             }};
           }}
           sourceLabel = "Veikkaus Live";
         }}
 
-        // 2. Haetaan Voittaja-kertoimet ja -jakaumat kaikille lähdöille
+        // 2. Haetaan Voittaja-kertoimet, poisjäännit ja jakaumat kaikille lähdöille
         for (const [raceNum, winPoolId] of Object.entries(RAVI_CONFIG.win_pools || {{}})) {{
           const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${{winPoolId}}/odds`;
           try {{
@@ -835,9 +940,11 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
               const key = `${{raceNum}}-${{item.runnerNumber}}`;
               const odds = item.probable ? Number(item.probable) / 100.0 : null;
               const openVal = openingMap[String(raceNum)]?.[String(item.runnerNumber)] || null;
+              const isScr = Boolean(item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER");
               if (raceRunnerData[key]) {{
                 if (odds) raceRunnerData[key].odds = odds;
                 if (openVal) raceRunnerData[key].openingOdds = openVal;
+                if (isScr) raceRunnerData[key].scratched = true;
               }} else {{
                 const pct = totalAmt > 0
                   ? (Number(item.amount) || 0) / totalAmt * 100.0
@@ -847,7 +954,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
                   label: "Voittaja",
                   odds,
                   openingOdds: openVal,
-                  scratched: Boolean(item.scratched)
+                  scratched: isScr
                 }};
               }}
             }}
@@ -881,6 +988,11 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       }}
 
       if (Object.keys(raceRunnerData).length > 0) {{
+        // Skaalataan jäljelle jääneiden hevosten Ennuste-% uudelleen 100 %:iin (huomioiden sisäradan poisjäännit)
+        const raceNums = new Set();
+        document.querySelectorAll(".horse-card[data-race]").forEach(el => raceNums.add(el.dataset.race));
+        raceNums.forEach(rn => rescaleRaceForecasts(rn, raceRunnerData));
+
         let upsetCount = 0;
         document.querySelectorAll(".horse-card[data-race][data-runner]").forEach(cardEl => {{
           const key = `${{cardEl.dataset.race}}-${{cardEl.dataset.runner}}`;

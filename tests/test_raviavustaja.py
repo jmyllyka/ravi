@@ -17,6 +17,7 @@ if str(ROOT) not in sys.path:
 from analyzer import analyze_race, analyze_race_card  # noqa: E402
 from data_fetcher import (  # noqa: E402
     VeikkausTotoClient,
+    _is_runner_scratched,
     _parse_driver_stats_text,
     build_demo_race_card,
     estimate_track_condition,
@@ -154,6 +155,34 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertIn("(Toto65)", content)
             self.assertIn("toto_odds.json", content)
             self.assertIn("opening_odds.json", content)
+            self.assertIn("rescaleRaceForecasts", content)
+            self.assertIn("line-through", content)
+
+    def test_scratch_detection_renormalization_and_inner_lane_shift(self) -> None:
+        self.assertTrue(_is_runner_scratched({"scratched": True}))
+        self.assertTrue(_is_runner_scratched({"nonRunner": True}))
+        self.assertTrue(_is_runner_scratched({"status": "SCRATCHED"}))
+        self.assertFalse(_is_runner_scratched({"scratched": False, "status": "OPEN"}))
+
+        card_base = build_demo_race_card(target_date="2026-07-15", track_name="Vermo", use_live_weather=False)
+        ra_base = analyze_race(card_base.races[0], card_base)
+        base_post6 = next(h for h in ra_base.analyses if h.program_number == 6)
+
+        # Jää pois sisäradan hevonen #1 ja #2 -> hevonen #6 (rata 6) siirtyy lähemmäs sisärataa (efektiivinen rata 4)
+        card_scr = build_demo_race_card(target_date="2026-07-15", track_name="Vermo", use_live_weather=False)
+        card_scr.races[0].runners[0].scratched = True
+        card_scr.races[0].runners[1].scratched = True
+        ra_scr = analyze_race(card_scr.races[0], card_scr)
+
+        h1 = next(h for h in ra_scr.analyses if h.program_number == 1)
+        h6 = next(h for h in ra_scr.analyses if h.program_number == 6)
+        self.assertTrue(h1.scratched)
+        self.assertEqual(h1.forecast_pct, 0.0)
+        self.assertGreater(h6.factors["post_position"].score, base_post6.factors["post_position"].score)
+        self.assertIn("efektiivinen rata 4", h6.factors["post_position"].summary)
+
+        active_sum = sum(h.forecast_pct for h in ra_scr.analyses if not h.scratched)
+        self.assertLess(abs(active_sum - 100.0), 0.2)
 
     def test_opening_odds_drop_detection(self) -> None:
         card = build_demo_race_card(target_date="2026-07-15", track_name="Vermo", use_live_weather=False)

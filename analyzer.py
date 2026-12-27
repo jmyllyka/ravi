@@ -315,6 +315,33 @@ def _analyze_home_and_driver(
     return FactorDetail("home_driver", "Kotirata ja ohjastaja", round(score, 3), summary), signals
 
 
+def _effective_post_position(horse: HorseEntry, race: Race) -> Tuple[int, int]:
+    """
+    Laske efektiivinen lähtörata huomioiden sisäradan poisjäännit.
+
+    - Autolähdössä samalla rivillä (1-8 tai 9-12) olevat sisemmät poisjäännit siirtävät ulompia
+      hevosia pykälän lähemmäs sisärataa.
+    - Volttilähdössä saman paalun/takamatkan sisemmät poisjäännit avaavat sujuvamman kiihdytyslinjan.
+    """
+    post = horse.post_position
+    if race.start_method == "auto":
+        row_min = 1 if post <= 8 else 9
+        row_max = 8 if post <= 8 else 16
+        inner_scratched = sum(
+            1
+            for r in race.runners
+            if r.scratched and row_min <= r.post_position < post <= row_max
+        )
+        return max(row_min, post - inner_scratched), inner_scratched
+
+    inner_scratched = sum(
+        1
+        for r in race.runners
+        if r.scratched and r.handicap_m == horse.handicap_m and r.post_position < post
+    )
+    return max(1, post - inner_scratched), inner_scratched
+
+
 def _analyze_post_and_start_method(
     horse: HorseEntry,
     race: Race,
@@ -322,22 +349,37 @@ def _analyze_post_and_start_method(
 ) -> Tuple[FactorDetail, Optional[str]]:
     """Käsittele autolähtö ja tasoitusajo erikseen ratakohtaisilla lähtöratapainoilla ja laukka-%:lla."""
     post = horse.post_position
+    eff_post, inner_scratched = _effective_post_position(horse, race)
+
     if race.start_method == "auto":
-        weight = track.auto_post_weights.get(post, 0.90)
+        orig_weight = track.auto_post_weights.get(post, 0.90)
+        weight = track.auto_post_weights.get(eff_post, 0.90)
         score = (weight - 1.0) * 2.2
+        if inner_scratched > 0 and weight > orig_weight:
+            score += 0.04
         method_label = "Autolähtö"
         lane_note = (
             "edullinen sisä-/keskirata"
             if weight >= 1.06
             else ("ulkona/takarivissä" if weight <= 0.92 else "neutraali lähtörata")
         )
+        shift_note = (
+            f" → efektiivinen rata {eff_post} (sisäradan poisjäänti siirtää lähemmäs sisärataa)"
+            if eff_post < post
+            else ""
+        )
         signal = "lähtörataetu" if weight >= 1.10 else None
-        summary = f"{method_label}, rata {post} ({lane_note}, ratakerroin {weight:.2f})."
+        summary = f"{method_label}, rata {post}{shift_note} ({lane_note}, ratakerroin {weight:.2f})."
         return FactorDetail("post_position", "Lähtörata ja lähtötapa", round(score, 3), summary), signal
 
     # Volttilähtö / tasoitusajo
-    weight = track.volt_post_weights.get(post, 0.92)
-    score = (weight - 1.0) * 2.1
+    orig_weight = track.volt_post_weights.get(post, 0.92)
+    weight = track.volt_post_weights.get(eff_post, 0.92)
+    # Volttilähdössä sisäradan poisjäänti helpottaa kiihdytystä hieman, vaikka numero säilyy
+    effective_weight = (orig_weight + weight) / 2.0 if inner_scratched > 0 else orig_weight
+    score = (effective_weight - 1.0) * 2.1
+    if inner_scratched > 0:
+        score += 0.04 * min(2, inner_scratched)
     juoksurata_note = " (juoksurata)" if post in {1, 6, 7} else ""
 
     # Takamatkan vaikutus (20m, 40m, 60m)
@@ -355,8 +397,13 @@ def _analyze_post_and_start_method(
 
     signal = "juoksurataetu voltissa" if (post in {1, 6, 7} and horse.handicap_m == 0 and volt_gallop_pct < 20.0) else None
     handicap_str = f", takamatka +{horse.handicap_m} m" if horse.handicap_m > 0 else ", paalulta"
+    shift_note = (
+        f" (sisäradan poisjäänti {inner_scratched} kpl siirtää lähtölinjaa sisemmäksi)"
+        if inner_scratched > 0
+        else ""
+    )
     summary = (
-        f"Volttilähtö, rata {post}{juoksurata_note}{handicap_str} (ratakerroin {weight:.2f}). "
+        f"Volttilähtö, rata {post}{juoksurata_note}{handicap_str}{shift_note} (ratakerroin {effective_weight:.2f}). "
         f"Laukka-% voltissa: {volt_gallop_pct:.0f} % ({volt_gallops}/{len(volt_starts)})."
     )
     return FactorDetail("post_position", "Lähtörata ja lähtötapa", round(score, 3), summary), signal
