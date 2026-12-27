@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from auto_calibrate import run_monthly_calibration  # noqa: E402
 from analyzer import analyze_race, analyze_race_card, compute_kaksari_value_picks  # noqa: E402
 from backtest import (  # noqa: E402
     BacktestRaceRecord,
@@ -189,32 +190,39 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertIn("rescaleRaceForecasts", content)
             self.assertIn("line-through", content)
             self.assertIn("Kaksari-ylikertoimet", content)
+            self.assertIn("kaksari_anchor_min_pct", content)
             self.assertIn("Ei selviä Kaksari-ylikertoimia tällä hetkellä", content)
             self.assertIn("updateRaceKaksari", content)
 
     def test_harville_kaksari_calculation_and_filtering(self) -> None:
-        # Luodaan kolme aktiivista hevosta: #1 (40 %), #2 (35 %), #3 (25 %), ja #4 (poisjäänyt)
+        # #1 (40 %) ja #2 (35 %) ovat ankkureita (>= 25 %), #3 (14 %) ja #5 (11 %) haastajia (< 25 %)
         horses = [
             HorseAnalysis(1, 1, "Suosikki", "Kuski A", 1, 2100, 0, 40.0, 2.5, 1.0, 40.0, scratched=False),
             HorseAnalysis(1, 2, "Haastaja", "Kuski B", 2, 2100, 0, 35.0, 3.0, 0.8, 35.0, scratched=False),
-            HorseAnalysis(1, 3, "Kolmas", "Kuski C", 3, 2100, 0, 25.0, 4.0, 0.4, 25.0, scratched=False),
+            HorseAnalysis(1, 3, "Kolmas", "Kuski C", 3, 2100, 0, 14.0, 7.0, 0.2, 14.0, scratched=False),
+            HorseAnalysis(1, 5, "Viides", "Kuski E", 5, 2100, 0, 11.0, 9.0, 0.1, 11.0, scratched=False),
             HorseAnalysis(1, 4, "Poisjäänyt", "Kuski D", 4, 2100, 0, 0.0, None, -99.0, 0.0, scratched=True),
         ]
         # Harville P(1, 2) = 0.40 * (0.35 / 0.60) + 0.35 * (0.40 / 0.65) = 0.44872 -> Raja ~ 2.23
-        market = {"1-2": 3.20, "1-3": 3.00, "2-3": 6.50, "1-4": 50.0}
-        picks = compute_kaksari_value_picks(horses, market_odds_map=market, min_prob_pct=4.0, min_ev=1.10, max_picks=5)
+        market = {"1-2": 3.20, "1-3": 8.00, "2-3": 6.50, "3-5": 80.0, "1-4": 50.0}
+        picks = compute_kaksari_value_picks(
+            horses, market_odds_map=market, min_prob_pct=4.0, max_odds_limit=25.0, min_ev=1.10, max_picks=5
+        )
 
         self.assertTrue(any(p.runner1 == 1 and p.runner2 == 2 for p in picks))
         self.assertFalse(any(p.runner2 == 4 for p in picks))
+        # Pari 3-5 hylätään vaikka EV olisi suuri, koska kumpikaan ei ole >= 25 % ankkuri
+        self.assertFalse(any(p.runner1 == 3 and p.runner2 == 5 for p in picks))
         p12 = next(p for p in picks if p.runner1 == 1 and p.runner2 == 2)
         self.assertAlmostEqual(p12.prob_pct, 44.9, places=1)
         self.assertAlmostEqual(p12.odds_limit, 2.23, places=2)
         self.assertGreaterEqual(p12.expected_value or 0.0, 1.40)
 
-        # Uusi tiukempi oletussuodatus: EV >= 1.50, P >= 5.0%, max 3 paria
-        strict_picks = compute_kaksari_value_picks(horses, market_odds_map={"1-2": 3.20, "1-3": 4.20, "2-3": 6.50})
-        self.assertLessEqual(len(strict_picks), 3)
-        self.assertTrue(all((p.expected_value or 0.0) >= 1.50 and p.prob_pct >= 5.0 for p in strict_picks))
+        # Vaihtoehto B oletussuodatus: Ankkuri >= 25 %, P >= 10 %, EV >= 1.10, max 2 paria
+        strict_picks = compute_kaksari_value_picks(horses, market_odds_map={"1-2": 2.60, "1-3": 8.00, "2-3": 10.00, "3-5": 80.0})
+        self.assertLessEqual(len(strict_picks), 2)
+        self.assertTrue(all((p.expected_value or 0.0) >= 1.10 and p.prob_pct >= 10.0 for p in strict_picks))
+        self.assertFalse(any(p.runner1 == 3 and p.runner2 == 5 for p in strict_picks))
 
     def test_kaksari_odds_parsing_ignores_zero_amount_and_converts_hundredths(self) -> None:
         client = VeikkausTotoClient()
@@ -243,7 +251,9 @@ class TestRaviavustaja(unittest.TestCase):
         ra = analyze_race(race, card)
         h1, h2 = ra.analyses[0], ra.analyses[1]
         r1, r2 = sorted((h1.program_number, h2.program_number))
-        picks = compute_kaksari_value_picks(ra.analyses, {f"{r1}-{r2}": 15.0}, min_prob_pct=4.0, min_ev=1.10)
+        picks = compute_kaksari_value_picks(
+            ra.analyses, {f"{r1}-{r2}": 15.0}, min_prob_pct=4.0, max_odds_limit=25.0, min_ev=1.10, anchor_min_pct=0.0
+        )
         rec = BacktestRaceRecord(
             date_str="2026-07-15",
             track_name="Vermo",
@@ -496,6 +506,54 @@ class TestRaviavustaja(unittest.TestCase):
             saved_r1 = res["cards"][0]["races"][0]
             self.assertTrue(saved_r1["prediction_locked"])
             self.assertEqual(saved_r1["runners"][0]["forecast_pct"], orig_pct)
+            self.assertIn("factor_scores", saved_r1["runners"][0])
+
+    def test_auto_calibrate_respects_10pct_safety_bounds(self) -> None:
+        import json
+
+        races = []
+        for idx in range(25):
+            races.append(
+                {
+                    "race_number": idx + 1,
+                    "kaksari_picks": [{"pair": "1-2", "prob_pct": 12.0, "odds_limit": 8.0, "market_odds": 10.0, "ev": 1.25}],
+                    "runners": [
+                        {
+                            "program_number": 1,
+                            "scratched": False,
+                            "factor_scores": {"form": 0.9, "layoff": 0.0, "shoeing": 0.2, "home_driver": -0.4, "post_position": 0.3, "weather_season": 0.0},
+                        },
+                        {
+                            "program_number": 2,
+                            "scratched": False,
+                            "factor_scores": {"form": 0.7, "layoff": 0.0, "shoeing": 0.1, "home_driver": -0.3, "post_position": 0.2, "weather_season": 0.0},
+                        },
+                        {
+                            "program_number": 3,
+                            "scratched": False,
+                            "factor_scores": {"form": -0.5, "layoff": 0.1, "shoeing": -0.1, "home_driver": 0.8, "post_position": -0.3, "weather_season": 0.0},
+                        },
+                    ],
+                    "outcome": {"top2_pair": [1, 2], "placements": {"1": 1, "2": 2}, "kaksari_payout": 5.0},
+                }
+            )
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            hist_path = Path(tmp_dir) / "predictions_history.json"
+            weights_path = Path(tmp_dir) / "model_weights.json"
+            hist_path.write_text(json.dumps({"cards": [{"date_str": "2026-12-27", "races": races}]}), encoding="utf-8")
+
+            res = run_monthly_calibration(history_path=hist_path, weights_path=weights_path, min_races=20, monthly_once=True)
+            self.assertTrue(res.updated)
+            self.assertGreater(res.kaksari_roi_pct, 0.0)
+            for k, new_w in res.new_weights.items():
+                old_w = res.old_weights[k]
+                self.assertGreaterEqual(new_w, old_w * 0.90 - 1e-6)
+                self.assertLessEqual(new_w, old_w * 1.10 + 1e-6)
+
+            # Saman kuukauden toinen kutsu ei tee muutosta (monthly_once=True)
+            res2 = run_monthly_calibration(history_path=hist_path, weights_path=weights_path, min_races=20, monthly_once=True)
+            self.assertFalse(res2.updated)
 
 
 if __name__ == "__main__":

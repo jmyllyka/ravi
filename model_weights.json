@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "last_calibrated_month": "",
+  "updated_at": "",
+  "weights": {
+    "form": 1.0,
+    "layoff": 1.0,
+    "shoeing": 1.0,
+    "home_driver": 1.0,
+    "post_position": 1.0,
+    "weather_season": 1.0
+  },
+  "history": []
+}

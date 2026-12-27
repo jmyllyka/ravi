@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import math
 from datetime import datetime
+import json
+from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from models import (
@@ -22,6 +24,34 @@ from tracks import TrackProfile, resolve_track
 WINTER_SHOE_MONTHS = {12, 1, 2}
 WINTER_SEASON_MONTHS = {11, 12, 1, 2, 3}
 SUMMER_SEASON_MONTHS = {5, 6, 7, 8, 9}
+
+MODEL_WEIGHTS_PATH = Path(__file__).resolve().parent / "model_weights.json"
+DEFAULT_FACTOR_WEIGHTS: Dict[str, float] = {
+    "form": 1.0,
+    "layoff": 1.0,
+    "shoeing": 1.0,
+    "home_driver": 1.0,
+    "post_position": 1.0,
+    "weather_season": 1.0,
+}
+
+
+def load_factor_weights(weights_path: Optional[Path] = None) -> Dict[str, float]:
+    """Lue kalibroidut tekijäpainot model_weights.json-tiedostosta (turvarajat 0.50–2.00)."""
+    weights = dict(DEFAULT_FACTOR_WEIGHTS)
+    path = weights_path or MODEL_WEIGHTS_PATH
+    if not path.is_file():
+        return weights
+    try:
+        loaded = json.loads(path.read_text(encoding="utf-8"))
+        raw = loaded.get("weights", loaded) if isinstance(loaded, dict) else {}
+        if isinstance(raw, dict):
+            for k in weights:
+                if k in raw:
+                    weights[k] = max(0.50, min(2.00, float(raw[k])))
+    except Exception:
+        pass
+    return weights
 
 
 def _parse_date(date_str: str) -> Optional[datetime]:
@@ -511,14 +541,15 @@ def _softmax_percentages(scores: List[float], temperature: float = 0.98) -> List
 def compute_kaksari_value_picks(
     analyses: List[HorseAnalysis],
     market_odds_map: Optional[Dict[str, float]] = None,
-    min_prob_pct: float = 5.0,
-    max_odds_limit: float = 20.0,
-    min_ev: float = 1.50,
-    max_picks: int = 3,
+    min_prob_pct: float = 10.0,
+    max_odds_limit: float = 10.0,
+    min_ev: float = 1.10,
+    max_picks: int = 2,
+    anchor_min_pct: float = 25.0,
 ) -> List[KaksariPairAnalysis]:
     """
     Laske Harvillen kaavalla Kaksari-parien (i, j) todennäköisyydet ja kerroinrajat
-    vain mukana oleville hevosille, ja suodata parhaat ylikerroinparit.
+    vain mukana oleville hevosille, ja suodata parhaat Ankkuri + Haastaja -parit.
     """
     active = [h for h in analyses if not h.scratched and h.forecast_pct > 0]
     total_pct = sum(h.forecast_pct for h in active)
@@ -537,6 +568,9 @@ def compute_kaksari_value_picks(
             hb = active[idx_b]
             pb = hb.forecast_pct / total_pct
             if pb <= 0 or pb >= 1.0:
+                continue
+
+            if max(pa * 100.0, pb * 100.0) < anchor_min_pct:
                 continue
 
             # Harvillen kaava: P(i, j) = P(i)*(P(j)/(1-P(i))) + P(j)*(P(i)/(1-P(j)))
@@ -583,10 +617,12 @@ def analyze_race(
     race_card: RaceCard,
     comment_map: Optional[Dict[Tuple[int, int], Any]] = None,
     trainer_records: Optional[List[Dict[str, Any]]] = None,
+    factor_weights: Optional[Dict[str, float]] = None,
 ) -> RaceAnalysis:
     """Analysoi kaikki yhden lähdön hevoset ja laske Ennuste-%."""
     from trainer_tracker import compute_trainer_reliability
 
+    active_weights = factor_weights if factor_weights is not None else load_factor_weights()
     track = resolve_track(race_card.track_name)
     race_date = _parse_date(race_card.date_str) or datetime.now()
 
@@ -639,6 +675,10 @@ def analyze_race(
             "post_position": f_post,
             "weather_season": f_weather,
         }
+        for f_key, f_obj in factors.items():
+            mult = active_weights.get(f_key, 1.0)
+            if mult != 1.0:
+                f_obj.score = round(f_obj.score * mult, 3)
 
         signals: List[str] = []
         for s in (s_form, s_layoff, s_shoe, s_post, s_weather):

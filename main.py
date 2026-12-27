@@ -293,6 +293,7 @@ def _update_predictions_history(
                         "is_upset": h.is_upset,
                         "comment_score": h.comment_score,
                         "positive_signals": list(h.positive_signals),
+                        "factor_scores": {k: round(f.score, 3) for k, f in h.factors.items()},
                     }
                     for h in ra.analyses
                 ],

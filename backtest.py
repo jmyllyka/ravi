@@ -194,14 +194,15 @@ def _strip_future_starts(race: Race, race_date_str: str) -> None:
 def fetch_historical_records(
     days: int = 21,
     end_date_str: Optional[str] = None,
-    min_prob_pct: float = 5.0,
-    min_ev: float = 1.50,
-    max_picks: int = 3,
+    min_prob_pct: float = 10.0,
+    min_ev: float = 1.10,
+    max_picks: int = 2,
     use_cache: bool = True,
     cache_dir: str = ".backtest_cache",
     major_tracks_only: bool = True,
     delay_sec: float = 0.12,
     trainer_records: Optional[List[Dict[str, Any]]] = None,
+    anchor_min_pct: float = 25.0,
 ) -> List[BacktestRaceRecord]:
     """Hae ja analysoi viimeisten `days` päivän aikana ajetut suomalaiset ravilähdöt."""
     client = VeikkausTotoClient(timeout_sec=15.0)
@@ -346,6 +347,7 @@ def fetch_historical_records(
         min_ev=min_ev,
         max_picks=max_picks,
         trainer_records=trainer_records,
+        anchor_min_pct=anchor_min_pct,
     )
 
 
@@ -458,10 +460,11 @@ def _load_cached_card(cached: Dict[str, Any]) -> Tuple[RaceCard, List[Race], Lis
 
 def reconstruct_and_analyze_chronologically(
     card_bundles: List[Tuple[RaceCard, List[Race], List[RaceOutcome]]],
-    min_prob_pct: float = 5.0,
-    min_ev: float = 1.50,
-    max_picks: int = 3,
+    min_prob_pct: float = 10.0,
+    min_ev: float = 1.10,
+    max_picks: int = 2,
     trainer_records: Optional[List[Dict[str, Any]]] = None,
+    anchor_min_pct: float = 25.0,
 ) -> List[BacktestRaceRecord]:
     """
     Rekonstruoi jokaisen hevosen kilpailuhistoria aikajärjestyksessä välimuistikorteista
@@ -506,9 +509,10 @@ def reconstruct_and_analyze_chronologically(
                 ra.analyses,
                 race.kaksari_odds,
                 min_prob_pct=min_prob_pct,
-                max_odds_limit=20.0,
+                max_odds_limit=10.0 if min_prob_pct >= 10.0 else 20.0,
                 min_ev=min_ev,
                 max_picks=max_picks,
+                anchor_min_pct=anchor_min_pct,
             )
             records.append(
                 BacktestRaceRecord(
@@ -763,15 +767,14 @@ def evaluate_backtest(
     total_return = 0.0
 
     filter_grid = [
-        ("EV >= 1.50, P >= 5% (oletus, top 3)", 5.0, 1.50, 3),
-        ("EV >= 1.60, P >= 6% (top 3)", 6.0, 1.60, 3),
-        ("EV >= 1.40, P >= 5% (top 3)", 5.0, 1.40, 3),
-        ("EV >= 1.25, P >= 5%", 5.0, 1.25, 5),
-        ("EV >= 1.10, P >= 4%", 4.0, 1.10, 5),
+        ("B: Ankkuri >= 25%, P >= 10%, EV >= 1.10 (oletus, max 2)", 25.0, 10.0, 1.10, 2),
+        ("A: Ankkuri >= 22%, P >= 8%, EV >= 1.15 (max 2)", 22.0, 8.0, 1.15, 2),
+        ("C: Ankkuri >= 20%, P >= 7%, EV >= 1.20 (max 2)", 20.0, 7.0, 1.20, 2),
+        ("Vanha ilman ankkuria (EV >= 1.50, P >= 5%, max 3)", 0.0, 5.0, 1.50, 3),
     ]
     filter_stats: Dict[str, Dict[str, float]] = {
         label: {"bets": 0, "wins": 0, "ret": 0.0, "races_with_bets": 0, "races_hit": 0}
-        for label, _, _, _ in filter_grid
+        for label, _, _, _, _ in filter_grid
     }
 
     factor_xs: Dict[str, List[float]] = {k: [] for k in FACTOR_LABELS}
@@ -824,14 +827,15 @@ def evaluate_backtest(
             if race_got_hit:
                 races_hit += 1
 
-        for label, m_prob, m_ev, m_max in filter_grid:
+        for label, m_anch, m_prob, m_ev, m_max in filter_grid:
             alt_picks = compute_kaksari_value_picks(
                 rec.analyses,
                 rec.race.kaksari_odds,
                 min_prob_pct=m_prob,
-                max_odds_limit=20.0 if m_prob >= 5.0 else 25.0,
+                max_odds_limit=100.0 / m_prob if m_prob > 0 else 20.0,
                 min_ev=m_ev,
                 max_picks=m_max,
+                anchor_min_pct=m_anch,
             )
             if alt_picks:
                 st = filter_stats[label]
@@ -1089,9 +1093,10 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Raviavustajan historiallinen Kaksari-backtest")
     parser.add_argument("--days", type=int, default=21, help="Montako päivää taaksepäin haetaan (esim. 365)")
     parser.add_argument("--end-date", help="Päättymispäivä YYYY-MM-DD (oletus: tänään)")
-    parser.add_argument("--min-prob", type=float, default=5.0, help="Kaksarin minimi osumistodennäköisyys %% (oletus 5.0)")
-    parser.add_argument("--min-ev", type=float, default=1.50, help="Kaksarin minimi odotusarvo EV (oletus 1.50)")
-    parser.add_argument("--max-picks", type=int, default=3, help="Maksimiparit per lähtö (oletus 3)")
+    parser.add_argument("--min-prob", type=float, default=10.0, help="Kaksarin minimi osumistodennäköisyys %% (oletus 10.0)")
+    parser.add_argument("--min-ev", type=float, default=1.10, help="Kaksarin minimi odotusarvo EV (oletus 1.10)")
+    parser.add_argument("--max-picks", type=int, default=2, help="Maksimiparit per lähtö (oletus 2)")
+    parser.add_argument("--anchor-min", type=float, default=25.0, help="Ankkurihevosen minimi ennuste-%% (oletus 25.0)")
     parser.add_argument("--delay", type=float, default=0.12, help="Polite-viive sekunneissa ravikorttien välillä")
     parser.add_argument("--include-all-tracks", action="store_true", help="Sisällytä myös pienet kesäradat")
     parser.add_argument("--skip-comments", action="store_true", help="Ohita tallikommenttien eräanalyysi")
@@ -1114,6 +1119,7 @@ if __name__ == "__main__":
         major_tracks_only=not args.include_all_tracks,
         delay_sec=args.delay,
         trainer_records=trainer_records,
+        anchor_min_pct=args.anchor_min,
     )
 
     if not args.skip_comments and records:

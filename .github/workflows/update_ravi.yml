@@ -2,6 +2,8 @@ name: Päivitä Raviavustaja ja GitHub Pages
 
 on:
   schedule:
+    # Kuukausittainen automaattikalibrointi aina kuun 1. päivä klo 11:00 Suomen talviaikaan (09:00 UTC)
+    - cron: "0 9 1 * *"
     # Lauantain T75/iltapäiväravien Gmail-tiivistelmä klo 13:30 Suomen talviaikaan (11:30 UTC)
     - cron: "30 11 * * 6"
     # Joka tunti klo 13:00–16:00 Suomen talviaikaan (11:00–14:00 UTC)
@@ -43,6 +45,9 @@ jobs:
       - name: Asenna riippuvuudet
         run: python -m pip install --upgrade pip && pip install -r requirements.txt
 
+      - name: Aja kuukausittainen automaattikalibrointi (predictions_history.json -> model_weights.json)
+        run: python auto_calibrate.py --monthly
+
       - name: Aja yksikkötestit
         run: python -m unittest discover -s tests -v
 
@@ -68,10 +73,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git pull --rebase
-          git add index.html toto_odds.json opening_odds.json trainer_comments.json predictions_history.json
+          git add index.html toto_odds.json opening_odds.json trainer_comments.json predictions_history.json model_weights.json
           if git diff --staged --quiet; then
-            echo "Ei muutoksia tiedostoissa index.html, toto_odds.json, opening_odds.json, trainer_comments.json tai predictions_history.json."
+            echo "Ei muutoksia tiedostoissa index.html, toto_odds.json, opening_odds.json, trainer_comments.json, predictions_history.json tai model_weights.json."
           else
-            git commit -m "Päivitä raviraportti, kertoimet, ennustehistoria ja valmentajakommentit ($(date +'%Y-%m-%d %H:%M'))"
+            git commit -m "Päivitä raviraportti, kertoimet, ennustehistoria, painot ja valmentajakommentit ($(date +'%Y-%m-%d %H:%M'))"
             git push
           fi

@@ -234,7 +234,7 @@ def _render_kaksari_box(ra: RaceAnalysis) -> str:
 
     return f"""
       <div class="kaksari-box" id="kaksari-panel-{ra.race.race_number}">
-        <div class="kaksari-title">Kaksari-ylikertoimet</div>
+        <div class="kaksari-title">Kaksari-ylikertoimet <span class="kaksari-names">(Ankkuri ≥ 25 %, Tod.näk ≥ 10 %, EV ≥ 1.10, max 2)</span></div>
         <div class="kaksari-content">{body}</div>
       </div>
     """
@@ -353,10 +353,11 @@ def _build_live_config(report: DailyReport) -> Dict[str, Any]:
         "upset_max_betting": 6.0,
         "upset_min_signals": 2,
         "odds_drop_threshold_pct": 25.0,
-        "kaksari_min_prob_pct": 5.0,
-        "kaksari_max_odds_limit": 20.0,
-        "kaksari_min_ev": 1.50,
-        "kaksari_max_picks": 3,
+        "kaksari_anchor_min_pct": 25.0,
+        "kaksari_min_prob_pct": 10.0,
+        "kaksari_max_odds_limit": 10.0,
+        "kaksari_min_ev": 1.10,
+        "kaksari_max_picks": 2,
     }
 
 
@@ -1146,10 +1147,11 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         return;
       }}
 
-      const minProb = RAVI_CONFIG.kaksari_min_prob_pct || 5.0;
-      const maxLimit = RAVI_CONFIG.kaksari_max_odds_limit || 20.0;
-      const minEv = RAVI_CONFIG.kaksari_min_ev || 1.50;
-      const maxPicks = RAVI_CONFIG.kaksari_max_picks || 3;
+      const anchorMin = RAVI_CONFIG.kaksari_anchor_min_pct ?? 25.0;
+      const minProb = RAVI_CONFIG.kaksari_min_prob_pct ?? 10.0;
+      const maxLimit = RAVI_CONFIG.kaksari_max_odds_limit ?? 10.0;
+      const minEv = RAVI_CONFIG.kaksari_min_ev ?? 1.10;
+      const maxPicks = RAVI_CONFIG.kaksari_max_picks ?? 2;
       const picks = [];
 
       for (let i = 0; i < active.length; i++) {{
@@ -1160,6 +1162,8 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           const b = active[j];
           const pb = b.pct / totalPct;
           if (pb <= 0 || pb >= 1) continue;
+
+          if (Math.max(pa * 100.0, pb * 100.0) < anchorMin) continue;
 
           // Harvillen kaava: P(i, j) = P(i)*(P(j)/(1-P(i))) + P(j)*(P(i)/(1-P(j)))
           const pIJ = pa * (pb / (1 - pa)) + pb * (pa / (1 - pb));
