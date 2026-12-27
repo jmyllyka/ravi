@@ -29,23 +29,28 @@ def detect_upsets(
             if h.scratched:
                 continue
 
+            market_pct = h.toto_pool_pct if h.toto_pool_pct is not None else h.betting_share_pct
+            market_label = f"{h.toto_pool_name} " if h.toto_pool_name else ""
             has_prob_edge = (
                 h.forecast_pct > min_forecast_pct
-                and 0.0 <= h.betting_share_pct < max_betting_pct
+                and 0.0 <= market_pct < max_betting_pct
             )
             has_signals = len(h.positive_signals) >= min_positive_signals
 
             if has_prob_edge and has_signals:
-                edge = h.forecast_pct - h.betting_share_pct
+                edge = h.forecast_pct - market_pct
                 signals_txt = ", ".join(h.positive_signals)
                 h.is_upset = True
                 h.upset_reason = (
-                    f"Ennuste {h.forecast_pct:.1f} % vs. pelattu {h.betting_share_pct:.1f} % "
+                    f"Ennuste {h.forecast_pct:.1f} % vs. {market_label}pelattu {market_pct:.1f} % "
                     f"(+{edge:.1f} %-yks. arvoetu). Positiiviset signaalit: {signals_txt}."
                 )
                 upsets.append(h)
 
-    upsets.sort(key=lambda u: (u.forecast_pct - u.betting_share_pct), reverse=True)
+    upsets.sort(
+        key=lambda u: (u.forecast_pct - (u.toto_pool_pct if u.toto_pool_pct is not None else u.betting_share_pct)),
+        reverse=True,
+    )
     return upsets
 
 
@@ -58,9 +63,11 @@ def extract_statistical_highlights(
     highlights: List[str] = []
 
     for u in upsets[:3]:
+        u_pct = u.toto_pool_pct if u.toto_pool_pct is not None else u.betting_share_pct
+        u_lbl = f"{u.toto_pool_name} " if u.toto_pool_name else ""
         highlights.append(
             f"L{u.race_number} #{u.program_number} {u.horse_name} ({u.driver_name}): "
-            f"Ennuste {u.forecast_pct:.1f} % vs. pelattu {u.betting_share_pct:.1f} % — "
+            f"Ennuste {u.forecast_pct:.1f} % vs. {u_lbl}pelattu {u_pct:.1f} % — "
             f"{', '.join(u.positive_signals)}."
         )
 

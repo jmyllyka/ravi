@@ -31,14 +31,14 @@
     .top-bar {
       background: linear-gradient(135deg, #0f172a, #1e293b);
       color: #f8fafc;
-      padding: 1rem 1.25rem 1.15rem;
+      padding: 1rem 1.25rem 1.1rem;
       position: sticky;
       top: 0;
       z-index: 20;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
     }
     .top-inner {
-      max-width: 920px;
+      max-width: 980px;
       margin: 0 auto;
     }
     .top-row {
@@ -58,7 +58,7 @@
       color: #cbd5e1;
     }
     .weather-bar {
-      margin-top: 0.65rem;
+      margin-top: 0.6rem;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -78,8 +78,33 @@
     .cond-heavy { background: #fee2e2; color: #991b1b; }
     .cond-winter { background: #e0f2fe; color: #075985; }
 
+    .controls-bar {
+      margin-top: 0.65rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+    .refresh-btn {
+      background: #0d9488;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.42rem 0.85rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .refresh-btn:hover { background: #0f766e; }
+    .refresh-btn:disabled { opacity: 0.65; cursor: wait; }
+    .refresh-status {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
     .nav-strip {
-      margin-top: 0.75rem;
+      margin-top: 0.65rem;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -106,7 +131,7 @@
     }
 
     main {
-      max-width: 920px;
+      max-width: 980px;
       margin: 1rem auto 2.5rem;
       padding: 0 0.75rem;
     }
@@ -135,8 +160,18 @@
       color: var(--accent);
       letter-spacing: 0.04em;
     }
+    .race-toto-pill {
+      display: inline-block;
+      margin-left: 0.4rem;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+    }
     .race-header h2 {
-      margin: 0.1rem 0 0;
+      margin: 0.15rem 0 0;
       font-size: 1.02rem;
     }
     .race-meta {
@@ -148,7 +183,7 @@
     }
     .list-header {
       display: grid;
-      grid-template-columns: 2.2rem 1.4fr 1.1fr auto 4.6rem;
+      grid-template-columns: 2.2rem 1.2fr 1fr auto minmax(15rem, auto);
       gap: 0.5rem;
       padding: 0.45rem 1rem;
       font-size: 0.72rem;
@@ -179,7 +214,7 @@
       text-align: left;
       cursor: pointer;
       display: grid;
-      grid-template-columns: 2.2rem 1.4fr 1.1fr auto 4.6rem;
+      grid-template-columns: 2.2rem 1.2fr 1fr auto minmax(15rem, auto);
       align-items: center;
       gap: 0.5rem;
       padding: 0.75rem 1rem;
@@ -207,9 +242,11 @@
     .col-badge { text-align: right; }
     .col-pct {
       text-align: right;
+      font-size: 0.88rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: var(--accent);
+      white-space: nowrap;
     }
     .badge-upset {
       display: inline-block;
@@ -291,21 +328,22 @@
       color: #4b5563;
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 720px) {
       .list-header { display: none; }
       .horse-row {
-        grid-template-columns: 1.8rem 1fr auto 4.1rem;
+        grid-template-columns: 1.8rem 1fr auto;
         grid-template-areas:
-          "num name badge pct"
-          "num driver badge pct";
-        row-gap: 0.1rem;
+          "num name badge"
+          "num driver badge"
+          "num pct pct";
+        row-gap: 0.15rem;
         padding: 0.65rem 0.75rem;
       }
       .col-num { grid-area: num; }
       .col-name { grid-area: name; font-size: 0.96rem; }
       .col-driver { grid-area: driver; font-size: 0.82rem; color: var(--muted); }
       .col-badge { grid-area: badge; }
-      .col-pct { grid-area: pct; font-size: 0.96rem; }
+      .col-pct { grid-area: pct; text-align: left; font-size: 0.84rem; margin-top: 0.1rem; }
     }
   </style>
 </head>
@@ -321,6 +359,12 @@
         <span>Sää: Tihkusadetta, 4.5 °C (24h ka 2.2 °C)</span>
         <span>24h sade: 8.9 mm · Tuuli: 7.8 m/s</span>
       </div>
+      <div class="controls-bar">
+        <button id="refresh-odds-btn" type="button" class="refresh-btn" onclick="refreshLiveOdds()">
+          Päivitä kertoimet ja peliprosentit
+        </button>
+        <span id="refresh-status" class="refresh-status">Haetaan tuoreita peliprosentteja...</span>
+      </div>
       <nav class="nav-strip" aria-label="Lähdöt">
         <a class="nav-pill" href="#race-1">L1</a>
 <a class="nav-pill" href="#race-2">L2</a>
@@ -331,7 +375,7 @@
 <a class="nav-pill" href="#race-7">L7</a>
 <a class="nav-pill" href="#race-8">L8</a>
 <a class="nav-pill" href="#race-9">L9</a>
-        <span class="upset-summary-pill">Yllättäjiä: 0</span>
+        <span id="upset-summary-pill" class="upset-summary-pill">Yllättäjiä: 1</span>
       </nav>
     </div>
   </header>
@@ -341,7 +385,7 @@
     <section class="race-section" id="race-1">
       <header class="race-header">
         <div>
-          <span class="race-tag">Lähtö 1</span>
+          <span class="race-tag">Lähtö 1</span> 
           <h2>Lämminveriset tasoitusajo 2120 m p. 300 e + 20 m/ 700 e. enintään 1000 e</h2>
         </div>
         <div class="race-meta">
@@ -355,11 +399,19 @@
         <span class="col-name">Hevonen</span>
         <span class="col-driver">Ohjastaja</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste</span>
+        <span class="col-pct">Ennuste | Pelattu</span>
       </div>
       <div class="horse-list">
         
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="1"
+      data-runner="1"
+      data-forecast="12.8"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -371,15 +423,15 @@
         <span class="col-name">Euro El Maco</span>
         <span class="col-driver">Ville Pohjola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">12.8 %</span>
+        <span class="col-pct">Ennuste: 12.8 % | Pelattu: 27.7 % (Voittaja)</span>
       </button>
       <div id="panel-r1-h1" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>27.7 %</strong> (kerroin 3.1)</span>
-        <span>Arvoero: <strong>-14.9 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>27.7 %</strong> (voittajakerroin 3.14)</span>
+        <span class="meta-edge">Arvoero: <strong>-14.9 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -437,7 +489,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="1"
+      data-runner="2"
+      data-forecast="7.7"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -449,15 +509,15 @@
         <span class="col-name">Mastermint</span>
         <span class="col-driver">Harri Vimpari</span>
         <span class="col-badge"></span>
-        <span class="col-pct">7.7 %</span>
+        <span class="col-pct">Ennuste: 7.7 % | Pelattu: 1.8 % (Voittaja)</span>
       </button>
       <div id="panel-r1-h2" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>1.8 %</strong> (kerroin 48.7)</span>
-        <span>Arvoero: <strong>+5.9 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>1.8 %</strong> (voittajakerroin 48.73)</span>
+        <span class="meta-edge">Arvoero: <strong>+5.9 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -515,7 +575,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="1"
+      data-runner="3"
+      data-forecast="7.2"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -527,15 +595,15 @@
         <span class="col-name">Sorgfågeln</span>
         <span class="col-driver">Juha-Matti Paavola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">7.2 %</span>
+        <span class="col-pct">Ennuste: 7.2 % | Pelattu: 9.8 % (Voittaja)</span>
       </button>
       <div id="panel-r1-h3" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>3</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>9.8 %</strong> (kerroin 8.9)</span>
-        <span>Arvoero: <strong>-2.6 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>9.8 %</strong> (voittajakerroin 8.86)</span>
+        <span class="meta-edge">Arvoero: <strong>-2.6 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -593,7 +661,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="1"
+      data-runner="4"
+      data-forecast="6.0"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -605,15 +681,15 @@
         <span class="col-name">Sam&#x27;s Falling Star</span>
         <span class="col-driver">Susanna Mäkinen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">6.0 %</span>
+        <span class="col-pct">Ennuste: 6.0 % | Pelattu: 0.9 % (Voittaja)</span>
       </button>
       <div id="panel-r1-h4" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2140 m, +20m)</span>
-        <span>Pelijakauma: <strong>0.9 %</strong> (kerroin 97.5)</span>
-        <span>Arvoero: <strong>+5.1 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>0.9 %</strong> (voittajakerroin 97.46)</span>
+        <span class="meta-edge">Arvoero: <strong>+5.1 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -671,7 +747,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="1"
+      data-runner="5"
+      data-forecast="12.9"
+      data-signals-count="1"
+      data-signals="kotirataetu"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -683,15 +767,15 @@
         <span class="col-name">Veuve Noire</span>
         <span class="col-driver">Jonna-Jasmiina Sarkkinen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">12.9 %</span>
+        <span class="col-pct">Ennuste: 12.9 % | Pelattu: 2.7 % (Voittaja)</span>
       </button>
       <div id="panel-r1-h5" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2140 m, +20m)</span>
-        <span>Pelijakauma: <strong>2.7 %</strong> (kerroin 32.5)</span>
-        <span>Arvoero: <strong>+10.2 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>2.7 %</strong> (voittajakerroin 32.48)</span>
+        <span class="meta-edge">Arvoero: <strong>+10.2 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -749,7 +833,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="1"
+      data-runner="6"
+      data-forecast="9.4"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -761,15 +853,15 @@
         <span class="col-name">Millbrook Daring</span>
         <span class="col-driver">Niko Jokela</span>
         <span class="col-badge"></span>
-        <span class="col-pct">9.4 %</span>
+        <span class="col-pct">Ennuste: 9.4 % | Pelattu: 8.9 % (Voittaja)</span>
       </button>
       <div id="panel-r1-h6" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>3</strong> (2140 m, +20m)</span>
-        <span>Pelijakauma: <strong>8.9 %</strong> (kerroin 9.7)</span>
-        <span>Arvoero: <strong>+0.5 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>8.9 %</strong> (voittajakerroin 9.74)</span>
+        <span class="meta-edge">Arvoero: <strong>+0.5 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -827,7 +919,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="1"
+      data-runner="7"
+      data-forecast="7.4"
+      data-signals-count="1"
+      data-signals="talvihevonen talvikelissä"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -839,15 +939,15 @@
         <span class="col-name">Star Reaction</span>
         <span class="col-driver">Mauri Jaara</span>
         <span class="col-badge"></span>
-        <span class="col-pct">7.4 %</span>
+        <span class="col-pct">Ennuste: 7.4 % | Pelattu: 8.0 % (Voittaja)</span>
       </button>
       <div id="panel-r1-h7" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2140 m, +20m)</span>
-        <span>Pelijakauma: <strong>8.0 %</strong> (kerroin 10.8)</span>
-        <span>Arvoero: <strong>-0.6 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>8.0 %</strong> (voittajakerroin 10.82)</span>
+        <span class="meta-edge">Arvoero: <strong>-0.6 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -905,7 +1005,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="1"
+      data-runner="8"
+      data-forecast="7.7"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -917,15 +1025,15 @@
         <span class="col-name">Winner&#x27;s Warrior</span>
         <span class="col-driver">Robert Isomäki</span>
         <span class="col-badge"></span>
-        <span class="col-pct">7.7 %</span>
+        <span class="col-pct">Ennuste: 7.7 % | Pelattu: 4.5 % (Voittaja)</span>
       </button>
       <div id="panel-r1-h8" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2140 m, +20m)</span>
-        <span>Pelijakauma: <strong>4.5 %</strong> (kerroin 19.5)</span>
-        <span>Arvoero: <strong>+3.2 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>4.5 %</strong> (voittajakerroin 19.49)</span>
+        <span class="meta-edge">Arvoero: <strong>+3.2 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -983,7 +1091,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="1"
+      data-runner="9"
+      data-forecast="18.0"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -995,15 +1111,15 @@
         <span class="col-name">Too Lizzo For You</span>
         <span class="col-driver">Markus Pulkkinen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">18.0 %</span>
+        <span class="col-pct">Ennuste: 18.0 % | Pelattu: 2.7 % (Voittaja)</span>
       </button>
       <div id="panel-r1-h9" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>6</strong> (2140 m, +20m)</span>
-        <span>Pelijakauma: <strong>2.7 %</strong> (kerroin 32.5)</span>
-        <span>Arvoero: <strong>+15.3 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>2.7 %</strong> (voittajakerroin 32.48)</span>
+        <span class="meta-edge">Arvoero: <strong>+15.3 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -1061,7 +1177,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="1"
+      data-runner="10"
+      data-forecast="10.9"
+      data-signals-count="1"
+      data-signals="talvihevonen talvikelissä"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -1073,15 +1197,15 @@
         <span class="col-name">Stonecapes Zack</span>
         <span class="col-driver">Eelis Murtola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">10.9 %</span>
+        <span class="col-pct">Ennuste: 10.9 % | Pelattu: 33.1 % (Voittaja)</span>
       </button>
       <div id="panel-r1-h10" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>7</strong> (2140 m, +20m)</span>
-        <span>Pelijakauma: <strong>33.1 %</strong> (kerroin 2.6)</span>
-        <span>Arvoero: <strong>-22.2 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>33.1 %</strong> (voittajakerroin 2.63)</span>
+        <span class="meta-edge">Arvoero: <strong>-22.2 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -1145,7 +1269,7 @@
     <section class="race-section" id="race-2">
       <header class="race-header">
         <div>
-          <span class="race-tag">Lähtö 2</span>
+          <span class="race-tag">Lähtö 2</span> 
           <h2>Kylmäveriset tasoitusajo 2120 m p. 6000 e + 20 m/ 4000 e. enintään 14 000 e Etus. Suom. synt.</h2>
         </div>
         <div class="race-meta">
@@ -1159,11 +1283,19 @@
         <span class="col-name">Hevonen</span>
         <span class="col-driver">Ohjastaja</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste</span>
+        <span class="col-pct">Ennuste | Pelattu</span>
       </div>
       <div class="horse-list">
         
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="2"
+      data-runner="1"
+      data-forecast="32.4"
+      data-signals-count="2"
+      data-signals="juoksurataetu voltissa, talvihevonen talvikelissä"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -1175,15 +1307,15 @@
         <span class="col-name">Kultaprinsessa</span>
         <span class="col-driver">Tuomas Pakkanen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">32.4 %</span>
+        <span class="col-pct">Ennuste: 32.4 % | Pelattu: 24.0 % (Voittaja)</span>
       </button>
       <div id="panel-r2-h1" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>24.0 %</strong> (kerroin 3.6)</span>
-        <span>Arvoero: <strong>+8.4 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>24.0 %</strong> (voittajakerroin 3.63)</span>
+        <span class="meta-edge">Arvoero: <strong>+8.4 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -1241,7 +1373,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="2"
+      data-runner="2"
+      data-forecast="8.1"
+      data-signals-count="1"
+      data-signals="talvihevonen talvikelissä"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -1253,15 +1393,15 @@
         <span class="col-name">Jullen Emil</span>
         <span class="col-driver">Niko Riekkinen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">8.1 %</span>
+        <span class="col-pct">Ennuste: 8.1 % | Pelattu: 6.2 % (Voittaja)</span>
       </button>
       <div id="panel-r2-h2" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>6.2 %</strong> (kerroin 13.9)</span>
-        <span>Arvoero: <strong>+1.8 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>6.2 %</strong> (voittajakerroin 13.92)</span>
+        <span class="meta-edge">Arvoero: <strong>+1.8 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -1319,7 +1459,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="2"
+      data-runner="3"
+      data-forecast="6.9"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -1331,15 +1479,15 @@
         <span class="col-name">Kaunis Elsa</span>
         <span class="col-driver">Eelis Murtola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">6.9 %</span>
+        <span class="col-pct">Ennuste: 6.9 % | Pelattu: 4.7 % (Voittaja)</span>
       </button>
       <div id="panel-r2-h3" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>3</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>4.7 %</strong> (kerroin 18.6)</span>
-        <span>Arvoero: <strong>+2.2 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>4.7 %</strong> (voittajakerroin 18.56)</span>
+        <span class="meta-edge">Arvoero: <strong>+2.2 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -1397,18 +1545,26 @@
     </div>
     
 
-        <div class="horse-card scratched">
+        <div class="horse-card scratched" data-race="2" data-runner="4" data-forecast="0.0" data-signals-count="0" data-signals="" data-toto-pool="">
           <div class="horse-row" aria-disabled="true">
             <span class="col-num">4</span>
             <span class="col-name">Hopeatörmän Hepe</span>
             <span class="col-driver">Petri Korpela</span>
             <span class="col-badge"><span class="badge-scratched">POISSA</span></span>
-            <span class="col-pct">–</span>
+            <span class="col-pct">POISSA</span>
           </div>
         </div>
         
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="2"
+      data-runner="5"
+      data-forecast="5.9"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -1420,15 +1576,15 @@
         <span class="col-name">Valon Valma</span>
         <span class="col-driver">Ville Pohjola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">5.9 %</span>
+        <span class="col-pct">Ennuste: 5.9 % | Pelattu: 4.7 % (Voittaja)</span>
       </button>
       <div id="panel-r2-h5" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2140 m, +20m)</span>
-        <span>Pelijakauma: <strong>4.7 %</strong> (kerroin 18.6)</span>
-        <span>Arvoero: <strong>+1.2 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>4.7 %</strong> (voittajakerroin 18.56)</span>
+        <span class="meta-edge">Arvoero: <strong>+1.2 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -1486,7 +1642,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="2"
+      data-runner="6"
+      data-forecast="24.2"
+      data-signals-count="1"
+      data-signals="vahva perusvire"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -1498,15 +1662,15 @@
         <span class="col-name">Kuiskutteli</span>
         <span class="col-driver">Jani Hartikainen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">24.2 %</span>
+        <span class="col-pct">Ennuste: 24.2 % | Pelattu: 22.4 % (Voittaja)</span>
       </button>
       <div id="panel-r2-h6" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2140 m, +20m)</span>
-        <span>Pelijakauma: <strong>22.4 %</strong> (kerroin 3.9)</span>
-        <span>Arvoero: <strong>+1.8 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>22.4 %</strong> (voittajakerroin 3.88)</span>
+        <span class="meta-edge">Arvoero: <strong>+1.8 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -1564,7 +1728,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="2"
+      data-runner="7"
+      data-forecast="9.4"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -1576,15 +1748,15 @@
         <span class="col-name">Lampin Aarre</span>
         <span class="col-driver">Juha-Matti Paavola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">9.4 %</span>
+        <span class="col-pct">Ennuste: 9.4 % | Pelattu: 7.8 % (Voittaja)</span>
       </button>
       <div id="panel-r2-h7" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2160 m, +40m)</span>
-        <span>Pelijakauma: <strong>7.8 %</strong> (kerroin 11.1)</span>
-        <span>Arvoero: <strong>+1.6 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>7.8 %</strong> (voittajakerroin 11.13)</span>
+        <span class="meta-edge">Arvoero: <strong>+1.6 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -1642,7 +1814,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="2"
+      data-runner="8"
+      data-forecast="13.1"
+      data-signals-count="1"
+      data-signals="talvihevonen talvikelissä"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -1654,15 +1834,15 @@
         <span class="col-name">Loisto-Apassi</span>
         <span class="col-driver">Martti Aikio</span>
         <span class="col-badge"></span>
-        <span class="col-pct">13.1 %</span>
+        <span class="col-pct">Ennuste: 13.1 % | Pelattu: 30.2 % (Voittaja)</span>
       </button>
       <div id="panel-r2-h8" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2160 m, +40m)</span>
-        <span>Pelijakauma: <strong>30.2 %</strong> (kerroin 2.9)</span>
-        <span>Arvoero: <strong>-17.1 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>30.2 %</strong> (voittajakerroin 2.88)</span>
+        <span class="meta-edge">Arvoero: <strong>-17.1 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -1726,7 +1906,7 @@
     <section class="race-section" id="race-3">
       <header class="race-header">
         <div>
-          <span class="race-tag">Lähtö 3</span>
+          <span class="race-tag">Lähtö 3</span> 
           <h2>Jaettava sarja Lämminveriset ryhmäajo 2120 m vähint. 0 e. enintään 10 000 e.</h2>
         </div>
         <div class="race-meta">
@@ -1740,11 +1920,19 @@
         <span class="col-name">Hevonen</span>
         <span class="col-driver">Ohjastaja</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste</span>
+        <span class="col-pct">Ennuste | Pelattu</span>
       </div>
       <div class="horse-list">
         
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="3"
+      data-runner="1"
+      data-forecast="12.6"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -1756,15 +1944,15 @@
         <span class="col-name">The Thrill</span>
         <span class="col-driver">Niko Riekkinen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">12.6 %</span>
+        <span class="col-pct">Ennuste: 12.6 % | Pelattu: 4.5 % (Voittaja)</span>
       </button>
       <div id="panel-r3-h1" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>4.8 %</strong> (kerroin 18.1)</span>
-        <span>Arvoero: <strong>+7.8 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>4.5 %</strong> (voittajakerroin 19.31)</span>
+        <span class="meta-edge">Arvoero: <strong>+8.1 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -1822,7 +2010,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="3"
+      data-runner="2"
+      data-forecast="11.2"
+      data-signals-count="2"
+      data-signals="lähtörataetu, kotirataetu"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -1834,15 +2030,15 @@
         <span class="col-name">Callela Usain</span>
         <span class="col-driver">Harri Vimpari</span>
         <span class="col-badge"></span>
-        <span class="col-pct">11.2 %</span>
+        <span class="col-pct">Ennuste: 11.2 % | Pelattu: 3.6 % (Voittaja)</span>
       </button>
       <div id="panel-r3-h2" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>3.9 %</strong> (kerroin 22.6)</span>
-        <span>Arvoero: <strong>+7.3 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>3.6 %</strong> (voittajakerroin 24.14)</span>
+        <span class="meta-edge">Arvoero: <strong>+7.6 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -1900,7 +2096,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="3"
+      data-runner="3"
+      data-forecast="15.2"
+      data-signals-count="2"
+      data-signals="lähtörataetu, talvihevonen talvikelissä"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -1912,15 +2116,15 @@
         <span class="col-name">Toscan Flax (SE)</span>
         <span class="col-driver">Victor Björkroth</span>
         <span class="col-badge"></span>
-        <span class="col-pct">15.2 %</span>
+        <span class="col-pct">Ennuste: 15.2 % | Pelattu: 34.2 % (Voittaja)</span>
       </button>
       <div id="panel-r3-h3" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>3</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>35.6 %</strong> (kerroin 2.4)</span>
-        <span>Arvoero: <strong>-20.4 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>34.2 %</strong> (voittajakerroin 2.54)</span>
+        <span class="meta-edge">Arvoero: <strong>-19.0 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -1978,7 +2182,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="3"
+      data-runner="4"
+      data-forecast="15.1"
+      data-signals-count="1"
+      data-signals="lähtörataetu"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -1990,15 +2202,15 @@
         <span class="col-name">Je T&#x27;aime Fighter (SE)</span>
         <span class="col-driver">Markus Pulkkinen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">15.1 %</span>
+        <span class="col-pct">Ennuste: 15.1 % | Pelattu: 18.9 % (Voittaja)</span>
       </button>
       <div id="panel-r3-h4" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>20.2 %</strong> (kerroin 4.3)</span>
-        <span>Arvoero: <strong>-5.1 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>18.9 %</strong> (voittajakerroin 4.59)</span>
+        <span class="meta-edge">Arvoero: <strong>-3.8 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -2056,7 +2268,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="3"
+      data-runner="5"
+      data-forecast="23.5"
+      data-signals-count="1"
+      data-signals="talvihevonen talvikelissä"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -2068,15 +2288,15 @@
         <span class="col-name">Ande&#x27;s Taj</span>
         <span class="col-driver">Ville Pohjola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">23.5 %</span>
+        <span class="col-pct">Ennuste: 23.5 % | Pelattu: 16.2 % (Voittaja)</span>
       </button>
       <div id="panel-r3-h5" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>13.5 %</strong> (kerroin 6.5)</span>
-        <span>Arvoero: <strong>+10.0 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>16.2 %</strong> (voittajakerroin 5.36)</span>
+        <span class="meta-edge">Arvoero: <strong>+7.3 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -2134,7 +2354,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="3"
+      data-runner="6"
+      data-forecast="10.1"
+      data-signals-count="1"
+      data-signals="kotirataetu"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -2146,15 +2374,15 @@
         <span class="col-name">Snooty Foe</span>
         <span class="col-driver">Janne Jokilehto</span>
         <span class="col-badge"></span>
-        <span class="col-pct">10.1 %</span>
+        <span class="col-pct">Ennuste: 10.1 % | Pelattu: 6.3 % (Voittaja)</span>
       </button>
       <div id="panel-r3-h6" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>6</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>6.7 %</strong> (kerroin 12.9)</span>
-        <span>Arvoero: <strong>+3.4 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>6.3 %</strong> (voittajakerroin 13.79)</span>
+        <span class="meta-edge">Arvoero: <strong>+3.8 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -2212,7 +2440,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="3"
+      data-runner="7"
+      data-forecast="6.4"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -2224,15 +2460,15 @@
         <span class="col-name">Henessi Love* (SE)</span>
         <span class="col-driver">Niko Jokela</span>
         <span class="col-badge"></span>
-        <span class="col-pct">6.4 %</span>
+        <span class="col-pct">Ennuste: 6.4 % | Pelattu: 9.9 % (Voittaja)</span>
       </button>
       <div id="panel-r3-h7" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>7</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>8.7 %</strong> (kerroin 10.1)</span>
-        <span>Arvoero: <strong>-2.2 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>9.9 %</strong> (voittajakerroin 8.77)</span>
+        <span class="meta-edge">Arvoero: <strong>-3.5 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -2290,7 +2526,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="3"
+      data-runner="8"
+      data-forecast="5.9"
+      data-signals-count="1"
+      data-signals="talvihevonen talvikelissä"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -2302,15 +2546,15 @@
         <span class="col-name">Sistertomybrother (SE)</span>
         <span class="col-driver">Eveliina Leppänen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">5.9 %</span>
+        <span class="col-pct">Ennuste: 5.9 % | Pelattu: 6.3 % (Voittaja)</span>
       </button>
       <div id="panel-r3-h8" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>8</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>6.7 %</strong> (kerroin 12.9)</span>
-        <span>Arvoero: <strong>-0.8 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>6.3 %</strong> (voittajakerroin 13.79)</span>
+        <span class="meta-edge">Arvoero: <strong>-0.4 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -2374,7 +2618,7 @@
     <section class="race-section" id="race-4">
       <header class="race-header">
         <div>
-          <span class="race-tag">Lähtö 4</span>
+          <span class="race-tag">Lähtö 4</span> <span class="race-toto-pill">Toto4</span>
           <h2>Jaettava sarja Lämminveriset ryhmäajo 2120 m vähint. 10 001 e. enintään 60 000 e.</h2>
         </div>
         <div class="race-meta">
@@ -2388,11 +2632,19 @@
         <span class="col-name">Hevonen</span>
         <span class="col-driver">Ohjastaja</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste</span>
+        <span class="col-pct">Ennuste | Pelattu</span>
       </div>
       <div class="horse-list">
         
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="4"
+      data-runner="1"
+      data-forecast="10.7"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -2404,15 +2656,15 @@
         <span class="col-name">Cgra W.F. (SE)</span>
         <span class="col-driver">Eveliina Leppänen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">10.7 %</span>
+        <span class="col-pct">Ennuste: 10.7 % | Pelattu: 2.1 % (Toto4)</span>
       </button>
       <div id="panel-r4-h1" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>2.4 %</strong> (kerroin 36.0)</span>
-        <span>Arvoero: <strong>+8.3 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>2.1 %</strong> (voittajakerroin 37.41)</span>
+        <span class="meta-edge">Arvoero: <strong>+8.6 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -2470,7 +2722,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="4"
+      data-runner="2"
+      data-forecast="8.3"
+      data-signals-count="1"
+      data-signals="lähtörataetu"
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -2482,15 +2742,15 @@
         <span class="col-name">Timotejs Nova (SE)</span>
         <span class="col-driver">Mika Rintala</span>
         <span class="col-badge"></span>
-        <span class="col-pct">8.3 %</span>
+        <span class="col-pct">Ennuste: 8.3 % | Pelattu: 0.9 % (Toto4)</span>
       </button>
       <div id="panel-r4-h2" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>5.5 %</strong> (kerroin 15.4)</span>
-        <span>Arvoero: <strong>+2.8 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>0.9 %</strong> (voittajakerroin 16.03)</span>
+        <span class="meta-edge">Arvoero: <strong>+7.4 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -2548,18 +2808,26 @@
     </div>
     
 
-        <div class="horse-card scratched">
+        <div class="horse-card scratched" data-race="4" data-runner="3" data-forecast="0.0" data-signals-count="0" data-signals="" data-toto-pool="">
           <div class="horse-row" aria-disabled="true">
             <span class="col-num">3</span>
             <span class="col-name">Standalone Royalty</span>
             <span class="col-driver">Timo Niemelä</span>
             <span class="col-badge"><span class="badge-scratched">POISSA</span></span>
-            <span class="col-pct">–</span>
+            <span class="col-pct">POISSA</span>
           </div>
         </div>
         
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="4"
+      data-runner="4"
+      data-forecast="11.4"
+      data-signals-count="2"
+      data-signals="lähtörataetu, kotirataetu"
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -2571,15 +2839,15 @@
         <span class="col-name">Power Downhill</span>
         <span class="col-driver">Tuomas Pakkanen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">11.4 %</span>
+        <span class="col-pct">Ennuste: 11.4 % | Pelattu: 6.6 % (Toto4)</span>
       </button>
       <div id="panel-r4-h4" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>9.4 %</strong> (kerroin 9.0)</span>
-        <span>Arvoero: <strong>+2.0 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>6.6 %</strong> (voittajakerroin 9.35)</span>
+        <span class="meta-edge">Arvoero: <strong>+4.8 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -2637,7 +2905,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="4"
+      data-runner="5"
+      data-forecast="25.8"
+      data-signals-count="3"
+      data-signals="vahva perusvire, talvihevonen talvikelissä, kotirataetu"
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -2649,15 +2925,15 @@
         <span class="col-name">Champagne Love (SE)</span>
         <span class="col-driver">Tuukka Varis</span>
         <span class="col-badge"></span>
-        <span class="col-pct">25.8 %</span>
+        <span class="col-pct">Ennuste: 25.8 % | Pelattu: 30.2 % (Toto4)</span>
       </button>
       <div id="panel-r4-h5" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>22.1 %</strong> (kerroin 3.9)</span>
-        <span>Arvoero: <strong>+3.8 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>30.2 %</strong> (voittajakerroin 4.00)</span>
+        <span class="meta-edge">Arvoero: <strong>-4.4 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -2715,7 +2991,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="4"
+      data-runner="6"
+      data-forecast="10.0"
+      data-signals-count="1"
+      data-signals="talvihevonen talvikelissä"
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -2727,15 +3011,15 @@
         <span class="col-name">Mercurios Di Piolo</span>
         <span class="col-driver">Harri Vimpari</span>
         <span class="col-badge"></span>
-        <span class="col-pct">10.0 %</span>
+        <span class="col-pct">Ennuste: 10.0 % | Pelattu: 3.5 % (Toto4)</span>
       </button>
       <div id="panel-r4-h6" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>6</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>3.1 %</strong> (kerroin 27.0)</span>
-        <span>Arvoero: <strong>+6.8 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>3.5 %</strong> (voittajakerroin 28.05)</span>
+        <span class="meta-edge">Arvoero: <strong>+6.5 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -2793,7 +3077,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="4"
+      data-runner="7"
+      data-forecast="17.1"
+      data-signals-count="2"
+      data-signals="vahva perusvire, varustemuutos"
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -2805,15 +3097,15 @@
         <span class="col-name">Global Freedom (SE)</span>
         <span class="col-driver">Hemmi Salminen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">17.1 %</span>
+        <span class="col-pct">Ennuste: 17.1 % | Pelattu: 43.2 % (Toto4)</span>
       </button>
       <div id="panel-r4-h7" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>7</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>38.6 %</strong> (kerroin 2.2)</span>
-        <span>Arvoero: <strong>-21.5 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>43.2 %</strong> (voittajakerroin 2.07)</span>
+        <span class="meta-edge">Arvoero: <strong>-26.1 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -2871,7 +3163,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="4"
+      data-runner="8"
+      data-forecast="11.0"
+      data-signals-count="1"
+      data-signals="kotirataetu"
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -2883,15 +3183,15 @@
         <span class="col-name">Duda (SE)</span>
         <span class="col-driver">Ville Pohjola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">11.0 %</span>
+        <span class="col-pct">Ennuste: 11.0 % | Pelattu: 12.7 % (Toto4)</span>
       </button>
       <div id="panel-r4-h8" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>8</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>10.2 %</strong> (kerroin 8.3)</span>
-        <span>Arvoero: <strong>+0.8 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>12.7 %</strong> (voittajakerroin 8.63)</span>
+        <span class="meta-edge">Arvoero: <strong>-1.7 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -2949,7 +3249,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="4"
+      data-runner="9"
+      data-forecast="5.7"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -2961,15 +3269,15 @@
         <span class="col-name">Plastic Bag</span>
         <span class="col-driver">Terno Grönstrand</span>
         <span class="col-badge"></span>
-        <span class="col-pct">5.7 %</span>
+        <span class="col-pct">Ennuste: 5.7 % | Pelattu: 0.8 % (Toto4)</span>
       </button>
       <div id="panel-r4-h9" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>9</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>6.3 %</strong> (kerroin 13.5)</span>
-        <span>Arvoero: <strong>-0.6 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>0.8 %</strong> (voittajakerroin 14.02)</span>
+        <span class="meta-edge">Arvoero: <strong>+4.9 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -3033,7 +3341,7 @@
     <section class="race-section" id="race-5">
       <header class="race-header">
         <div>
-          <span class="race-tag">Lähtö 5</span>
+          <span class="race-tag">Lähtö 5</span> <span class="race-toto-pill">Toto4</span>
           <h2>Jaettava sarja Lämminveriset ryhmäajo 2120 m vähint. 10 001 e. enintään 60 000 e.</h2>
         </div>
         <div class="race-meta">
@@ -3047,11 +3355,19 @@
         <span class="col-name">Hevonen</span>
         <span class="col-driver">Ohjastaja</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste</span>
+        <span class="col-pct">Ennuste | Pelattu</span>
       </div>
       <div class="horse-list">
         
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="5"
+      data-runner="1"
+      data-forecast="12.9"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -3063,15 +3379,15 @@
         <span class="col-name">Rusty Cage</span>
         <span class="col-driver">Esko Niemelä</span>
         <span class="col-badge"></span>
-        <span class="col-pct">12.9 %</span>
+        <span class="col-pct">Ennuste: 12.9 % | Pelattu: 6.4 % (Toto4)</span>
       </button>
       <div id="panel-r5-h1" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>8.1 %</strong> (kerroin 10.8)</span>
-        <span>Arvoero: <strong>+4.8 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>6.4 %</strong> (voittajakerroin 11.22)</span>
+        <span class="meta-edge">Arvoero: <strong>+6.5 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -3129,7 +3445,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="5"
+      data-runner="2"
+      data-forecast="11.3"
+      data-signals-count="1"
+      data-signals="lähtörataetu"
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -3141,15 +3465,15 @@
         <span class="col-name">Nick Nack Newport (SE)</span>
         <span class="col-driver">Tuukka Varis</span>
         <span class="col-badge"></span>
-        <span class="col-pct">11.3 %</span>
+        <span class="col-pct">Ennuste: 11.3 % | Pelattu: 29.0 % (Toto4)</span>
       </button>
       <div id="panel-r5-h2" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>16.9 %</strong> (kerroin 5.1)</span>
-        <span>Arvoero: <strong>-5.6 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>29.0 %</strong> (voittajakerroin 5.10)</span>
+        <span class="meta-edge">Arvoero: <strong>-17.7 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -3207,7 +3531,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="5"
+      data-runner="3"
+      data-forecast="12.0"
+      data-signals-count="2"
+      data-signals="lähtörataetu, kotirataetu"
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -3219,15 +3551,15 @@
         <span class="col-name">Roughenough Vice</span>
         <span class="col-driver">Harri Vimpari</span>
         <span class="col-badge"></span>
-        <span class="col-pct">12.0 %</span>
+        <span class="col-pct">Ennuste: 12.0 % | Pelattu: 0.7 % (Toto4)</span>
       </button>
       <div id="panel-r5-h3" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>3</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>4.0 %</strong> (kerroin 21.6)</span>
-        <span>Arvoero: <strong>+8.0 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>0.7 %</strong> (voittajakerroin 22.44)</span>
+        <span class="meta-edge">Arvoero: <strong>+11.3 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -3285,7 +3617,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card is-upset"
+      data-race="5"
+      data-runner="4"
+      data-forecast="16.1"
+      data-signals-count="2"
+      data-signals="lähtörataetu, talvihevonen talvikelissä"
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -3296,16 +3636,16 @@
         <span class="col-num">4</span>
         <span class="col-name">Father (SE)</span>
         <span class="col-driver">Niko Jokela</span>
-        <span class="col-badge"></span>
-        <span class="col-pct">16.1 %</span>
+        <span class="col-badge"><span class="badge-upset">YLLÄTTÄJÄ</span></span>
+        <span class="col-pct">Ennuste: 16.1 % | Pelattu: 5.3 % (Toto4)</span>
       </button>
       <div id="panel-r5-h4" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout"><strong>YLLÄTTÄJÄ:</strong> Ennuste 16.1 % vs. Toto4 pelattu 5.3 % (+10.8 %-yks. arvoetu). Positiiviset signaalit: lähtörataetu, talvihevonen talvikelissä.</div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>26.6 %</strong> (kerroin 3.3)</span>
-        <span>Arvoero: <strong>-10.5 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>5.3 %</strong> (voittajakerroin 3.40)</span>
+        <span class="meta-edge">Arvoero: <strong>+10.8 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -3363,7 +3703,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="5"
+      data-runner="5"
+      data-forecast="19.0"
+      data-signals-count="1"
+      data-signals="talvihevonen talvikelissä"
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -3375,15 +3723,15 @@
         <span class="col-name">Frozen A.F. (SE)</span>
         <span class="col-driver">Veera Vekola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">19.0 %</span>
+        <span class="col-pct">Ennuste: 19.0 % | Pelattu: 29.4 % (Toto4)</span>
       </button>
       <div id="panel-r5-h5" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>17.7 %</strong> (kerroin 4.9)</span>
-        <span>Arvoero: <strong>+1.3 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>29.4 %</strong> (voittajakerroin 4.31)</span>
+        <span class="meta-edge">Arvoero: <strong>-10.4 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -3441,7 +3789,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="5"
+      data-runner="6"
+      data-forecast="13.9"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -3453,15 +3809,15 @@
         <span class="col-name">Simply The Diamond</span>
         <span class="col-driver">Ville Pohjola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">13.9 %</span>
+        <span class="col-pct">Ennuste: 13.9 % | Pelattu: 8.4 % (Toto4)</span>
       </button>
       <div id="panel-r5-h6" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>6</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>8.9 %</strong> (kerroin 9.8)</span>
-        <span>Arvoero: <strong>+5.0 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>8.4 %</strong> (voittajakerroin 10.20)</span>
+        <span class="meta-edge">Arvoero: <strong>+5.5 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -3519,7 +3875,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="5"
+      data-runner="7"
+      data-forecast="6.8"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -3531,15 +3895,15 @@
         <span class="col-name">Jewel Maker (SE)</span>
         <span class="col-driver">Kari Alapekkala</span>
         <span class="col-badge"></span>
-        <span class="col-pct">6.8 %</span>
+        <span class="col-pct">Ennuste: 6.8 % | Pelattu: 20.0 % (Toto4)</span>
       </button>
       <div id="panel-r5-h7" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>7</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>14.5 %</strong> (kerroin 6.0)</span>
-        <span>Arvoero: <strong>-7.7 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>20.0 %</strong> (voittajakerroin 6.23)</span>
+        <span class="meta-edge">Arvoero: <strong>-13.2 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -3597,7 +3961,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="5"
+      data-runner="8"
+      data-forecast="8.0"
+      data-signals-count="1"
+      data-signals="kotirataetu"
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -3609,15 +3981,15 @@
         <span class="col-name">Ranch The Rock</span>
         <span class="col-driver">Veijo Heiskari</span>
         <span class="col-badge"></span>
-        <span class="col-pct">8.0 %</span>
+        <span class="col-pct">Ennuste: 8.0 % | Pelattu: 0.8 % (Toto4)</span>
       </button>
       <div id="panel-r5-h8" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>8</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>3.2 %</strong> (kerroin 27.0)</span>
-        <span>Arvoero: <strong>+4.8 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>0.8 %</strong> (voittajakerroin 28.05)</span>
+        <span class="meta-edge">Arvoero: <strong>+7.2 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -3681,7 +4053,7 @@
     <section class="race-section" id="race-6">
       <header class="race-header">
         <div>
-          <span class="race-tag">Lähtö 6</span>
+          <span class="race-tag">Lähtö 6</span> <span class="race-toto-pill">Toto4</span>
           <h2>Kylmäveriset tasoitusajo 2120 m p. 19 000 e + 20 m/ 13 000 e. enintään 71 000 e Etus. Suom. synt.</h2>
         </div>
         <div class="race-meta">
@@ -3695,11 +4067,19 @@
         <span class="col-name">Hevonen</span>
         <span class="col-driver">Ohjastaja</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste</span>
+        <span class="col-pct">Ennuste | Pelattu</span>
       </div>
       <div class="horse-list">
         
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="6"
+      data-runner="1"
+      data-forecast="6.9"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -3711,15 +4091,15 @@
         <span class="col-name">Weeti</span>
         <span class="col-driver">Harri Vimpari</span>
         <span class="col-badge"></span>
-        <span class="col-pct">6.9 %</span>
+        <span class="col-pct">Ennuste: 6.9 % | Pelattu: 1.8 % (Toto4)</span>
       </button>
       <div id="panel-r6-h1" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>0.8 %</strong> (kerroin 109.4)</span>
-        <span>Arvoero: <strong>+6.1 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>1.8 %</strong> (voittajakerroin 114.66)</span>
+        <span class="meta-edge">Arvoero: <strong>+5.1 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -3777,18 +4157,26 @@
     </div>
     
 
-        <div class="horse-card scratched">
+        <div class="horse-card scratched" data-race="6" data-runner="2" data-forecast="0.0" data-signals-count="0" data-signals="" data-toto-pool="">
           <div class="horse-row" aria-disabled="true">
             <span class="col-num">2</span>
             <span class="col-name">Nooran Patu</span>
             <span class="col-driver">Kaarlo A Palojärvi</span>
             <span class="col-badge"><span class="badge-scratched">POISSA</span></span>
-            <span class="col-pct">–</span>
+            <span class="col-pct">POISSA</span>
           </div>
         </div>
         
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="6"
+      data-runner="3"
+      data-forecast="17.6"
+      data-signals-count="1"
+      data-signals="talvihevonen talvikelissä"
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -3800,15 +4188,15 @@
         <span class="col-name">Super-Seppo</span>
         <span class="col-driver">Tuukka Varis</span>
         <span class="col-badge"></span>
-        <span class="col-pct">17.6 %</span>
+        <span class="col-pct">Ennuste: 17.6 % | Pelattu: 25.7 % (Toto4)</span>
       </button>
       <div id="panel-r6-h3" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>3</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>27.8 %</strong> (kerroin 3.1)</span>
-        <span>Arvoero: <strong>-10.2 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>25.7 %</strong> (voittajakerroin 3.27)</span>
+        <span class="meta-edge">Arvoero: <strong>-8.1 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -3866,7 +4254,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="6"
+      data-runner="4"
+      data-forecast="6.6"
+      data-signals-count="1"
+      data-signals="talvihevonen talvikelissä"
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -3878,15 +4274,15 @@
         <span class="col-name">Missin Valma</span>
         <span class="col-driver">Niko Riekkinen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">6.6 %</span>
+        <span class="col-pct">Ennuste: 6.6 % | Pelattu: 8.4 % (Toto4)</span>
       </button>
       <div id="panel-r6-h4" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>11.4 %</strong> (kerroin –)</span>
-        <span>Arvoero: <strong>-4.8 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>8.4 %</strong> (voittajakerroin –)</span>
+        <span class="meta-edge">Arvoero: <strong>-1.8 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -3944,7 +4340,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="6"
+      data-runner="5"
+      data-forecast="14.2"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -3956,15 +4360,15 @@
         <span class="col-name">Tiori</span>
         <span class="col-driver">Toni Granath</span>
         <span class="col-badge"></span>
-        <span class="col-pct">14.2 %</span>
+        <span class="col-pct">Ennuste: 14.2 % | Pelattu: 15.6 % (Toto4)</span>
       </button>
       <div id="panel-r6-h5" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>24.6 %</strong> (kerroin 3.5)</span>
-        <span>Arvoero: <strong>-10.4 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>15.6 %</strong> (voittajakerroin 3.69)</span>
+        <span class="meta-edge">Arvoero: <strong>-1.4 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -4022,7 +4426,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="6"
+      data-runner="6"
+      data-forecast="9.9"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -4034,15 +4446,15 @@
         <span class="col-name">Samin Kantama</span>
         <span class="col-driver">Ville Pohjola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">9.9 %</span>
+        <span class="col-pct">Ennuste: 9.9 % | Pelattu: 7.4 % (Toto4)</span>
       </button>
       <div id="panel-r6-h6" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2140 m, +20m)</span>
-        <span>Pelijakauma: <strong>3.2 %</strong> (kerroin 27.4)</span>
-        <span>Arvoero: <strong>+6.7 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>7.4 %</strong> (voittajakerroin 28.66)</span>
+        <span class="meta-edge">Arvoero: <strong>+2.5 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -4100,7 +4512,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="6"
+      data-runner="7"
+      data-forecast="11.1"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -4112,15 +4532,15 @@
         <span class="col-name">Piletti Pee</span>
         <span class="col-driver">Tuomas Pakkanen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">11.1 %</span>
+        <span class="col-pct">Ennuste: 11.1 % | Pelattu: 3.6 % (Toto4)</span>
       </button>
       <div id="panel-r6-h7" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2140 m, +20m)</span>
-        <span>Pelijakauma: <strong>5.6 %</strong> (kerroin 15.6)</span>
-        <span>Arvoero: <strong>+5.5 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>3.6 %</strong> (voittajakerroin 16.38)</span>
+        <span class="meta-edge">Arvoero: <strong>+7.5 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -4178,7 +4598,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="6"
+      data-runner="8"
+      data-forecast="17.5"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -4190,15 +4618,15 @@
         <span class="col-name">Comfortti</span>
         <span class="col-driver">Juha-Matti Paavola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">17.5 %</span>
+        <span class="col-pct">Ennuste: 17.5 % | Pelattu: 25.7 % (Toto4)</span>
       </button>
       <div id="panel-r6-h8" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2160 m, +40m)</span>
-        <span>Pelijakauma: <strong>32.6 %</strong> (kerroin 2.7)</span>
-        <span>Arvoero: <strong>-15.1 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>25.7 %</strong> (voittajakerroin 2.73)</span>
+        <span class="meta-edge">Arvoero: <strong>-8.2 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -4256,7 +4684,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="6"
+      data-runner="9"
+      data-forecast="16.2"
+      data-signals-count="1"
+      data-signals="hyvä tauolta paluu"
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -4268,15 +4704,15 @@
         <span class="col-name">Harlamov</span>
         <span class="col-driver">Timo Mäkäräinen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">16.2 %</span>
+        <span class="col-pct">Ennuste: 16.2 % | Pelattu: 11.8 % (Toto4)</span>
       </button>
       <div id="panel-r6-h9" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2180 m, +60m)</span>
-        <span>Pelijakauma: <strong>5.4 %</strong> (kerroin 16.1)</span>
-        <span>Arvoero: <strong>+10.8 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>11.8 %</strong> (voittajakerroin 9.71)</span>
+        <span class="meta-edge">Arvoero: <strong>+4.4 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -4340,7 +4776,7 @@
     <section class="race-section" id="race-7">
       <header class="race-header">
         <div>
-          <span class="race-tag">Lähtö 7</span>
+          <span class="race-tag">Lähtö 7</span> <span class="race-toto-pill">Toto4</span>
           <h2>Lämminveriset ryhmäajo 2120 m Avoin </h2>
         </div>
         <div class="race-meta">
@@ -4354,11 +4790,19 @@
         <span class="col-name">Hevonen</span>
         <span class="col-driver">Ohjastaja</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste</span>
+        <span class="col-pct">Ennuste | Pelattu</span>
       </div>
       <div class="horse-list">
         
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="7"
+      data-runner="1"
+      data-forecast="8.9"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -4370,15 +4814,15 @@
         <span class="col-name">Callela Vipline</span>
         <span class="col-driver">Eelis Murtola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">8.9 %</span>
+        <span class="col-pct">Ennuste: 8.9 % | Pelattu: 16.0 % (Toto4)</span>
       </button>
       <div id="panel-r7-h1" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>11.3 %</strong> (kerroin 7.7)</span>
-        <span>Arvoero: <strong>-2.4 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>16.0 %</strong> (voittajakerroin 5.87)</span>
+        <span class="meta-edge">Arvoero: <strong>-7.1 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -4436,7 +4880,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="7"
+      data-runner="2"
+      data-forecast="21.2"
+      data-signals-count="2"
+      data-signals="lähtörataetu, talvihevonen talvikelissä"
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -4448,15 +4900,15 @@
         <span class="col-name">Highlight Bogeyman</span>
         <span class="col-driver">Kari Alapekkala</span>
         <span class="col-badge"></span>
-        <span class="col-pct">21.2 %</span>
+        <span class="col-pct">Ennuste: 21.2 % | Pelattu: 32.7 % (Toto4)</span>
       </button>
       <div id="panel-r7-h2" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>30.8 %</strong> (kerroin 2.8)</span>
-        <span>Arvoero: <strong>-9.6 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>32.7 %</strong> (voittajakerroin 2.93)</span>
+        <span class="meta-edge">Arvoero: <strong>-11.5 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -4514,7 +4966,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="7"
+      data-runner="3"
+      data-forecast="10.2"
+      data-signals-count="2"
+      data-signals="lähtörataetu, talvihevonen talvikelissä"
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -4526,15 +4986,15 @@
         <span class="col-name">Hades (SE)</span>
         <span class="col-driver">Tuomas Pakkanen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">10.2 %</span>
+        <span class="col-pct">Ennuste: 10.2 % | Pelattu: 0.8 % (Toto4)</span>
       </button>
       <div id="panel-r7-h3" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>3</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>5.1 %</strong> (kerroin 16.9)</span>
-        <span>Arvoero: <strong>+5.1 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>0.8 %</strong> (voittajakerroin 17.62)</span>
+        <span class="meta-edge">Arvoero: <strong>+9.4 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -4592,7 +5052,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="7"
+      data-runner="4"
+      data-forecast="9.6"
+      data-signals-count="1"
+      data-signals="lähtörataetu"
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -4604,15 +5072,15 @@
         <span class="col-name">Dream Combo (SE)</span>
         <span class="col-driver">Mauri Jaara</span>
         <span class="col-badge"></span>
-        <span class="col-pct">9.6 %</span>
+        <span class="col-pct">Ennuste: 9.6 % | Pelattu: 1.4 % (Toto4)</span>
       </button>
       <div id="panel-r7-h4" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>10.6 %</strong> (kerroin 8.2)</span>
-        <span>Arvoero: <strong>-1.0 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>1.4 %</strong> (voittajakerroin 8.56)</span>
+        <span class="meta-edge">Arvoero: <strong>+8.2 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -4670,7 +5138,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="7"
+      data-runner="5"
+      data-forecast="10.3"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -4682,15 +5158,15 @@
         <span class="col-name">Black Revenge</span>
         <span class="col-driver">Antero Heinonen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">10.3 %</span>
+        <span class="col-pct">Ennuste: 10.3 % | Pelattu: 4.9 % (Toto4)</span>
       </button>
       <div id="panel-r7-h5" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>5.1 %</strong> (kerroin 16.9)</span>
-        <span>Arvoero: <strong>+5.2 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>4.9 %</strong> (voittajakerroin 17.62)</span>
+        <span class="meta-edge">Arvoero: <strong>+5.4 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -4748,7 +5224,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="7"
+      data-runner="6"
+      data-forecast="6.1"
+      data-signals-count="1"
+      data-signals="varustemuutos"
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -4760,15 +5244,15 @@
         <span class="col-name">Global Venture (SE)</span>
         <span class="col-driver">Alvar Mård</span>
         <span class="col-badge"></span>
-        <span class="col-pct">6.1 %</span>
+        <span class="col-pct">Ennuste: 6.1 % | Pelattu: 0.7 % (Toto4)</span>
       </button>
       <div id="panel-r7-h6" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>6</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>1.0 %</strong> (kerroin 84.6)</span>
-        <span>Arvoero: <strong>+5.1 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>0.7 %</strong> (voittajakerroin 88.11)</span>
+        <span class="meta-edge">Arvoero: <strong>+5.4 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -4826,7 +5310,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="7"
+      data-runner="7"
+      data-forecast="8.2"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -4838,15 +5330,15 @@
         <span class="col-name">Adde S.H. (SE)</span>
         <span class="col-driver">Niko Jokela</span>
         <span class="col-badge"></span>
-        <span class="col-pct">8.2 %</span>
+        <span class="col-pct">Ennuste: 8.2 % | Pelattu: 15.9 % (Toto4)</span>
       </button>
       <div id="panel-r7-h7" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>7</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>16.4 %</strong> (kerroin 5.3)</span>
-        <span>Arvoero: <strong>-8.2 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>15.9 %</strong> (voittajakerroin 5.50)</span>
+        <span class="meta-edge">Arvoero: <strong>-7.7 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -4904,7 +5396,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="7"
+      data-runner="8"
+      data-forecast="15.8"
+      data-signals-count="2"
+      data-signals="vahva perusvire, vahva talvirekordi"
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -4916,15 +5416,15 @@
         <span class="col-name">Felix Orlando (SE)</span>
         <span class="col-driver">Tuukka Varis</span>
         <span class="col-badge"></span>
-        <span class="col-pct">15.8 %</span>
+        <span class="col-pct">Ennuste: 15.8 % | Pelattu: 24.3 % (Toto4)</span>
       </button>
       <div id="panel-r7-h8" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>8</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>11.3 %</strong> (kerroin 7.7)</span>
-        <span>Arvoero: <strong>+4.5 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>24.3 %</strong> (voittajakerroin 8.01)</span>
+        <span class="meta-edge">Arvoero: <strong>-8.5 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -4982,7 +5482,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="7"
+      data-runner="9"
+      data-forecast="3.5"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -4994,15 +5502,15 @@
         <span class="col-name">Ray Boy</span>
         <span class="col-driver">Teemu Kosamo</span>
         <span class="col-badge"></span>
-        <span class="col-pct">3.5 %</span>
+        <span class="col-pct">Ennuste: 3.5 % | Pelattu: 0.5 % (Toto4)</span>
       </button>
       <div id="panel-r7-h9" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>9</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>1.0 %</strong> (kerroin 84.6)</span>
-        <span>Arvoero: <strong>+2.5 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>0.5 %</strong> (voittajakerroin 88.11)</span>
+        <span class="meta-edge">Arvoero: <strong>+3.0 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -5060,7 +5568,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="7"
+      data-runner="10"
+      data-forecast="6.2"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool="Toto4"
+    >
       <button
         type="button"
         class="horse-row"
@@ -5072,15 +5588,15 @@
         <span class="col-name">No Limit Royalty (SE)</span>
         <span class="col-driver">Ville Pohjola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">6.2 %</span>
+        <span class="col-pct">Ennuste: 6.2 % | Pelattu: 2.9 % (Toto4)</span>
       </button>
       <div id="panel-r7-h10" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>10</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>7.2 %</strong> (kerroin 12.1)</span>
-        <span>Arvoero: <strong>-1.0 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Toto4): <strong>2.9 %</strong> (voittajakerroin 12.58)</span>
+        <span class="meta-edge">Arvoero: <strong>+3.3 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -5144,7 +5660,7 @@
     <section class="race-section" id="race-8">
       <header class="race-header">
         <div>
-          <span class="race-tag">Lähtö 8</span>
+          <span class="race-tag">Lähtö 8</span> 
           <h2>Jaettava sarja Lämminveriset ryhmäajo 2120 m vähint. 10 001 e. enintään 60 000 e.</h2>
         </div>
         <div class="race-meta">
@@ -5158,11 +5674,19 @@
         <span class="col-name">Hevonen</span>
         <span class="col-driver">Ohjastaja</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste</span>
+        <span class="col-pct">Ennuste | Pelattu</span>
       </div>
       <div class="horse-list">
         
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="8"
+      data-runner="1"
+      data-forecast="8.8"
+      data-signals-count="1"
+      data-signals="kotirataetu"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -5174,15 +5698,15 @@
         <span class="col-name">Arctic Dash</span>
         <span class="col-driver">Alvar Lindgren</span>
         <span class="col-badge"></span>
-        <span class="col-pct">8.8 %</span>
+        <span class="col-pct">Ennuste: 8.8 % | Pelattu: 3.6 % (Voittaja)</span>
       </button>
       <div id="panel-r8-h1" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>3.7 %</strong> (kerroin 23.3)</span>
-        <span>Arvoero: <strong>+5.1 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>3.6 %</strong> (voittajakerroin 24.14)</span>
+        <span class="meta-edge">Arvoero: <strong>+5.2 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -5240,7 +5764,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="8"
+      data-runner="2"
+      data-forecast="9.0"
+      data-signals-count="1"
+      data-signals="lähtörataetu"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -5252,15 +5784,15 @@
         <span class="col-name">Diplomacy (SE)</span>
         <span class="col-driver">Mika Rintala</span>
         <span class="col-badge"></span>
-        <span class="col-pct">9.0 %</span>
+        <span class="col-pct">Ennuste: 9.0 % | Pelattu: 1.8 % (Voittaja)</span>
       </button>
       <div id="panel-r8-h2" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>1.9 %</strong> (kerroin 46.5)</span>
-        <span>Arvoero: <strong>+7.1 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>1.8 %</strong> (voittajakerroin 48.28)</span>
+        <span class="meta-edge">Arvoero: <strong>+7.2 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -5318,7 +5850,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="8"
+      data-runner="3"
+      data-forecast="10.0"
+      data-signals-count="1"
+      data-signals="lähtörataetu"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -5330,15 +5870,15 @@
         <span class="col-name">La Grange</span>
         <span class="col-driver">Niko Riekkinen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">10.0 %</span>
+        <span class="col-pct">Ennuste: 10.0 % | Pelattu: 1.8 % (Voittaja)</span>
       </button>
       <div id="panel-r8-h3" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>3</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>1.9 %</strong> (kerroin 46.5)</span>
-        <span>Arvoero: <strong>+8.1 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>1.8 %</strong> (voittajakerroin 48.28)</span>
+        <span class="meta-edge">Arvoero: <strong>+8.2 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -5396,7 +5936,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="8"
+      data-runner="4"
+      data-forecast="16.5"
+      data-signals-count="2"
+      data-signals="lähtörataetu, kotirataetu"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -5408,15 +5956,15 @@
         <span class="col-name">Dramaqueen Garden</span>
         <span class="col-driver">Tuukka Varis</span>
         <span class="col-badge"></span>
-        <span class="col-pct">16.5 %</span>
+        <span class="col-pct">Ennuste: 16.5 % | Pelattu: 10.8 % (Voittaja)</span>
       </button>
       <div id="panel-r8-h4" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>11.2 %</strong> (kerroin 7.8)</span>
-        <span>Arvoero: <strong>+5.3 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>10.8 %</strong> (voittajakerroin 8.04)</span>
+        <span class="meta-edge">Arvoero: <strong>+5.7 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -5474,7 +6022,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="8"
+      data-runner="5"
+      data-forecast="16.7"
+      data-signals-count="1"
+      data-signals="talvihevonen talvikelissä"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -5486,15 +6042,15 @@
         <span class="col-name">MAS Grande</span>
         <span class="col-driver">Viljami Pylkkänen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">16.7 %</span>
+        <span class="col-pct">Ennuste: 16.7 % | Pelattu: 20.7 % (Voittaja)</span>
       </button>
       <div id="panel-r8-h5" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>21.5 %</strong> (kerroin 4.0)</span>
-        <span>Arvoero: <strong>-4.8 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>20.7 %</strong> (voittajakerroin 4.19)</span>
+        <span class="meta-edge">Arvoero: <strong>-4.0 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -5552,7 +6108,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="8"
+      data-runner="6"
+      data-forecast="13.9"
+      data-signals-count="2"
+      data-signals="talvihevonen talvikelissä, kotirataetu"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -5564,15 +6128,15 @@
         <span class="col-name">Kudos Kazoo (SE)</span>
         <span class="col-driver">Henna-Riikka Puolakka</span>
         <span class="col-badge"></span>
-        <span class="col-pct">13.9 %</span>
+        <span class="col-pct">Ennuste: 13.9 % | Pelattu: 7.2 % (Voittaja)</span>
       </button>
       <div id="panel-r8-h6" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>6</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>7.5 %</strong> (kerroin 11.6)</span>
-        <span>Arvoero: <strong>+6.4 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>7.2 %</strong> (voittajakerroin 12.07)</span>
+        <span class="meta-edge">Arvoero: <strong>+6.7 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -5630,7 +6194,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="8"
+      data-runner="7"
+      data-forecast="13.0"
+      data-signals-count="1"
+      data-signals="vahva perusvire"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -5642,15 +6214,15 @@
         <span class="col-name">Ludovie Sisu (SE)</span>
         <span class="col-driver">Eelis Murtola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">13.0 %</span>
+        <span class="col-pct">Ennuste: 13.0 % | Pelattu: 32.4 % (Voittaja)</span>
       </button>
       <div id="panel-r8-h7" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>7</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>31.8 %</strong> (kerroin 2.7)</span>
-        <span>Arvoero: <strong>-18.8 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>32.4 %</strong> (voittajakerroin 2.68)</span>
+        <span class="meta-edge">Arvoero: <strong>-19.4 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -5708,7 +6280,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="8"
+      data-runner="8"
+      data-forecast="4.6"
+      data-signals-count="1"
+      data-signals="kotirataetu"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -5720,15 +6300,15 @@
         <span class="col-name">M.T.On Target (SE)</span>
         <span class="col-driver">Veera Järvelä</span>
         <span class="col-badge"></span>
-        <span class="col-pct">4.6 %</span>
+        <span class="col-pct">Ennuste: 4.6 % | Pelattu: 1.8 % (Voittaja)</span>
       </button>
       <div id="panel-r8-h8" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>8</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>1.9 %</strong> (kerroin 46.5)</span>
-        <span>Arvoero: <strong>+2.7 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>1.8 %</strong> (voittajakerroin 48.28)</span>
+        <span class="meta-edge">Arvoero: <strong>+2.8 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -5786,7 +6366,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="8"
+      data-runner="9"
+      data-forecast="7.5"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -5798,15 +6386,15 @@
         <span class="col-name">Vera Töll (SE)</span>
         <span class="col-driver">Mauri Jaara</span>
         <span class="col-badge"></span>
-        <span class="col-pct">7.5 %</span>
+        <span class="col-pct">Ennuste: 7.5 % | Pelattu: 19.8 % (Voittaja)</span>
       </button>
       <div id="panel-r8-h9" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>9</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>18.7 %</strong> (kerroin 4.7)</span>
-        <span>Arvoero: <strong>-11.2 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>19.8 %</strong> (voittajakerroin 4.38)</span>
+        <span class="meta-edge">Arvoero: <strong>-12.3 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -5870,7 +6458,7 @@
     <section class="race-section" id="race-9">
       <header class="race-header">
         <div>
-          <span class="race-tag">Lähtö 9</span>
+          <span class="race-tag">Lähtö 9</span> 
           <h2>Jaettava sarja Lämminveriset ryhmäajo 2120 m vähint. 0 e. enintään 10 000 e.</h2>
         </div>
         <div class="race-meta">
@@ -5884,11 +6472,19 @@
         <span class="col-name">Hevonen</span>
         <span class="col-driver">Ohjastaja</span>
         <span class="col-badge"></span>
-        <span class="col-pct">Ennuste</span>
+        <span class="col-pct">Ennuste | Pelattu</span>
       </div>
       <div class="horse-list">
         
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="9"
+      data-runner="1"
+      data-forecast="10.2"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -5900,15 +6496,15 @@
         <span class="col-name">Korannoki</span>
         <span class="col-driver">Veera Vekola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">10.2 %</span>
+        <span class="col-pct">Ennuste: 10.2 % | Pelattu: 1.6 % (Voittaja)</span>
       </button>
       <div id="panel-r9-h1" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>1</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>1.6 %</strong> (kerroin 53.9)</span>
-        <span>Arvoero: <strong>+8.6 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>1.6 %</strong> (voittajakerroin 53.94)</span>
+        <span class="meta-edge">Arvoero: <strong>+8.6 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -5966,7 +6562,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="9"
+      data-runner="2"
+      data-forecast="11.9"
+      data-signals-count="1"
+      data-signals="lähtörataetu"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -5978,15 +6582,15 @@
         <span class="col-name">Likely Mistake</span>
         <span class="col-driver">Victor Björkroth</span>
         <span class="col-badge"></span>
-        <span class="col-pct">11.9 %</span>
+        <span class="col-pct">Ennuste: 11.9 % | Pelattu: 6.5 % (Voittaja)</span>
       </button>
       <div id="panel-r9-h2" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>2</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>6.5 %</strong> (kerroin 13.5)</span>
-        <span>Arvoero: <strong>+5.5 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>6.5 %</strong> (voittajakerroin 13.48)</span>
+        <span class="meta-edge">Arvoero: <strong>+5.5 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -6044,18 +6648,26 @@
     </div>
     
 
-        <div class="horse-card scratched">
+        <div class="horse-card scratched" data-race="9" data-runner="3" data-forecast="0.0" data-signals-count="0" data-signals="" data-toto-pool="">
           <div class="horse-row" aria-disabled="true">
             <span class="col-num">3</span>
             <span class="col-name">Southpaw</span>
             <span class="col-driver">Robert Isomäki</span>
             <span class="col-badge"><span class="badge-scratched">POISSA</span></span>
-            <span class="col-pct">–</span>
+            <span class="col-pct">POISSA</span>
           </div>
         </div>
         
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="9"
+      data-runner="4"
+      data-forecast="28.4"
+      data-signals-count="2"
+      data-signals="lähtörataetu, talvihevonen talvikelissä"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -6067,15 +6679,15 @@
         <span class="col-name">Queen Of Kings</span>
         <span class="col-driver">Antero Heinonen</span>
         <span class="col-badge"></span>
-        <span class="col-pct">28.4 %</span>
+        <span class="col-pct">Ennuste: 28.4 % | Pelattu: 33.9 % (Voittaja)</span>
       </button>
       <div id="panel-r9-h4" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>4</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>33.9 %</strong> (kerroin 2.6)</span>
-        <span>Arvoero: <strong>-5.5 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>33.9 %</strong> (voittajakerroin 2.56)</span>
+        <span class="meta-edge">Arvoero: <strong>-5.5 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -6133,7 +6745,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="9"
+      data-runner="5"
+      data-forecast="9.0"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -6145,15 +6765,15 @@
         <span class="col-name">Midsummersky</span>
         <span class="col-driver">Ville Pohjola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">9.0 %</span>
+        <span class="col-pct">Ennuste: 9.0 % | Pelattu: 6.5 % (Voittaja)</span>
       </button>
       <div id="panel-r9-h5" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>5</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>6.5 %</strong> (kerroin 13.5)</span>
-        <span>Arvoero: <strong>+2.5 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>6.5 %</strong> (voittajakerroin 13.48)</span>
+        <span class="meta-edge">Arvoero: <strong>+2.5 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -6211,7 +6831,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="9"
+      data-runner="6"
+      data-forecast="15.5"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -6223,15 +6851,15 @@
         <span class="col-name">Amour Type</span>
         <span class="col-driver">Asko Ritola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">15.5 %</span>
+        <span class="col-pct">Ennuste: 15.5 % | Pelattu: 8.1 % (Voittaja)</span>
       </button>
       <div id="panel-r9-h6" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>6</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>8.1 %</strong> (kerroin 10.8)</span>
-        <span>Arvoero: <strong>+7.4 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>8.1 %</strong> (voittajakerroin 10.78)</span>
+        <span class="meta-edge">Arvoero: <strong>+7.4 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -6289,7 +6917,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="9"
+      data-runner="7"
+      data-forecast="9.0"
+      data-signals-count="1"
+      data-signals="talvihevonen talvikelissä"
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -6301,15 +6937,15 @@
         <span class="col-name">Might Be Dolly</span>
         <span class="col-driver">Kimmo Kehusmaa</span>
         <span class="col-badge"></span>
-        <span class="col-pct">9.0 %</span>
+        <span class="col-pct">Ennuste: 9.0 % | Pelattu: 4.8 % (Voittaja)</span>
       </button>
       <div id="panel-r9-h7" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>7</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>4.8 %</strong> (kerroin 18.0)</span>
-        <span>Arvoero: <strong>+4.2 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>4.8 %</strong> (voittajakerroin 17.98)</span>
+        <span class="meta-edge">Arvoero: <strong>+4.2 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -6367,7 +7003,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="9"
+      data-runner="8"
+      data-forecast="6.8"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -6379,15 +7023,15 @@
         <span class="col-name">Foxit Babylon</span>
         <span class="col-driver">Esko Niemelä</span>
         <span class="col-badge"></span>
-        <span class="col-pct">6.8 %</span>
+        <span class="col-pct">Ennuste: 6.8 % | Pelattu: 8.1 % (Voittaja)</span>
       </button>
       <div id="panel-r9-h8" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>8</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>8.1 %</strong> (kerroin 10.8)</span>
-        <span>Arvoero: <strong>-1.3 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>8.1 %</strong> (voittajakerroin 10.78)</span>
+        <span class="meta-edge">Arvoero: <strong>-1.3 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -6445,7 +7089,15 @@
     </div>
     
 
-    <div class="horse-card">
+    <div
+      class="horse-card"
+      data-race="9"
+      data-runner="9"
+      data-forecast="9.2"
+      data-signals-count="0"
+      data-signals=""
+      data-toto-pool=""
+    >
       <button
         type="button"
         class="horse-row"
@@ -6457,15 +7109,15 @@
         <span class="col-name">E.V. Roberto</span>
         <span class="col-driver">Eelis Murtola</span>
         <span class="col-badge"></span>
-        <span class="col-pct">9.2 %</span>
+        <span class="col-pct">Ennuste: 9.2 % | Pelattu: 30.6 % (Voittaja)</span>
       </button>
       <div id="panel-r9-h9" class="accordion-panel" hidden>
         
-      
+      <div class="upset-callout" hidden></div>
       <div class="meta-strip">
         <span>Lähtörata: <strong>9</strong> (2120 m)</span>
-        <span>Pelijakauma: <strong>30.6 %</strong> (kerroin 2.8)</span>
-        <span>Arvoero: <strong>-21.4 %-yks.</strong></span>
+        <span class="meta-share">Pelijakauma (Voittaja): <strong>30.6 %</strong> (voittajakerroin 2.83)</span>
+        <span class="meta-edge">Arvoero: <strong>-21.4 %-yks.</strong></span>
       </div>
       <div class="factor-grid">
         
@@ -6528,6 +7180,8 @@
   </main>
 
   <script>
+    const RAVI_CONFIG = {"card_id": 443844031, "date_str": "2026-12-27", "track_name": "Oulu", "toto_pools": [{"pool_id": 228815502, "pool_name": "Toto4", "races": [4, 5, 6, 7]}], "win_pools": {"1": 228815964, "2": 228815474, "3": 228815887, "4": 228815901, "5": 228816097, "6": 228815929, "7": 228816125, "8": 228816517, "9": 228816153}, "upset_min_forecast": 15.0, "upset_max_betting": 6.0, "upset_min_signals": 2};
+
     function toggleAccordion(btn) {
       const expanded = btn.getAttribute("aria-expanded") === "true";
       const panelId = btn.getAttribute("aria-controls");
@@ -6536,6 +7190,195 @@
       btn.setAttribute("aria-expanded", String(!expanded));
       panel.hidden = expanded;
     }
+
+    async function fetchJsonWithCorsFallback(targetUrl) {
+      const candidates = [
+        targetUrl,
+        "https://corsproxy.io/?" + encodeURIComponent(targetUrl),
+        "https://api.allorigins.win/raw?url=" + encodeURIComponent(targetUrl)
+      ];
+      for (const url of candidates) {
+        try {
+          const resp = await fetch(url, { cache: "no-store" });
+          if (!resp.ok) continue;
+          return await resp.json();
+        } catch (_) {
+          // Kokeillaan seuraavaa proxya / lähdettä
+        }
+      }
+      throw new Error("Rajapintahaku epäonnistui: " + targetUrl);
+    }
+
+    function applyRunnerUpdate(cardEl, marketPct, poolLabel, winOdds, isScratched) {
+      if (isScratched) {
+        cardEl.classList.add("scratched");
+        cardEl.classList.remove("is-upset");
+        const pctEl = cardEl.querySelector(".col-pct");
+        const badgeEl = cardEl.querySelector(".col-badge");
+        if (pctEl) pctEl.textContent = "POISSA";
+        if (badgeEl) badgeEl.innerHTML = '<span class="badge-scratched">POISSA</span>';
+        return false;
+      }
+
+      const forecast = parseFloat(cardEl.dataset.forecast || "0");
+      const signalsCount = parseInt(cardEl.dataset.signalsCount || "0", 10);
+      const signalsText = cardEl.dataset.signals || "";
+
+      const pctEl = cardEl.querySelector(".col-pct");
+      if (pctEl) {
+        if (marketPct !== null && !Number.isNaN(marketPct)) {
+          pctEl.textContent = `Ennuste: ${forecast.toFixed(1)} % | Pelattu: ${marketPct.toFixed(1)} % (${poolLabel})`;
+        } else {
+          pctEl.textContent = `Ennuste: ${forecast.toFixed(1)} % | Pelattu: –`;
+        }
+      }
+
+      const metaShare = cardEl.querySelector(".meta-share");
+      if (metaShare && marketPct !== null && !Number.isNaN(marketPct)) {
+        const oddsTxt = winOdds ? Number(winOdds).toFixed(2) : "–";
+        metaShare.innerHTML = `Pelijakauma (${poolLabel}): <strong>${marketPct.toFixed(1)} %</strong> (voittajakerroin ${oddsTxt})`;
+      }
+      const metaEdge = cardEl.querySelector(".meta-edge");
+      if (metaEdge && marketPct !== null && !Number.isNaN(marketPct)) {
+        const edge = forecast - marketPct;
+        const sign = edge >= 0 ? "+" : "";
+        metaEdge.innerHTML = `Arvoero: <strong>${sign}${edge.toFixed(1)} %-yks.</strong>`;
+      }
+
+      const isUpset = (
+        marketPct !== null &&
+        forecast > RAVI_CONFIG.upset_min_forecast &&
+        marketPct < RAVI_CONFIG.upset_max_betting &&
+        signalsCount >= RAVI_CONFIG.upset_min_signals
+      );
+
+      const badgeEl = cardEl.querySelector(".col-badge");
+      const calloutEl = cardEl.querySelector(".upset-callout");
+      if (isUpset) {
+        cardEl.classList.add("is-upset");
+        if (badgeEl) badgeEl.innerHTML = '<span class="badge-upset">YLLÄTTÄJÄ</span>';
+        if (calloutEl) {
+          const edge = forecast - marketPct;
+          calloutEl.hidden = false;
+          calloutEl.innerHTML = `<strong>YLLÄTTÄJÄ:</strong> Ennuste ${forecast.toFixed(1)} % vs. ${poolLabel} pelattu ${marketPct.toFixed(1)} % (+${edge.toFixed(1)} %-yks. arvoetu). Positiiviset signaalit: ${signalsText}.`;
+        }
+      } else {
+        cardEl.classList.remove("is-upset");
+        if (badgeEl) badgeEl.innerHTML = "";
+        if (calloutEl) calloutEl.hidden = true;
+      }
+      return isUpset;
+    }
+
+    async function refreshLiveOdds() {
+      const btn = document.getElementById("refresh-odds-btn");
+      const statusEl = document.getElementById("refresh-status");
+      if (btn) btn.disabled = true;
+      if (statusEl) statusEl.textContent = "Päivitetään Toto-peliprosentteja...";
+
+      const raceRunnerData = {}; // key: "race-runner" -> { pct, label, odds, scratched }
+      let sourceLabel = "";
+
+      try {
+        // 1. Haetaan tuoreet Toto4/5/65/75/76-prosentit suoraan Veikkauksen rajapinnasta (CORS-varalla)
+        for (const tp of RAVI_CONFIG.toto_pools || []) {
+          const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${tp.pool_id}/odds`;
+          const data = await fetchJsonWithCorsFallback(apiUrl);
+          for (const item of data.odds || []) {
+            const key = `${item.raceNumber}-${item.runnerNumber}`;
+            const pct = item.percentage !== undefined ? Number(item.percentage) / 100.0 : null;
+            const winOdds = item.winProbable ? Number(item.winProbable) / 100.0 : null;
+            raceRunnerData[key] = {
+              pct,
+              label: tp.pool_name,
+              odds: winOdds,
+              scratched: Boolean(item.scratched)
+            };
+          }
+          sourceLabel = "Veikkaus Live";
+        }
+
+        // 2. Haetaan Voittaja-prosentit lähdöille, jotka eivät kuulu Toto4/5/65/75/76-peliin
+        for (const [raceNum, winPoolId] of Object.entries(RAVI_CONFIG.win_pools || {})) {
+          const hasToto = Object.keys(raceRunnerData).some(k => k.startsWith(`${raceNum}-`));
+          if (hasToto) continue;
+          const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${winPoolId}/odds`;
+          try {
+            const data = await fetchJsonWithCorsFallback(apiUrl);
+            const items = data.odds || [];
+            const totalAmt = items.reduce((acc, x) => acc + (Number(x.amount) || 0), 0);
+            for (const item of items) {
+              const key = `${raceNum}-${item.runnerNumber}`;
+              const odds = item.probable ? Number(item.probable) / 100.0 : null;
+              const pct = totalAmt > 0
+                ? (Number(item.amount) || 0) / totalAmt * 100.0
+                : (odds ? (100.0 / odds) : null);
+              raceRunnerData[key] = {
+                pct,
+                label: "Voittaja",
+                odds,
+                scratched: Boolean(item.scratched)
+              };
+            }
+            sourceLabel = sourceLabel || "Veikkaus Live";
+          } catch (_) {}
+        }
+      } catch (_) {
+        // Ohjataan staattiseen JSON-välimuistiin
+      }
+
+      // 3. Varalla paikallinen/GitHub Pagesin toto_odds.json
+      if (Object.keys(raceRunnerData).length === 0) {
+        try {
+          const resp = await fetch("./toto_odds.json?t=" + Date.now(), { cache: "no-store" });
+          if (resp.ok) {
+            const cached = await resp.json();
+            for (const [raceNum, rObj] of Object.entries(cached.races || {})) {
+              for (const [runnerNum, runner] of Object.entries(rObj.runners || {})) {
+                const key = `${raceNum}-${runnerNum}`;
+                const hasToto = runner.toto_pool_name && runner.toto_pool_pct !== null && runner.toto_pool_pct !== undefined;
+                raceRunnerData[key] = {
+                  pct: hasToto ? Number(runner.toto_pool_pct) : Number(runner.betting_share_pct || 0),
+                  label: hasToto ? runner.toto_pool_name : "Voittaja",
+                  odds: runner.win_odds || null,
+                  scratched: Boolean(runner.scratched)
+                };
+              }
+            }
+            sourceLabel = `toto_odds.json (${cached.updated_at || "välimuisti"})`;
+          }
+        } catch (_) {}
+      }
+
+      if (Object.keys(raceRunnerData).length > 0) {
+        let upsetCount = 0;
+        document.querySelectorAll(".horse-card[data-race][data-runner]").forEach(cardEl => {
+          const key = `${cardEl.dataset.race}-${cardEl.dataset.runner}`;
+          const upd = raceRunnerData[key];
+          if (upd) {
+            if (applyRunnerUpdate(cardEl, upd.pct, upd.label, upd.odds, upd.scratched)) {
+              upsetCount += 1;
+            }
+          } else if (cardEl.classList.contains("is-upset")) {
+            upsetCount += 1;
+          }
+        });
+        const pill = document.getElementById("upset-summary-pill");
+        if (pill) pill.textContent = `Yllättäjiä: ${upsetCount}`;
+        if (statusEl) {
+          const nowStr = new Date().toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" });
+          statusEl.textContent = `Päivitetty klo ${nowStr} (${sourceLabel})`;
+        }
+      } else if (statusEl) {
+        statusEl.textContent = "Näytetään sivun generointihetken peliprosentit";
+      }
+
+      if (btn) btn.disabled = false;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      refreshLiveOdds();
+    });
   </script>
 </body>
 </html>

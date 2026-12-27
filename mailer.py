@@ -51,9 +51,11 @@ def build_email_bodies(report: DailyReport, report_url: Optional[str] = None) ->
     lines.append("TUNNISTETUT YLLÄTTÄJÄT:")
     if report.upsets:
         for u in report.upsets:
+            u_pct = u.toto_pool_pct if u.toto_pool_pct is not None else u.betting_share_pct
+            u_lbl = f"{u.toto_pool_name} " if u.toto_pool_name else ""
             lines.append(
                 f"• L{u.race_number} #{u.program_number} {u.horse_name} ({u.driver_name}) — "
-                f"Ennuste {u.forecast_pct:.1f} % vs. pelattu {u.betting_share_pct:.1f} %\n"
+                f"Ennuste {u.forecast_pct:.1f} % vs. {u_lbl}pelattu {u_pct:.1f} %\n"
                 f"  Perustelu: {u.upset_reason}"
             )
     else:
@@ -72,7 +74,7 @@ def build_email_bodies(report: DailyReport, report_url: Optional[str] = None) ->
               <strong>L{u.race_number} #{u.program_number} {html.escape(u.horse_name)}</strong>
               ({html.escape(u.driver_name)}) —
               <span style="color:#0f766e;font-weight:700;">Ennuste {u.forecast_pct:.1f} %</span>
-              vs. pelattu {u.betting_share_pct:.1f} %<br/>
+              vs. {html.escape(u.toto_pool_name + ' ' if u.toto_pool_name else '')}pelattu {(u.toto_pool_pct if u.toto_pool_pct is not None else u.betting_share_pct):.1f} %<br/>
               <span style="color:#4b5563;font-size:13px;">{html.escape(u.upset_reason)}</span>
             </li>
             """

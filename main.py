@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import os
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
-from typing import Optional
+from typing import Any, Dict, Optional
 
 
 def _load_dotenv(env_path: Path) -> None:
@@ -40,6 +41,40 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 logger = logging.getLogger("raviavustaja")
+
+
+def _write_toto_odds_json(report: Any, target_path: Path) -> None:
+    """Tallenna tuoreimmat Toto-peliprosentit ja kertoimet kevyeen JSON-tiedostoon selainta varten."""
+    card = report.race_card
+    races_payload: Dict[str, Any] = {}
+    for ra in report.race_analyses:
+        r = ra.race
+        runners_payload: Dict[str, Any] = {}
+        for h in ra.analyses:
+            runners_payload[str(h.program_number)] = {
+                "betting_share_pct": h.betting_share_pct,
+                "win_odds": h.win_odds,
+                "toto_pool_name": h.toto_pool_name,
+                "toto_pool_pct": h.toto_pool_pct,
+                "scratched": h.scratched,
+            }
+        races_payload[str(r.race_number)] = {
+            "race_id": r.race_id,
+            "win_pool_id": r.win_pool_id,
+            "toto_pool_name": r.toto_pool_name,
+            "toto_pool_id": r.toto_pool_id,
+            "runners": runners_payload,
+        }
+
+    payload = {
+        "date_str": card.date_str,
+        "track_name": card.track_name,
+        "card_id": card.card_id,
+        "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "races": races_payload,
+    }
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    target_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def run_pipeline(
@@ -88,10 +123,13 @@ def run_pipeline(
     )
 
     out_path = generate_web_report(report, output_html)
-    root_index = Path(__file__).resolve().parent / "index.html"
+    _write_toto_odds_json(report, out_path.parent / "toto_odds.json")
+    root_dir = Path(__file__).resolve().parent
+    root_index = root_dir / "index.html"
     if out_path.resolve() != root_index.resolve():
         generate_web_report(report, root_index)
-        logger.info("Web-raportti päivitetty myös juureen: %s", root_index)
+        _write_toto_odds_json(report, root_dir / "toto_odds.json")
+        logger.info("Web-raportti ja toto_odds.json päivitetty myös juureen: %s", root_index)
     logger.info("Web-raportti luotu: %s", out_path.resolve())
     logger.info("Tunnistettu %d yllättäjää.", len(report.upsets))
     for u in report.upsets:

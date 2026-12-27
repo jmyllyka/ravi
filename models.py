@@ -71,8 +71,10 @@ class HorseEntry:
     prev_shoeing: str = "CC"
     current_equipment: List[str] = field(default_factory=list)
     prev_equipment: List[str] = field(default_factory=list)
-    betting_share_pct: float = 0.0  # Kannatus-% pelijakaumasta
+    betting_share_pct: float = 0.0  # Kannatus-% pelijakaumasta (Voittaja tai Toto-peli)
     win_odds: Optional[float] = None
+    toto_pool_name: Optional[str] = None  # esim. "Toto4", "Toto5", "Toto65", "Toto75", "Toto76"
+    toto_pool_pct: Optional[float] = None  # Toto-pelin peliprosentti
     past_starts: List[PastStart] = field(default_factory=list)
     scratched: bool = False  # Poissa
 
@@ -89,6 +91,10 @@ class Race:
     prize_eur: int = 2000
     track_name: str = ""
     runners: List[HorseEntry] = field(default_factory=list)
+    race_id: Optional[int] = None
+    win_pool_id: Optional[int] = None
+    toto_pool_name: Optional[str] = None
+    toto_pool_id: Optional[int] = None
 
 
 @dataclass
@@ -119,6 +125,7 @@ class RaceCard:
     weather: WeatherInfo
     races: List[Race] = field(default_factory=list)
     source: str = "veikkaus"
+    card_id: Optional[int] = None
 
 
 @dataclass
@@ -147,6 +154,8 @@ class HorseAnalysis:
     raw_score: float
     forecast_pct: float
     scratched: bool = False
+    toto_pool_name: Optional[str] = None
+    toto_pool_pct: Optional[float] = None
     factors: Dict[str, FactorDetail] = field(default_factory=dict)
     positive_signals: List[str] = field(default_factory=list)
     is_upset: bool = False

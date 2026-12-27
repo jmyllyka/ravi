@@ -537,6 +537,8 @@ def analyze_race(race: Race, race_card: RaceCard) -> RaceAnalysis:
                 raw_score=round(raw_score, 3),
                 forecast_pct=0.0,
                 scratched=False,
+                toto_pool_name=horse.toto_pool_name,
+                toto_pool_pct=horse.toto_pool_pct,
                 factors=factors,
                 positive_signals=signals,
             )

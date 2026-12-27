@@ -129,6 +129,9 @@ class TestRaviavustaja(unittest.TestCase):
 
     def test_web_generator_outputs_clean_accordion_html(self) -> None:
         card = build_demo_race_card(target_date="2026-07-15", track_name="Vermo", use_live_weather=False)
+        for h in card.races[0].runners:
+            h.toto_pool_name = "Toto65"
+            h.toto_pool_pct = h.betting_share_pct
         analyses = analyze_race_card(card)
         report = build_daily_report(card, analyses)
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -139,6 +142,10 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertIn("toggleAccordion", content)
             self.assertIn("Taukoanalyysi", content)
             self.assertIn("Kengitys &amp; varusteet", content)
+            self.assertIn("Päivitä kertoimet ja peliprosentit", content)
+            self.assertIn("refreshLiveOdds", content)
+            self.assertIn("(Toto65)", content)
+            self.assertIn("toto_odds.json", content)
 
     def test_mailer_sends_with_mocked_smtp(self) -> None:
         card = build_demo_race_card(target_date="2026-07-15", track_name="Vermo", use_live_weather=False)
