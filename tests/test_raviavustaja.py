@@ -1,0 +1,211 @@
+"""Yksikkötestit Suomen raviavustaja-järjestelmän moduuleille (toimii sekä unittestillä että pytestillä)."""
+
+from __future__ import annotations
+
+import os
+import smtplib
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from analyzer import analyze_race, analyze_race_card  # noqa: E402
+from data_fetcher import (  # noqa: E402
+    VeikkausTotoClient,
+    _parse_driver_stats_text,
+    build_demo_race_card,
+    estimate_track_condition,
+)
+from mailer import send_summary_email  # noqa: E402
+from models import DriverStats, HorseEntry, PastStart, Race, RaceCard, WeatherInfo  # noqa: E402
+from upset_detector import build_daily_report, detect_upsets  # noqa: E402
+from web_generator import generate_web_report  # noqa: E402
+
+
+class TestRaviavustaja(unittest.TestCase):
+    def test_track_condition_estimation(self) -> None:
+        self.assertEqual(estimate_track_condition(-5.0, -3.0, 0.5, 0.0), "talvirata")
+        self.assertEqual(estimate_track_condition(6.0, 5.5, 12.0, 1.0), "raskas")
+        self.assertEqual(estimate_track_condition(8.0, 7.0, 3.2, 0.5), "kostea")
+        self.assertEqual(estimate_track_condition(18.0, 16.5, 0.2, 0.0), "hyvä")
+
+    def test_forecast_probabilities_sum_to_100(self) -> None:
+        card = build_demo_race_card(target_date="2026-07-15", track_name="Vermo", use_live_weather=False)
+        analyses = analyze_race_card(card)
+        self.assertEqual(len(analyses), len(card.races))
+        for ra in analyses:
+            active_sum = sum(h.forecast_pct for h in ra.analyses if not h.scratched)
+            self.assertLess(abs(active_sum - 100.0), 0.2)
+
+    def test_winter_shoe_rule_vs_summer_shoe_removal(self) -> None:
+        winter_weather = WeatherInfo(
+            "Vermo", 60.2, 24.8, -3.0, 0.5, -2.5, -3.0, 0.0, 3.0, "Pouta", "talvirata", "Talvi"
+        )
+        summer_weather = WeatherInfo(
+            "Vermo", 60.2, 24.8, 18.0, 0.2, 16.0, 18.0, 0.0, 2.5, "Pouta", "hyvä", "Kesä"
+        )
+
+        horse = HorseEntry(
+            program_number=1,
+            name="Kenkätesti",
+            age=5,
+            home_track="Vermo",
+            driver=DriverStats("Kuski", 500, 75, 180, 100, 20, 45),
+            post_position=2,
+            distance_m=2120,
+            current_shoeing="//",
+            prev_shoeing="CC",
+            betting_share_pct=5.0,
+            past_starts=[
+                PastStart("2026-06-01", "Vermo", 2120, "auto", 3, 1, False, False, 73.5, "hyvä", "//"),
+                PastStart("2026-05-15", "Vermo", 2120, "auto", 4, 4, False, False, 74.6, "hyvä", "CC"),
+            ],
+        )
+        race = Race(1, "Testi", "18:00", 2120, "auto", 3000, "Vermo", [horse])
+
+        winter_res = analyze_race(race, RaceCard("2026-12-27", "Vermo", "H", winter_weather, [race])).analyses[0]
+        summer_res = analyze_race(race, RaceCard("2026-07-15", "Vermo", "H", summer_weather, [race])).analyses[0]
+
+        self.assertIn("Talvikenkäpakko", winter_res.factors["shoeing"].summary)
+        self.assertGreater(summer_res.factors["shoeing"].score, winter_res.factors["shoeing"].score)
+        self.assertIn("kengät pois", summer_res.positive_signals)
+
+    def test_layoff_needs_run_vs_fresh_returner(self) -> None:
+        weather = WeatherInfo("Teivo", 61.5, 23.6, 14.0, 0.0, 14.0, 14.0, 0.0, 2.0, "Selkeää", "hyvä", "Hyvä")
+
+        fresh_horse = HorseEntry(
+            program_number=1,
+            name="Tauko-Tähti",
+            age=6,
+            home_track="Teivo",
+            driver=DriverStats("Kuski A", 400, 60, 150, 80, 15, 35),
+            post_position=1,
+            betting_share_pct=5.0,
+            past_starts=[
+                PastStart("2026-05-01", "Teivo", 2100, "auto", 2, 1, False, False, 74.0, "hyvä", "CC"),
+                PastStart("2026-03-01", "Teivo", 2100, "auto", 3, 2, False, False, 74.3, "hyvä", "CC"),
+                PastStart("2026-01-10", "Teivo", 2100, "auto", 4, 1, False, False, 74.5, "hyvä", "CC"),
+            ],
+        )
+        rusty_horse = HorseEntry(
+            program_number=2,
+            name="Ruoste-Risto",
+            age=6,
+            home_track="Vermo",
+            driver=DriverStats("Kuski B", 400, 40, 110, 40, 4, 10),
+            post_position=7,
+            betting_share_pct=25.0,
+            past_starts=[
+                PastStart("2026-05-01", "Vermo", 2100, "auto", 5, 2, False, False, 74.1, "hyvä", "CC"),
+                PastStart("2026-04-15", "Vermo", 2100, "auto", 6, 9, False, False, 75.8, "hyvä", "CC"),
+                PastStart("2026-02-10", "Vermo", 2100, "auto", 4, 2, False, False, 74.3, "hyvä", "CC"),
+                PastStart("2026-01-25", "Vermo", 2100, "auto", 3, 8, False, False, 75.7, "hyvä", "CC"),
+                PastStart("2025-11-20", "Vermo", 2100, "auto", 2, 3, False, False, 74.6, "hyvä", "CC"),
+            ],
+        )
+        race = Race(1, "Taukolähtö", "18:00", 2100, "auto", 3000, "Teivo", [fresh_horse, rusty_horse])
+        ra = analyze_race(race, RaceCard("2026-07-01", "Teivo", "T", weather, [race]))
+
+        self.assertGreater(ra.analyses[0].factors["layoff"].score, 0.1)
+        self.assertLess(ra.analyses[1].factors["layoff"].score, -0.1)
+        self.assertIn("startin alle", ra.analyses[1].factors["layoff"].summary)
+
+    def test_upset_detector_flags_underbet_horse_with_signals(self) -> None:
+        card = build_demo_race_card(target_date="2026-07-15", track_name="Vermo", use_live_weather=False)
+        analyses = analyze_race_card(card)
+        upsets = detect_upsets(analyses, min_forecast_pct=15.0, max_betting_pct=6.0)
+        self.assertGreaterEqual(len(upsets), 1)
+        for u in upsets:
+            self.assertTrue(u.is_upset)
+            self.assertGreater(u.forecast_pct, 15.0)
+            self.assertLess(u.betting_share_pct, 6.0)
+            self.assertGreaterEqual(len(u.positive_signals), 2)
+            self.assertIn("Positiiviset signaalit", u.upset_reason)
+
+    def test_web_generator_outputs_clean_accordion_html(self) -> None:
+        card = build_demo_race_card(target_date="2026-07-15", track_name="Vermo", use_live_weather=False)
+        analyses = analyze_race_card(card)
+        report = build_daily_report(card, analyses)
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out = generate_web_report(report, Path(tmp_dir) / "index.html")
+            content = out.read_text(encoding="utf-8")
+            self.assertIn("Raviavustaja – Vermo", content)
+            self.assertIn("YLLÄTTÄJÄ", content)
+            self.assertIn("toggleAccordion", content)
+            self.assertIn("Taukoanalyysi", content)
+            self.assertIn("Kengitys &amp; varusteet", content)
+
+    def test_mailer_sends_with_mocked_smtp(self) -> None:
+        card = build_demo_race_card(target_date="2026-07-15", track_name="Vermo", use_live_weather=False)
+        report = build_daily_report(card, analyze_race_card(card))
+
+        mock_smtp = MagicMock()
+        mock_ctx = MagicMock()
+        mock_ctx.__enter__.return_value = mock_smtp
+        mock_ctx.__exit__.return_value = False
+
+        env_patch = {
+            "GMAIL_SENDER": "test@gmail.com",
+            "GMAIL_APP_PASSWORD": "abcdabcdabcdabcd",
+            "GMAIL_RECIPIENT": "dest@gmail.com",
+        }
+        with patch.dict(os.environ, env_patch, clear=False), patch.object(
+            smtplib, "SMTP_SSL", MagicMock(return_value=mock_ctx)
+        ):
+            res = send_summary_email(report)
+            self.assertTrue(res.sent)
+            self.assertEqual(res.recipient, "dest@gmail.com")
+            mock_smtp.login.assert_called_once_with("test@gmail.com", "abcdabcdabcdabcd")
+            mock_smtp.sendmail.assert_called_once()
+            self.assertIn("https://jmyllyka.github.io/ravi/", res.text_body)
+            self.assertIn('href="https://jmyllyka.github.io/ravi/"', res.html_body)
+
+
+    def test_veikkaus_driver_stats_and_past_starts_parsing(self) -> None:
+        ds = _parse_driver_stats_text("Ville Pohjola", "9196 975-930-976 3208817 €")
+        self.assertEqual(ds.overall_starts, 9196)
+        self.assertEqual(ds.overall_wins, 975)
+        self.assertEqual(ds.overall_places, 975 + 930 + 976)
+
+        client = VeikkausTotoClient()
+        starts = client._parse_past_starts(
+            [
+                {
+                    "shortMeetDate": "05.06.26",
+                    "trackName": "Ku",
+                    "distance": 2100,
+                    "kmTime": "22,5",
+                    "result": "10",
+                    "frontShoes": "HAS_SHOES",
+                    "rearShoes": "NO_SHOES",
+                    "specialCart": "NO",
+                },
+                {
+                    "shortMeetDate": "13.11.26",
+                    "trackName": "O",
+                    "distance": 2120,
+                    "kmTime": "-",
+                    "result": "hpl",
+                    "frontShoes": "HAS_SHOES",
+                    "rearShoes": "HAS_SHOES",
+                    "specialCart": "YES",
+                },
+            ]
+        )
+        # Uusin ensin
+        self.assertEqual(starts[0].date, "2026-11-13")
+        self.assertTrue(starts[0].is_dq)
+        self.assertTrue(starts[0].is_gallop)
+        self.assertIn("jenkkikärryt", starts[0].equipment)
+        self.assertEqual(starts[1].date, "2026-06-05")
+        self.assertEqual(starts[1].placement, 10)
+        self.assertEqual(starts[1].shoeing, "C/")
+
+
+if __name__ == "__main__":
+    unittest.main()

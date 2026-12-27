@@ -1,0 +1,171 @@
+"""Tietomallit Suomen raviavustaja-järjestelmälle."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional
+
+
+@dataclass
+class PastStart:
+    """Yksittäinen hevosen aiempi kilpailustartti."""
+
+    date: str  # YYYY-MM-DD
+    track: str
+    distance_m: int
+    start_method: str  # "auto" tai "volt"
+    post_position: int
+    placement: Optional[int]  # 1, 2, 3... tai None jos hylätty/keskeyttänyt
+    is_gallop: bool = False
+    is_dq: bool = False
+    km_time_sec: Optional[float] = None  # esim. 14.2 sekuntia yli 1:00 -> 74.2 s/km
+    track_condition: str = "hyvä"  # "hyvä", "kostea", "raskas", "talvirata"
+    shoeing: str = "CC"  # "CC" (kaikki kengät), "C/" (etukengät), "/C" (takakengät), "//" (ilman kenkiä)
+    equipment: List[str] = field(default_factory=list)
+    field_size: int = 12
+
+
+@dataclass
+class DriverStats:
+    """Ohjastajan yleiset ja ratakohtaiset tilastot."""
+
+    name: str
+    overall_starts: int = 0
+    overall_wins: int = 0
+    overall_places: int = 0  # sijat 1-3
+    track_starts: int = 0
+    track_wins: int = 0
+    track_places: int = 0
+
+    @property
+    def overall_win_pct(self) -> float:
+        return (self.overall_wins / self.overall_starts * 100.0) if self.overall_starts > 0 else 0.0
+
+    @property
+    def overall_place_pct(self) -> float:
+        return (self.overall_places / self.overall_starts * 100.0) if self.overall_starts > 0 else 0.0
+
+    @property
+    def track_win_pct(self) -> float:
+        return (self.track_wins / self.track_starts * 100.0) if self.track_starts > 0 else 0.0
+
+    @property
+    def track_place_pct(self) -> float:
+        return (self.track_places / self.track_starts * 100.0) if self.track_starts > 0 else 0.0
+
+
+@dataclass
+class HorseEntry:
+    """Lähtölistalla mukana oleva hevonen."""
+
+    program_number: int
+    name: str
+    age: int
+    home_track: str
+    driver: DriverStats
+    trainer: str = ""
+    post_position: int = 1
+    distance_m: int = 2100
+    handicap_m: int = 0  # 0, 20, 40, 60...
+    current_shoeing: str = "CC"
+    prev_shoeing: str = "CC"
+    current_equipment: List[str] = field(default_factory=list)
+    prev_equipment: List[str] = field(default_factory=list)
+    betting_share_pct: float = 0.0  # Kannatus-% pelijakaumasta
+    win_odds: Optional[float] = None
+    past_starts: List[PastStart] = field(default_factory=list)
+    scratched: bool = False  # Poissa
+
+
+@dataclass
+class Race:
+    """Yksittäinen ravilähtö."""
+
+    race_number: int
+    name: str
+    start_time: str  # HH:MM
+    distance_m: int
+    start_method: str  # "auto" tai "volt"
+    prize_eur: int = 2000
+    track_name: str = ""
+    runners: List[HorseEntry] = field(default_factory=list)
+
+
+@dataclass
+class WeatherInfo:
+    """Raviradan säätiedot ja arvioitu radan kunto."""
+
+    track_name: str
+    latitude: float
+    longitude: float
+    temp_c: float
+    precipitation_24h_mm: float
+    temp_24h_avg_c: float
+    forecast_temp_c: float
+    forecast_precip_mm: float
+    wind_ms: float
+    condition_label: str  # esim. "Pouta", "Vesisade", "Lumisade"
+    track_condition: str  # "hyvä", "kostea", "raskas", "talvirata"
+    summary: str
+
+
+@dataclass
+class RaceCard:
+    """Päivän ravitapahtuma yhdellä raviradalla."""
+
+    date_str: str  # YYYY-MM-DD
+    track_name: str
+    track_code: str
+    weather: WeatherInfo
+    races: List[Race] = field(default_factory=list)
+    source: str = "veikkaus"
+
+
+@dataclass
+class FactorDetail:
+    """Yksittäisen analyysimuuttujan pisteytys ja selite."""
+
+    key: str
+    title: str
+    score: float  # normalisoimaton vaikutus (-1.0 .. +1.0 tai vastaava)
+    summary: str
+
+
+@dataclass
+class HorseAnalysis:
+    """Hevosen analyysitulokset yhdessä lähdössä."""
+
+    race_number: int
+    program_number: int
+    horse_name: str
+    driver_name: str
+    post_position: int
+    distance_m: int
+    handicap_m: int
+    betting_share_pct: float
+    win_odds: Optional[float]
+    raw_score: float
+    forecast_pct: float
+    scratched: bool = False
+    factors: Dict[str, FactorDetail] = field(default_factory=dict)
+    positive_signals: List[str] = field(default_factory=list)
+    is_upset: bool = False
+    upset_reason: str = ""
+
+
+@dataclass
+class RaceAnalysis:
+    """Lähdön analysoitu kokonaisuus."""
+
+    race: Race
+    analyses: List[HorseAnalysis] = field(default_factory=list)
+
+
+@dataclass
+class DailyReport:
+    """Koko ravipäivän analyysiraportti."""
+
+    race_card: RaceCard
+    race_analyses: List[RaceAnalysis] = field(default_factory=list)
+    upsets: List[HorseAnalysis] = field(default_factory=list)
+    statistical_highlights: List[str] = field(default_factory=list)

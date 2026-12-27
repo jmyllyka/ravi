@@ -1,0 +1,151 @@
+"""Raviavustajan pääohjelma: datan haku, analyysi, yllättäjät, HTML-raportti ja Gmail-ilmoitus."""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import os
+import sys
+from datetime import date
+from pathlib import Path
+from typing import Optional
+
+
+def _load_dotenv(env_path: Path) -> None:
+    """Lataa valinnainen .env-tiedosto ympäristömuuttujiin (ilman ulkoisia kirjastoja)."""
+    if not env_path.is_file():
+        return
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key = key.strip()
+        val = val.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = val
+
+from analyzer import analyze_race_card
+from data_fetcher import (
+    VeikkausTotoClient,
+    build_demo_race_card,
+    load_race_card_from_json,
+)
+from mailer import send_summary_email
+from upset_detector import build_daily_report
+from web_generator import generate_web_report
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+)
+logger = logging.getLogger("raviavustaja")
+
+
+def run_pipeline(
+    target_date: Optional[str] = None,
+    track_name: Optional[str] = None,
+    input_json: Optional[str] = None,
+    demo: bool = False,
+    allow_demo_fallback: bool = True,
+    output_html: str = "output/index.html",
+    report_url: Optional[str] = None,
+    send_email: bool = False,
+    dry_run_email: bool = False,
+    min_forecast_pct: float = 15.0,
+    max_betting_pct: float = 6.0,
+) -> Path:
+    """Suorita koko raviavustajan analyysi- ja raportointiputki."""
+    date_str = target_date or date.today().isoformat()
+
+    if input_json:
+        logger.info("Luetaan lähtölistat JSON-tiedostosta: %s", input_json)
+        race_card = load_race_card_from_json(input_json)
+    elif demo:
+        logger.info("Käytetään demoravikorttia (%s, %s).", track_name or "Vermo", date_str)
+        race_card = build_demo_race_card(target_date=date_str, track_name=track_name or "Vermo")
+    else:
+        logger.info("Haetaan päivän ravikortti Veikkauksen rajapinnasta (%s)...", date_str)
+        client = VeikkausTotoClient()
+        try:
+            race_card = client.fetch_race_card(target_date=date_str, preferred_track=track_name)
+        except Exception as exc:
+            logger.warning("Veikkaus-haku epäonnistui: %s", exc)
+            race_card = None
+
+        if race_card is None:
+            if not allow_demo_fallback:
+                raise RuntimeError("Päivän suomalaisia raveja ei löytynyt eikä demo-varatila ole käytössä.")
+            logger.info("Suomalaisia raveja ei saatu rajapinnasta – siirrytään demo-varatilaan.")
+            race_card = build_demo_race_card(target_date=date_str, track_name=track_name or "Vermo")
+
+    race_analyses = analyze_race_card(race_card)
+    report = build_daily_report(
+        race_card=race_card,
+        race_analyses=race_analyses,
+        min_forecast_pct=min_forecast_pct,
+        max_betting_pct=max_betting_pct,
+    )
+
+    out_path = generate_web_report(report, output_html)
+    root_index = Path(__file__).resolve().parent / "index.html"
+    if out_path.resolve() != root_index.resolve():
+        generate_web_report(report, root_index)
+        logger.info("Web-raportti päivitetty myös juureen: %s", root_index)
+    logger.info("Web-raportti luotu: %s", out_path.resolve())
+    logger.info("Tunnistettu %d yllättäjää.", len(report.upsets))
+    for u in report.upsets:
+        logger.info("  YLLÄTTÄJÄ L%d #%d %s: %s", u.race_number, u.program_number, u.horse_name, u.upset_reason)
+
+    if send_email or dry_run_email:
+        email_res = send_summary_email(
+            report=report,
+            report_url=report_url,
+            dry_run=dry_run_email,
+        )
+        logger.info(email_res.message)
+        if dry_run_email:
+            print("\n--- SÄHKÖPOSTIN ESIKATSELU ---")
+            print(f"Otsikko: {email_res.subject}")
+            print(email_res.text_body)
+            print("------------------------------\n")
+
+    return out_path
+
+
+def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Suomen raviavustaja-järjestelmä")
+    parser.add_argument("--date", help="Ravipäivä muodossa YYYY-MM-DD (oletus: tänään)")
+    parser.add_argument("--track", help="Raviradan nimi, esim. Vermo, Teivo, Jokimaa")
+    parser.add_argument("--input-json", help="Lue lähtölistat paikallisesta JSON-tiedostosta")
+    parser.add_argument("--demo", action="store_true", help="Käytä valmista suomalaista demoaineistoa")
+    parser.add_argument("--no-demo-fallback", action="store_true", help="Älä käytä demo-varatilaa jos API epäonnistuu")
+    parser.add_argument("--output", default="output/index.html", help="Web-raportin tallennuspolku")
+    parser.add_argument("--report-url", help="Sähköpostiin liitettävä julkinen linkki nettisivulle")
+    parser.add_argument("--send-email", action="store_true", help="Lähetä tiivistelmä Gmailiin")
+    parser.add_argument("--dry-run-email", action="store_true", help="Tulosta sähköpostitiivistelmä lähettämättä")
+    parser.add_argument("--min-forecast", type=float, default=15.0, help="Yllättäjän minimi ennuste-%% (oletus 15.0)")
+    parser.add_argument("--max-betting", type=float, default=6.0, help="Yllättäjän maksimi pelattu-%% (oletus 6.0)")
+    return parser.parse_args(argv)
+
+
+if __name__ == "__main__":
+    _load_dotenv(Path(__file__).resolve().parent / ".env")
+    args = parse_args()
+    try:
+        run_pipeline(
+            target_date=args.date,
+            track_name=args.track,
+            input_json=args.input_json,
+            demo=args.demo,
+            allow_demo_fallback=not args.no_demo_fallback,
+            output_html=args.output,
+            report_url=args.report_url,
+            send_email=args.send_email,
+            dry_run_email=args.dry_run_email,
+            min_forecast_pct=args.min_forecast,
+            max_betting_pct=args.max_betting,
+        )
+    except Exception as exc:
+        logger.error("Suoritus epäonnistui: %s", exc)
+        sys.exit(1)
