@@ -285,6 +285,8 @@ def _render_v_system_box(report: DailyReport) -> str:
 def _render_live_tracker_box(report: DailyReport) -> str:
     """Muodosta sivun alareunaan sijoitettava Live-seuranta & Toteutunut tuotto -laatikko."""
     lt = report.live_tracking or {}
+    all_k = lt.get("all_kaksari") or lt.get("kaksari") or {"bets": 0, "wins": 0, "hit_rate_pct": 0.0, "roi_pct": 0.0}
+    strong_k = lt.get("strong_kaksari") or {"bets": 0, "wins": 0, "hit_rate_pct": 0.0, "roi_pct": 0.0}
     kak = lt.get("kaksari") or {"bets": 0, "wins": 0, "hit_rate_pct": 0.0, "roi_pct": 0.0}
     sur = lt.get("surprise_kaksari") or {"bets": 0, "wins": 0, "hit_rate_pct": 0.0, "roi_pct": 0.0}
     vg = lt.get("v_game") or {
@@ -304,6 +306,8 @@ def _render_live_tracker_box(report: DailyReport) -> str:
             return "neu"
         return "pos" if val >= 0 else "neg"
 
+    all_roi_str = f"{all_k['roi_pct']:+.1f} %" if all_k["bets"] > 0 else "–"
+    strong_roi_str = f"{strong_k['roi_pct']:+.1f} %" if strong_k["bets"] > 0 else "–"
     kak_roi_str = f"{kak['roi_pct']:+.1f} %" if kak["bets"] > 0 else "–"
     sur_roi_str = f"{sur['roi_pct']:+.1f} %" if sur["bets"] > 0 else "–"
     banker_str = (
@@ -325,19 +329,27 @@ def _render_live_tracker_box(report: DailyReport) -> str:
     return f"""
     <section class="live-tracker-box" id="live-tracker-panel">
       <div class="live-tracker-head">
-        <h2>📊 Live-seuranta &amp; Toteutunut tuotto</h2>
-        <span class="live-tracker-sub">{_esc(sub_note)}</span>
+        <div>
+          <h2>📊 Live-seuranta &amp; Toteutunut tuotto</h2>
+          <span class="live-tracker-sub" id="live-tracker-sub">{_esc(sub_note)}</span>
+        </div>
+        <div class="export-bar">
+          <button type="button" id="export-bets-btn" class="export-bets-btn" onclick="exportPlayedBetsJson()">Vie valinnat (JSON)</button>
+          <span id="export-bets-status" class="export-status"></span>
+        </div>
       </div>
       <div class="tracker-grid">
-        <div class="tracker-card">
-          <div class="tracker-title">Kaksari (Ankkuri + Haastaja)</div>
-          <div class="tracker-metric">Kohteet: <strong>{kak['bets']}</strong> · Osumat: <strong>{kak['wins']}</strong> ({kak['hit_rate_pct']:.1f} %)</div>
-          <div class="tracker-roi {_roi_cls(kak['roi_pct'], kak['bets'])}">Toteutunut ROI: <strong>{kak_roi_str}</strong></div>
+        <div class="tracker-card tracker-user-card" id="tracker-user-bets">
+          <div class="tracker-title">OMAT PELATUT KAKSARIT (Rastitetut)</div>
+          <div class="tracker-metric" id="user-bets-summary">Rastitetut parit: <strong>0</strong> (ratkaistu 0) · Osumat: <strong>0</strong> (0.0 %)</div>
+          <div class="tracker-metric" id="user-bets-stake">Panos yht: <strong>0.0 yks.</strong> · Palautus: <strong>0.00 yks.</strong></div>
+          <div class="tracker-roi neu" id="user-bets-roi">Toteutunut ROI: <strong>–</strong></div>
         </div>
-        <div class="tracker-card">
-          <div class="tracker-title">💣 Yllätys-Kaksari (Aloittelijat)</div>
-          <div class="tracker-metric">Kohteet: <strong>{sur['bets']}</strong> · Osumat: <strong>{sur['wins']}</strong> ({sur['hit_rate_pct']:.1f} %)</div>
-          <div class="tracker-roi {_roi_cls(sur['roi_pct'], sur['bets'])}">Toteutunut ROI: <strong>{sur_roi_str}</strong></div>
+        <div class="tracker-card" id="tracker-system-bets">
+          <div class="tracker-title">KAIKKI SUOSITUKSET (Järjestelmä)</div>
+          <div class="tracker-metric" id="sys-all-summary">Kaikki parit: <strong>{all_k['bets']}</strong> · Osumat: <strong>{all_k['wins']}</strong> ({all_k['hit_rate_pct']:.1f} %) · ROI: <strong class="{_roi_cls(all_k['roi_pct'], all_k['bets'])}">{all_roi_str}</strong></div>
+          <div class="tracker-metric" id="sys-strong-summary">⭐ Vahva pelikohde: <strong>{strong_k['wins']}/{strong_k['bets']}</strong> ({strong_k['hit_rate_pct']:.1f} %) · ROI: <strong class="{_roi_cls(strong_k['roi_pct'], strong_k['bets'])}">{strong_roi_str}</strong></div>
+          <div class="tracker-metric">Ankkuri: {kak['wins']}/{kak['bets']} ({kak_roi_str}) · 💣 Yllätys: {sur['wins']}/{sur['bets']} ({sur_roi_str})</div>
         </div>
         <div class="tracker-card">
           <div class="tracker-title">V-pelit (Toto4 / 5 / 65 / 75 / 76)</div>
@@ -349,36 +361,90 @@ def _render_live_tracker_box(report: DailyReport) -> str:
     """
 
 
-def _render_kaksari_box(ra: RaceAnalysis) -> str:
-    """Muodosta lähdön Kaksari-ylikertoimet-laatikko (enintään 5 parasta paria)."""
+def _render_kaksari_item_html(
+    date_str: str,
+    track_name: str,
+    race_num: int,
+    tier_key: str,
+    r1: int,
+    r2: int,
+    n1: str,
+    n2: str,
+    market_odds: float,
+    odds_limit: float,
+    prob_pct: float,
+    edge_pct: float,
+) -> str:
+    pair_str = f"{r1}-{r2}"
+    bet_key = f"{date_str}_{track_name}_L{race_num}_{pair_str}"
+    return (
+        f'<li class="kaksari-item">'
+        f'<div class="kaksari-item-main">'
+        f'<strong>Pari {r1}–{r2}</strong> | '
+        f'Kerroin: <strong>{market_odds:.2f}</strong> '
+        f'(Raja: {odds_limit:.2f}, Tod.näk: {prob_pct:.1f} %, '
+        f'<span class="kaksari-edge">Etu: +{edge_pct:.0f} %</span>)'
+        f' <span class="kaksari-names">({ _esc(n1) } – { _esc(n2) })</span>'
+        f'</div>'
+        f'<div class="kaksari-bet-controls">'
+        f'<label class="bet-check-lbl">'
+        f'<input type="checkbox" class="bet-played-cb" '
+        f'data-bet-key="{_esc(bet_key)}" data-race="{race_num}" data-pair="{pair_str}" '
+        f'data-odds="{market_odds:.2f}" data-tier="{_esc(tier_key)}" '
+        f'onchange="onBetCheckboxToggle(this)" /> '
+        f'<span>Pelattu</span></label>'
+        f'<label class="bet-stake-lbl">Panos: '
+        f'<input type="number" class="bet-stake-input" min="0.5" step="0.5" value="1" '
+        f'data-bet-key="{_esc(bet_key)}" onchange="onBetStakeChange(this)" />'
+        f'</label>'
+        f'</div>'
+        f'</li>'
+    )
+
+
+def _render_kaksari_box(ra: RaceAnalysis, date_str: str = "", track_name: str = "") -> str:
+    """Muodosta lähdön Kaksari-ylikertoimet-laatikko suositustasolla ja pelivalintaruuduilla."""
     picks = ra.kaksari_value_picks
+    tier_label = ra.kaksari_tier_label or (
+        "💣 Yllätys-Kaksari (pieni panos)" if ra.is_novice_race else "⚖️ Harkiten / Neutraali"
+    )
+    tier_key = ra.kaksari_tier_key or ("bomb" if ra.is_novice_race else "neutral")
+
     if picks:
         items_html = "\n".join(
-            f'<li class="kaksari-item">'
-            f'<strong>Pari {p.runner1}–{p.runner2}</strong> | '
-            f'Kerroin: <strong>{p.market_odds:.2f}</strong> '
-            f'(Raja: {p.odds_limit:.2f}, Tod.näk: {p.prob_pct:.1f} %, '
-            f'<span class="kaksari-edge">Etu: +{p.edge_pct:.0f} %</span>)'
-            f' <span class="kaksari-names">({ _esc(p.name1) } – { _esc(p.name2) })</span>'
-            f'</li>'
+            _render_kaksari_item_html(
+                date_str=date_str,
+                track_name=track_name or ra.race.track_name,
+                race_num=ra.race.race_number,
+                tier_key=tier_key,
+                r1=p.runner1,
+                r2=p.runner2,
+                n1=p.name1,
+                n2=p.name2,
+                market_odds=p.market_odds or 0.0,
+                odds_limit=p.odds_limit,
+                prob_pct=p.prob_pct,
+                edge_pct=p.edge_pct or 0.0,
+            )
             for p in picks
         )
         body = f'<ul class="kaksari-list">{items_html}</ul>'
     else:
-        body = '<p class="kaksari-empty">Ei selviä Kaksari-ylikertoimia tällä hetkellä</p>'
+        empty_msg = (
+            "Ei selviä Yllätys-Kaksari-hakuja tällä hetkellä"
+            if ra.is_novice_race
+            else "Ei selviä Kaksari-ylikertoimia tällä hetkellä"
+        )
+        body = f'<p class="kaksari-empty">{empty_msg}</p>'
 
     if ra.is_novice_race:
         box_cls = "kaksari-box novice-bomb"
         title_html = '💣 Yllätys-Kaksari (pieni panos, iso kerroin) <span class="kaksari-names">(Alipelattu &lt; 12 %, ravivarma, Tod.näk ≥ 2.0 %, EV ≥ 1.60, max 2)</span>'
-        empty_msg = "Ei selviä Yllätys-Kaksari-hakuja tällä hetkellä"
     else:
         box_cls = "kaksari-box"
         title_html = 'Kaksari-ylikertoimet <span class="kaksari-names">(Ankkuri ≥ 25 %, Tod.näk ≥ 10 %, EV ≥ 1.10, max 2)</span>'
-        empty_msg = "Ei selviä Kaksari-ylikertoimia tällä hetkellä"
 
-    if not picks:
-        body = f'<p class="kaksari-empty">{empty_msg}</p>'
-
+    tier_badge = f'<span class="kak-tier-pill kak-tier-{_esc(tier_key)}">{_esc(tier_label)}</span>'
     warn_banner = (
         f'<div class="novice-warning">⚠ {_esc(ra.uncertainty_warning)} (painotettu ohjastajaa, laukattomuutta ja tallikommentteja)</div>'
         if ra.is_novice_race and ra.uncertainty_warning
@@ -386,7 +452,7 @@ def _render_kaksari_box(ra: RaceAnalysis) -> str:
     )
     return f"""
       <div class="{box_cls}" id="kaksari-panel-{ra.race.race_number}">
-        <div class="kaksari-title">{title_html}</div>
+        <div class="kaksari-title">{title_html} {tier_badge}</div>
         {warn_banner}
         <div class="kaksari-content">{body}</div>
       </div>
@@ -396,7 +462,7 @@ def _render_kaksari_box(ra: RaceAnalysis) -> str:
 FINISHED_RACE_STATUSES = {"OFFICIAL", "FINISHED", "CLOSED", "RESULTS", "CANCELLED"}
 
 
-def _render_race_section(ra: RaceAnalysis) -> str:
+def _render_race_section(ra: RaceAnalysis, date_str: str = "", track_name: str = "") -> str:
     race = ra.race
     method_fi = "Autolähtö" if race.start_method == "auto" else "Volttilähtö"
     toto_tag = f'<span class="race-toto-pill">{_esc(race.toto_pool_name)}</span>' if race.toto_pool_name else ""
@@ -420,7 +486,7 @@ def _render_race_section(ra: RaceAnalysis) -> str:
     start_ms_attr = str(race.start_timestamp_ms) if race.start_timestamp_ms else ""
     ordered_runners = sorted(ra.analyses, key=lambda x: x.program_number)
     rows_html = "\n".join(_render_horse_row(h, race.start_method) for h in ordered_runners)
-    kaksari_html = _render_kaksari_box(ra)
+    kaksari_html = _render_kaksari_box(ra, date_str=date_str, track_name=track_name)
 
     novice_pill = (
         f'<span class="badge-novice-warn">⚠ {_esc(ra.uncertainty_warning)}</span>'
@@ -491,6 +557,8 @@ def _build_live_config(report: DailyReport) -> Dict[str, Any]:
             "status": r.race_status,
             "start_ms": r.start_timestamp_ms,
             "is_novice": ra.is_novice_race,
+            "kaksari_tier_key": ra.kaksari_tier_key,
+            "kaksari_tier_label": ra.kaksari_tier_label,
         }
         if r.toto_pool_id and r.toto_pool_name:
             pid = str(r.toto_pool_id)
@@ -527,6 +595,7 @@ def _build_live_config(report: DailyReport) -> Dict[str, Any]:
         "kaksari_bomb_min_ev": 1.60,
         "kaksari_bomb_max_picks": 2,
         "kaksari_bomb_max_bet_pct": 12.0,
+        "live_tracking": report.live_tracking or {},
     }
 
 
@@ -540,7 +609,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         f'<a class="nav-pill" href="#race-{ra.race.race_number}">L{ra.race.race_number}</a>'
         for ra in report.race_analyses
     )
-    races_html = "\n".join(_render_race_section(ra) for ra in report.race_analyses)
+    races_html = "\n".join(_render_race_section(ra, card.date_str, card.track_name) for ra in report.race_analyses)
     v_system_html = _render_v_system_box(report)
     live_tracker_html = _render_live_tracker_box(report)
     upset_count = len(report.upsets)
@@ -1186,6 +1255,79 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     .tracker-roi.pos {{ color: var(--pos); }}
     .tracker-roi.neg {{ color: var(--neg); }}
     .tracker-roi.neu {{ color: var(--muted); }}
+    .tracker-user-card {{
+      border-color: #0d9488;
+      background: #f0fdfa;
+    }}
+    .export-bar {{
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }}
+    .export-bets-btn {{
+      border: 1px solid #0f766e;
+      background: #ffffff;
+      color: #0f766e;
+      border-radius: 6px;
+      padding: 0.28rem 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }}
+    .export-bets-btn:hover {{ background: #ccfbf1; }}
+    .export-status {{
+      font-size: 0.75rem;
+      color: var(--pos);
+      font-weight: 600;
+    }}
+    .kak-tier-pill {{
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      margin-left: 0.4rem;
+      text-transform: none;
+      letter-spacing: 0;
+    }}
+    .kak-tier-strong {{ background: #dcfce7; color: #166534; border: 1px solid #22c55e; }}
+    .kak-tier-bomb {{ background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }}
+    .kak-tier-neutral {{ background: #e2e8f0; color: #334155; }}
+    .kak-tier-skip {{ background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }}
+    .kaksari-item {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+    }}
+    .kaksari-bet-controls {{
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.78rem;
+    }}
+    .bet-check-lbl {{
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      font-weight: 600;
+      color: #0f172a;
+      cursor: pointer;
+    }}
+    .bet-stake-lbl {{
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      color: var(--muted);
+    }}
+    .bet-stake-input {{
+      width: 3.6rem;
+      padding: 0.14rem 0.3rem;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 0.78rem;
+    }}
 
     @media (max-width: 780px) {{
       .list-header {{ display: none; }}
@@ -1581,16 +1723,228 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         return;
       }}
 
-      const itemsHtml = top.map(p => (
-        `<li class="kaksari-item">` +
-        `<strong>Pari ${{p.r1}}–${{p.r2}}</strong> | ` +
-        `Kerroin: <strong>${{p.marketOdds.toFixed(2)}}</strong> ` +
-        `(Raja: ${{p.oddsLimit.toFixed(2)}}, Tod.näk: ${{p.probPct.toFixed(1)}} %, ` +
-        `<span class="kaksari-edge">Etu: +${{Math.round(p.edgePct)}} %</span>) ` +
-        `<span class="kaksari-names">(${{escHtml(p.n1)}} – ${{escHtml(p.n2)}})</span>` +
-        `</li>`
-      )).join("");
+      const tierKey = (RAVI_CONFIG.races_meta || {{}})[String(raceNum)]?.kaksari_tier_key || "neutral";
+      const itemsHtml = top.map(p => {{
+        const pairStr = `${{p.r1}}-${{p.r2}}`;
+        const betKey = `${{RAVI_CONFIG.date_str}}_${{RAVI_CONFIG.track_name}}_L${{raceNum}}_${{pairStr}}`;
+        return (
+          `<li class="kaksari-item">` +
+          `<div class="kaksari-item-main">` +
+          `<strong>Pari ${{p.r1}}–${{p.r2}}</strong> | ` +
+          `Kerroin: <strong>${{p.marketOdds.toFixed(2)}}</strong> ` +
+          `(Raja: ${{p.oddsLimit.toFixed(2)}}, Tod.näk: ${{p.probPct.toFixed(1)}} %, ` +
+          `<span class="kaksari-edge">Etu: +${{Math.round(p.edgePct)}} %</span>) ` +
+          `<span class="kaksari-names">(${{escHtml(p.n1)}} – ${{escHtml(p.n2)}})</span>` +
+          `</div>` +
+          `<div class="kaksari-bet-controls">` +
+          `<label class="bet-check-lbl">` +
+          `<input type="checkbox" class="bet-played-cb" data-bet-key="${{escHtml(betKey)}}" ` +
+          `data-race="${{raceNum}}" data-pair="${{pairStr}}" data-odds="${{p.marketOdds.toFixed(2)}}" ` +
+          `data-tier="${{escHtml(tierKey)}}" onchange="onBetCheckboxToggle(this)" /> <span>Pelattu</span></label>` +
+          `<label class="bet-stake-lbl">Panos: ` +
+          `<input type="number" class="bet-stake-input" min="0.5" step="0.5" value="1" ` +
+          `data-bet-key="${{escHtml(betKey)}}" onchange="onBetStakeChange(this)" /></label>` +
+          `</div>` +
+          `</li>`
+        );
+      }}).join("");
       contentEl.innerHTML = `<ul class="kaksari-list">${{itemsHtml}}</ul>`;
+      syncBetCheckboxesFromStorage();
+    }}
+
+    const PLAYED_BETS_STORAGE_KEY = "raviavustaja_played_bets_v1";
+    const runtimeSettledOutcomes = Object.assign({{}}, (RAVI_CONFIG.live_tracking || {{}}).settled_outcomes || {{}});
+    let runtimeSystemStats = RAVI_CONFIG.live_tracking || {{}};
+
+    function loadPlayedBetsMap() {{
+      try {{
+        const raw = localStorage.getItem(PLAYED_BETS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {{}};
+        return (parsed && typeof parsed === "object") ? parsed : {{}};
+      }} catch (_) {{
+        return {{}};
+      }}
+    }}
+
+    function savePlayedBetsMap(mapObj) {{
+      try {{
+        localStorage.setItem(PLAYED_BETS_STORAGE_KEY, JSON.stringify(mapObj));
+      }} catch (_) {{}}
+    }}
+
+    function syncBetCheckboxesFromStorage() {{
+      const betsMap = loadPlayedBetsMap();
+      document.querySelectorAll(".bet-played-cb").forEach(cb => {{
+        const key = cb.dataset.betKey;
+        const rec = betsMap[key];
+        cb.checked = Boolean(rec && rec.checked);
+        const stakeEl = document.querySelector(`.bet-stake-input[data-bet-key="${{CSS.escape(key)}}"]`);
+        if (stakeEl && rec && rec.stake) {{
+          stakeEl.value = String(rec.stake);
+        }}
+      }});
+    }}
+
+    function onBetCheckboxToggle(cbEl) {{
+      const key = cbEl.dataset.betKey;
+      const betsMap = loadPlayedBetsMap();
+      const stakeEl = document.querySelector(`.bet-stake-input[data-bet-key="${{CSS.escape(key)}}"]`);
+      const stakeVal = Math.max(0.5, parseFloat((stakeEl && stakeEl.value) || "1") || 1);
+      if (cbEl.checked) {{
+        const entry = {{
+          key,
+          date: RAVI_CONFIG.date_str,
+          track: RAVI_CONFIG.track_name,
+          race_number: parseInt(cbEl.dataset.race || "0", 10),
+          pair: cbEl.dataset.pair || "",
+          odds: parseFloat(cbEl.dataset.odds || "0") || 0,
+          stake: stakeVal,
+          tier: cbEl.dataset.tier || "neutral",
+          checked: true,
+          saved_at: new Date().toISOString()
+        }};
+        betsMap[key] = entry;
+        try {{ localStorage.setItem(key, JSON.stringify(entry)); }} catch (_) {{}}
+      }} else {{
+        delete betsMap[key];
+        try {{ localStorage.removeItem(key); }} catch (_) {{}}
+      }}
+      savePlayedBetsMap(betsMap);
+      updateLiveTrackerUI();
+    }}
+
+    function onBetStakeChange(stakeEl) {{
+      const key = stakeEl.dataset.betKey;
+      const stakeVal = Math.max(0.5, parseFloat(stakeEl.value || "1") || 1);
+      stakeEl.value = String(stakeVal);
+      const betsMap = loadPlayedBetsMap();
+      if (betsMap[key]) {{
+        betsMap[key].stake = stakeVal;
+        savePlayedBetsMap(betsMap);
+        try {{ localStorage.setItem(key, JSON.stringify(betsMap[key])); }} catch (_) {{}}
+        updateLiveTrackerUI();
+      }}
+    }}
+
+    function updateLiveTrackerUI() {{
+      const betsMap = loadPlayedBetsMap();
+      const played = Object.values(betsMap).filter(b => b && b.checked);
+      let totalBets = played.length;
+      let resolvedBets = 0;
+      let wins = 0;
+      let resolvedStake = 0.0;
+      let totalStake = 0.0;
+      let totalReturn = 0.0;
+
+      for (const b of played) {{
+        const stake = Number(b.stake || 1) || 1;
+        totalStake += stake;
+        const raceKey = `${{b.date}}_${{b.track}}_L${{b.race_number}}`;
+        const out = runtimeSettledOutcomes[raceKey];
+        if (!out || !Array.isArray(out.top2_pair) || out.top2_pair.length < 2) continue;
+        resolvedBets += 1;
+        resolvedStake += stake;
+        const winPairStr = `${{Math.min(out.top2_pair[0], out.top2_pair[1])}}-${{Math.max(out.top2_pair[0], out.top2_pair[1])}}`;
+        if (String(b.pair) === winPairStr && Number(out.kaksari_payout || 0) > 0) {{
+          wins += 1;
+          totalReturn += stake * Number(out.kaksari_payout);
+        }}
+      }}
+
+      const hitPct = resolvedBets > 0 ? (wins / resolvedBets * 100.0) : 0.0;
+      const roiPct = resolvedStake > 0 ? ((totalReturn - resolvedStake) / resolvedStake * 100.0) : null;
+      const sumEl = document.getElementById("user-bets-summary");
+      const stkEl = document.getElementById("user-bets-stake");
+      const roiEl = document.getElementById("user-bets-roi");
+      if (sumEl) {{
+        sumEl.innerHTML = `Rastitetut parit: <strong>${{totalBets}}</strong> (ratkaistu ${{resolvedBets}}) · Osumat: <strong>${{wins}}</strong> (${{hitPct.toFixed(1)}} %)`;
+      }}
+      if (stkEl) {{
+        stkEl.innerHTML = `Panos yht: <strong>${{totalStake.toFixed(1)}} yks.</strong> (ratkaistu ${{resolvedStake.toFixed(1)}}) · Palautus: <strong>${{totalReturn.toFixed(2)}} yks.</strong>`;
+      }}
+      if (roiEl) {{
+        if (roiPct === null) {{
+          roiEl.className = "tracker-roi neu";
+          roiEl.innerHTML = "Toteutunut ROI: <strong>–</strong>";
+        }} else {{
+          roiEl.className = `tracker-roi ${{roiPct >= 0 ? "pos" : "neg"}}`;
+          roiEl.innerHTML = `Toteutunut ROI: <strong>${{roiPct >= 0 ? "+" : ""}}${{roiPct.toFixed(1)}} %</strong>`;
+        }}
+      }}
+    }}
+
+    async function refreshSettledOutcomesForTracker() {{
+      try {{
+        const resp = await fetch("./predictions_history.json?t=" + Date.now(), {{ cache: "no-store" }});
+        if (resp.ok) {{
+          const hist = await resp.json();
+          for (const c of hist.cards || []) {{
+            for (const r of c.races || []) {{
+              if (r.outcome && Array.isArray(r.outcome.top2_pair)) {{
+                runtimeSettledOutcomes[`${{c.date_str}}_${{c.track_name}}_L${{r.race_number}}`] = r.outcome;
+              }}
+            }}
+          }}
+        }}
+      }} catch (_) {{}}
+
+      // Jos käyttäjällä on rastitettuja vetoja tämän päivän juuri päättyneisiin lähtöihin, haetaan virallinen Kaksari-tulos
+      const betsMap = loadPlayedBetsMap();
+      const neededRaces = new Set(
+        Object.values(betsMap)
+          .filter(b => b && b.checked && b.date === RAVI_CONFIG.date_str && b.track === RAVI_CONFIG.track_name)
+          .map(b => String(b.race_number))
+      );
+      const racesMeta = RAVI_CONFIG.races_meta || {{}};
+      for (const rkey of neededRaces) {{
+        const rk = `${{RAVI_CONFIG.date_str}}_${{RAVI_CONFIG.track_name}}_L${{rkey}}`;
+        if (runtimeSettledOutcomes[rk]) continue;
+        const meta = racesMeta[rkey];
+        if (!meta || !isRaceFinished(rkey) || !meta.race_id) continue;
+        try {{
+          const resData = await fetchJsonWithCorsFallback(`https://www.veikkaus.fi/api/toto-info/v1/race/${{meta.race_id}}/results`);
+          let p1 = null, p2 = null;
+          for (const it of resData.results || []) {{
+            if (it.position === 1) p1 = Number(it.startNumber);
+            if (it.position === 2) p2 = Number(it.startNumber);
+          }}
+          if (p1 && p2 && meta.kaksari_pool_id) {{
+            const kData = await fetchJsonWithCorsFallback(`https://www.veikkaus.fi/api/toto-info/v1/pool/${{meta.kaksari_pool_id}}/results`);
+            let payout = 0;
+            for (const it of kData.results || []) {{
+              if (it.refund) continue;
+              const rawP = it.probableOdds ?? it.probable;
+              if (rawP && Number(rawP) > 0) {{
+                payout = Number(rawP) >= 100 ? Number(rawP) / 100.0 : Number(rawP);
+                break;
+              }}
+            }}
+            runtimeSettledOutcomes[rk] = {{ top2_pair: [Math.min(p1, p2), Math.max(p1, p2)], kaksari_payout: payout }};
+          }}
+        }} catch (_) {{}}
+      }}
+      updateLiveTrackerUI();
+    }}
+
+    async function exportPlayedBetsJson() {{
+      const betsMap = loadPlayedBetsMap();
+      const jsonStr = JSON.stringify(betsMap, null, 2);
+      const statusEl = document.getElementById("export-bets-status");
+      try {{
+        if (navigator.clipboard && navigator.clipboard.writeText) {{
+          await navigator.clipboard.writeText(jsonStr);
+          if (statusEl) statusEl.textContent = "Kopioitu leikepöydälle!";
+          return;
+        }}
+      }} catch (_) {{}}
+      const blob = new Blob([jsonStr], {{ type: "application/json" }});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ravi_pelatut_${{RAVI_CONFIG.date_str}}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      if (statusEl) statusEl.textContent = "Tallennettu JSON-tiedostona.";
     }}
 
     const FINISHED_STATUSES = new Set(["OFFICIAL", "FINISHED", "CLOSED", "RESULTS", "CANCELLED"]);
@@ -2124,7 +2478,11 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     }}
 
     document.addEventListener("DOMContentLoaded", () => {{
-      refreshLiveOdds();
+      syncBetCheckboxesFromStorage();
+      updateLiveTrackerUI();
+      refreshLiveOdds().finally(() => {{
+        refreshSettledOutcomesForTracker();
+      }});
     }});
   </script>
 </body>

@@ -22,6 +22,7 @@ from analyzer import (  # noqa: E402
     analyze_race_card,
     classify_race_segment,
     compute_kaksari_value_picks,
+    get_kaksari_recommendation_tier,
 )
 from backtest import (  # noqa: E402
     BacktestRaceRecord,
@@ -708,6 +709,7 @@ class TestRaviavustaja(unittest.TestCase):
                             {
                                 "race_number": 1,
                                 "is_novice": False,
+                                "kaksari_tier_key": "strong",
                                 "kaksari_picks": [{"pair": "1-2"}],
                                 "v_bankers": [1],
                                 "v_ideas": [],
@@ -729,16 +731,38 @@ class TestRaviavustaja(unittest.TestCase):
             lt = compute_live_tracking_stats(hist_path)
             self.assertEqual(lt["kaksari"]["wins"], 1)
             self.assertAlmostEqual(lt["kaksari"]["roi_pct"], 320.0, places=1)
+            self.assertEqual(lt["strong_kaksari"]["wins"], 1)
+            self.assertAlmostEqual(lt["strong_kaksari"]["roi_pct"], 320.0, places=1)
             self.assertEqual(lt["surprise_kaksari"]["wins"], 1)
             self.assertEqual(lt["v_game"]["banker_win_pct"], 100.0)
             self.assertEqual(lt["v_game"]["idea_win_pct"], 100.0)
+            self.assertIn("2026-12-27_Vermo_L1", lt["settled_outcomes"])
+
+            # Testataan suositustasojen luokittelu ja valintaruudut
+            self.assertEqual(get_kaksari_recommendation_tier("coldblood", "experienced"), ("⭐ Vahva pelikohde", "strong"))
+            self.assertEqual(get_kaksari_recommendation_tier("coldblood", "novice"), ("💣 Yllätys-Kaksari (pieni panos)", "bomb"))
+            self.assertEqual(get_kaksari_recommendation_tier("warmblood", "mid"), ("⚖️ Harkiten / Neutraali", "neutral"))
+            self.assertEqual(get_kaksari_recommendation_tier("warmblood", "novice"), ("⚠️ Ohita Kaksari (käytä V-pelissä)", "skip"))
+            self.assertEqual(get_kaksari_recommendation_tier("coldblood", "mid"), ("⚠️ Ohita Kaksari (käytä V-pelissä)", "skip"))
 
             report.live_tracking = lt
+            from models import KaksariPairAnalysis
+            ra_list[0].kaksari_tier_label = "⭐ Vahva pelikohde"
+            ra_list[0].kaksari_tier_key = "strong"
+            ra_list[0].kaksari_value_picks = [
+                KaksariPairAnalysis(1, 2, "Varma-Veikko", "Haastaja", 18.0, 5.55, 7.20, 1.30, 30.0)
+            ]
             html_out = generate_web_report(report, Path(tmp_dir) / "index.html")
             html_txt = html_out.read_text(encoding="utf-8")
             self.assertIn("Ehdotettu V-pelirunko (Toto4)", html_txt)
             self.assertIn("updateVGameSystem", html_txt)
             self.assertIn("Live-seuranta", html_txt)
+            self.assertIn("OMAT PELATUT KAKSARIT (Rastitetut)", html_txt)
+            self.assertIn("KAIKKI SUOSITUKSET (Järjestelmä)", html_txt)
+            self.assertIn("⭐ Vahva pelikohde", html_txt)
+            self.assertIn("2026-12-27_Vermo_L1_1-2", html_txt)
+            self.assertIn("onBetCheckboxToggle", html_txt)
+            self.assertIn("Vie valinnat (JSON)", html_txt)
             self.assertIn("+320.0 %", html_txt)
 
 

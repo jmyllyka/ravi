@@ -199,6 +199,8 @@ def compute_live_tracking_stats(history_path: Path) -> Dict[str, Any]:
         "updated_at": "",
         "settled_cards": 0,
         "settled_races": 0,
+        "all_kaksari": {"bets": 0, "wins": 0, "hit_rate_pct": 0.0, "return_units": 0.0, "roi_pct": 0.0},
+        "strong_kaksari": {"bets": 0, "wins": 0, "hit_rate_pct": 0.0, "return_units": 0.0, "roi_pct": 0.0},
         "kaksari": {"bets": 0, "wins": 0, "hit_rate_pct": 0.0, "return_units": 0.0, "roi_pct": 0.0},
         "surprise_kaksari": {"bets": 0, "wins": 0, "hit_rate_pct": 0.0, "return_units": 0.0, "roi_pct": 0.0},
         "v_game": {
@@ -210,6 +212,7 @@ def compute_live_tracking_stats(history_path: Path) -> Dict[str, Any]:
             "idea_win_pct": 0.0,
             "idea_avg_bet_pct": 0.0,
         },
+        "settled_outcomes": {},
     }
     if not history_path.is_file():
         return stats
@@ -224,7 +227,9 @@ def compute_live_tracking_stats(history_path: Path) -> Dict[str, Any]:
     settled_card_keys: set[str] = set()
 
     for card in cards:
-        c_key = f"{card.get('date_str')}_{card.get('track_name')}"
+        c_date = str(card.get("date_str") or "")
+        c_track = str(card.get("track_name") or "")
+        c_key = f"{c_date}_{c_track}"
         for race in card.get("races", []) or []:
             outcome = race.get("outcome")
             if not isinstance(outcome, dict) or not outcome.get("top2_pair"):
@@ -235,6 +240,13 @@ def compute_live_tracking_stats(history_path: Path) -> Dict[str, Any]:
 
             win_pair = tuple(sorted(int(x) for x in outcome["top2_pair"]))
             payout = float(outcome.get("kaksari_payout") or 0.0)
+            race_num = race.get("race_number")
+            if c_date and c_track and race_num is not None:
+                stats["settled_outcomes"][f"{c_date}_{c_track}_L{race_num}"] = {
+                    "top2_pair": list(win_pair),
+                    "kaksari_payout": payout,
+                }
+
             placements = outcome.get("placements") or {}
             winner_num = outcome.get("winner")
             if winner_num is None and isinstance(placements, dict):
@@ -244,12 +256,20 @@ def compute_live_tracking_stats(history_path: Path) -> Dict[str, Any]:
                         break
 
             bucket = stats["surprise_kaksari"] if race.get("is_novice") else stats["kaksari"]
+            is_strong = race.get("kaksari_tier_key") == "strong"
             for p in race.get("kaksari_picks") or []:
-                bucket["bets"] += 1
                 pair_parts = [int(x) for x in str(p.get("pair") or "").split("-") if x.strip().isdigit()]
-                if len(pair_parts) == 2 and tuple(sorted(pair_parts)) == win_pair and payout > 0:
-                    bucket["wins"] += 1
-                    bucket["return_units"] += payout
+                won = len(pair_parts) == 2 and tuple(sorted(pair_parts)) == win_pair and payout > 0
+                for tgt in (bucket, stats["all_kaksari"]):
+                    tgt["bets"] += 1
+                    if won:
+                        tgt["wins"] += 1
+                        tgt["return_units"] += payout
+                if is_strong:
+                    stats["strong_kaksari"]["bets"] += 1
+                    if won:
+                        stats["strong_kaksari"]["wins"] += 1
+                        stats["strong_kaksari"]["return_units"] += payout
 
             if winner_num is not None:
                 for bn in race.get("v_bankers") or []:
@@ -267,7 +287,7 @@ def compute_live_tracking_stats(history_path: Path) -> Dict[str, Any]:
                         stats["v_game"]["idea_wins"] += 1
 
     stats["settled_cards"] = len(settled_card_keys)
-    for bkey in ("kaksari", "surprise_kaksari"):
+    for bkey in ("all_kaksari", "strong_kaksari", "kaksari", "surprise_kaksari"):
         b = stats[bkey]
         if b["bets"] > 0:
             b["hit_rate_pct"] = round(b["wins"] / b["bets"] * 100.0, 1)
@@ -359,6 +379,7 @@ def _update_predictions_history(
                 "prediction_locked": status_upper != "OPEN",
                 "predicted_at": now_str,
                 "is_novice": bool(ra.is_novice_race),
+                "kaksari_tier_key": ra.kaksari_tier_key,
                 "toto_pool_name": r.toto_pool_name,
                 "v_bankers": [h.program_number for h in ra.analyses if not h.scratched and h.is_v_banker],
                 "v_ideas": [

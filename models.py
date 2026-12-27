@@ -234,6 +234,8 @@ class RaceAnalysis:
     segment_tier: str = ""
     is_novice_race: bool = False
     uncertainty_warning: str = ""
+    kaksari_tier_label: str = ""
+    kaksari_tier_key: str = ""
 
 
 @dataclass
