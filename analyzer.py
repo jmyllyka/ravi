@@ -883,12 +883,27 @@ def analyze_race(
                 c_factor_score = round(base_impact * rel.reliability_multiplier, 3)
             else:
                 c_factor_score = round(base_impact, 3)
+
+            # Piilevä juoksunkulkusignaali (+0.12..+0.18 tai -0.12..-0.18) vihje-/juoksuselostuksesta
+            run_sig = getattr(ca, "running_signal", "")
+            run_imp = getattr(ca, "running_impact", None)
+            run_note = ""
+            if run_sig == "positive" and run_imp is not None:
+                bounded_pos = max(0.12, min(0.18, float(run_imp)))
+                c_factor_score = round(max(c_factor_score, bounded_pos), 3)
+                signals.append("piilevä juoksunkulkusignaali")
+                run_note = f"; juoksukulkubonus +{bounded_pos:.2f}"
+            elif run_sig == "negative" and run_imp is not None:
+                bounded_neg = min(-0.12, max(-0.18, float(run_imp)))
+                c_factor_score = round(min(c_factor_score, bounded_neg), 3) if c_factor_score < -0.18 else round(bounded_neg, 3)
+                run_note = f"; juoksukulkumiinus {bounded_neg:.2f}"
+
             rel_txt = rel.format_badge_text()
             factors["comment"] = FactorDetail(
                 "comment",
-                "Tallikommentti & Kuntoarvio",
+                "Vihje/Juoksu & Tallikommentti",
                 c_factor_score,
-                f"{ca.summary} (Arvio: {ca.score:+d}; {ca.trainer_name}: {rel_txt}).",
+                f"{ca.summary} (Arvio: {ca.score:+d}{run_note}; {ca.trainer_name}: {rel_txt}).",
             )
             if ca.score == 2 and rel.is_reliable:
                 signals.append("luotettavan valmentajan +2 kuntoarvio")

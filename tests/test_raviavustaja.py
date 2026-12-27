@@ -31,7 +31,12 @@ from backtest import (  # noqa: E402
     evaluate_backtest,
     reconstruct_and_analyze_chronologically,
 )
-from comment_analyzer import CommentAnalysis, analyze_card_comments  # noqa: E402
+from comment_analyzer import (  # noqa: E402
+    CommentAnalysis,
+    _call_gemini_batch,
+    analyze_card_comments,
+    detect_running_comment_signal,
+)
 from trainer_tracker import (  # noqa: E402
     compute_trainer_reliability,
     record_card_comments,
@@ -43,6 +48,7 @@ from data_fetcher import (  # noqa: E402
     _is_runner_scratched,
     _parse_driver_stats_text,
     build_demo_race_card,
+    parse_veikkaus_tips_payload,
     estimate_track_condition,
 )
 from mailer import send_summary_email  # noqa: E402
@@ -887,6 +893,119 @@ class TestRaviavustaja(unittest.TestCase):
         self.assertIsNotNone(chosen_card)
         assert chosen_card is not None
         self.assertEqual(chosen_card.track_name, "Vermo")
+
+    def test_veikkaus_tips_and_running_commentary_signals(self) -> None:
+        # 1. Veikkauksen textTip / stableComment HTML-jäsennys
+        payload = [
+            {
+                "cardId": 443844031,
+                "type": "textTip",
+                "title": "Äimäraution kaudelle sinetti",
+                "races": [
+                    {
+                        "number": 5,
+                        "textTip": (
+                            '<p><b>🔥 7 JEWEL MAKER (16 %):&nbsp;</b>juoksi Bodenissa 2.sisällä, '
+                            'mutta jäi pussiin ja voimia jäljellä maaliin. Treenitietojen mukaan parantaa selvästi.</p>'
+                            '<p><b>3 TAIPUJA (20 %)</b>: taipui keulasta täysin ja väsyi pahoin loppusuoralla.</p>'
+                            '<p><b>4 TURHAKE (5 %): -</b></p>'
+                        ),
+                    }
+                ],
+            },
+            {
+                "cardId": 999999,
+                "type": "textTip",
+                "title": "Muu rata",
+                "races": [{"number": 5, "textTip": "<p><b>7 MUU HEVONEN:</b> ei kuulu tänne.</p>"}],
+            },
+        ]
+        parsed = parse_veikkaus_tips_payload(payload, card_id=443844031, track_name="Oulu")
+        self.assertIn((5, 7), parsed)
+        self.assertIn("jäi pussiin", parsed[(5, 7)].lower())
+        self.assertIn((5, 3), parsed)
+        self.assertIn("taipui keulasta", parsed[(5, 3)].lower())
+        self.assertNotIn((5, 4), parsed)
+
+        # 2. Juoksunkulkusignaalien tunnistus ja pisteytys (+0.12..+0.18 ja -0.18..-0.12)
+        sig_pos, imp_pos = detect_running_comment_signal("Jäi pussiin Bodenissa, treenitietojen mukaan parantaa.")
+        self.assertEqual(sig_pos, "positive")
+        assert imp_pos is not None
+        self.assertGreaterEqual(imp_pos, 0.12)
+        self.assertLessEqual(imp_pos, 0.18)
+
+        sig_neg, imp_neg = detect_running_comment_signal("Taipui keulasta ja ei vakuuttanut.")
+        self.assertEqual(sig_neg, "negative")
+        assert imp_neg is not None
+        self.assertLessEqual(imp_neg, -0.12)
+        self.assertGreaterEqual(imp_neg, -0.18)
+
+        w = WeatherInfo("Oulu", 65.0, 25.4, -2.0, 0.0, -2.0, -2.0, 0.0, 2.0, "Pouta", "talvirata", "Talvirata")
+        h_pos = HorseEntry(7, "Jewel Maker", 5, "Oulu", DriverStats("Kuski A", 200, 30, 70, 50, 8, 20), trainer="Valmentaja A", post_position=7, betting_share_pct=15.0, win_odds=6.0, raw_comment=parsed[(5, 7)])
+        h_neg = HorseEntry(3, "Taipuja", 5, "Oulu", DriverStats("Kuski B", 200, 30, 70, 50, 8, 20), trainer="Valmentaja B", post_position=3, betting_share_pct=20.0, win_odds=4.5, raw_comment=parsed[(5, 3)])
+        card = RaceCard(
+            "2026-12-27",
+            "Oulu",
+            "O",
+            w,
+            [Race(5, "Lämminveriset ryhmäajo 2100 m p. 15 000e", "18:00", 2100, "auto", 3000, "Oulu", [h_pos, h_neg])],
+            source="veikkaus",
+            card_id=443844031,
+        )
+
+        # Ilman GEMINI_API_KEYtä heuristinen malli poimii juoksunkulkusignaalit
+        with patch.dict(os.environ, {"GEMINI_API_KEY": ""}, clear=False):
+            c_map = analyze_card_comments(card, fetch_feeds=False)
+        self.assertIn((5, 7), c_map)
+        self.assertEqual(c_map[(5, 7)].running_signal, "positive")
+        self.assertIn((5, 3), c_map)
+        self.assertEqual(c_map[(5, 3)].running_signal, "negative")
+
+        analyses = analyze_race_card(card, comment_map=c_map, trainer_records=[])
+        ha_pos = next(h for h in analyses[0].analyses if h.program_number == 7)
+        ha_neg = next(h for h in analyses[0].analyses if h.program_number == 3)
+        self.assertIn("comment", ha_pos.factors)
+        self.assertGreaterEqual(ha_pos.factors["comment"].score, 0.12)
+        self.assertLessEqual(ha_pos.factors["comment"].score, 0.18)
+        self.assertIn("piilevä juoksunkulkusignaali", ha_pos.positive_signals)
+        self.assertIn("comment", ha_neg.factors)
+        self.assertLessEqual(ha_neg.factors["comment"].score, -0.12)
+        self.assertGreaterEqual(ha_neg.factors["comment"].score, -0.18)
+
+        # 3. Gemini-prompti sisältää juoksunkulkusignaalit
+        mock_gemini_resp = {
+            "candidates": [
+                {
+                    "content": {
+                        "parts": [
+                            {
+                                "text": (
+                                    '[{"race_number": 5, "program_number": 7, '
+                                    '"summary": "Jäi pussiin Bodenissa, parantaa.", '
+                                    '"score": 1, "running_signal": "positive"}]'
+                                )
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+        with patch("comment_analyzer.requests", None), patch("comment_analyzer.urllib.request.urlopen") as mock_open:
+            mock_open.return_value.__enter__.return_value.read.return_value = __import__("json").dumps(mock_gemini_resp).encode("utf-8")
+            rows = _call_gemini_batch([{"race_number": 5, "program_number": 7, "comment": "jäi pussiin"}], "fake-key")
+            req_obj = mock_open.call_args[0][0]
+            sent_payload = __import__("json").loads(req_obj.data.decode("utf-8"))
+            sent_prompt = sent_payload["contents"][0]["parts"][0]["text"]
+            self.assertIn("jäi pussiin", sent_prompt)
+            self.assertIn("taipui keulasta", sent_prompt)
+            self.assertEqual(rows[0]["running_signal"], "positive")
+
+        # 4. Nettisivulla näkyy hevoskortissa "💬 Vihje/Juoksu: ..."
+        rep = build_daily_report(card, analyses)
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            html_out = generate_web_report(rep, Path(tmp_dir) / "tips.html").read_text(encoding="utf-8")
+            self.assertIn("💬 Vihje/Juoksu:", html_out)
+            self.assertIn("jäi pussiin", html_out.lower())
 
 
 if __name__ == "__main__":

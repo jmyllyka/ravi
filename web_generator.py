@@ -126,7 +126,7 @@ def _render_factor_rows(h: HorseAnalysis) -> str:
         comment_box = (
             f'<div class="comment-callout is-empty">'
             f'<div class="comment-head"><strong>Tallikommentti &amp; Kuntoarvio</strong></div>'
-            f'<div class="comment-rel">Ei tuoretta tallikommenttia tälle lähdölle · Valmentaja {_esc(h.trainer_name or h.driver_name)}: {_esc(rel_txt)}</div>'
+            f'<div class="comment-rel">Ei tuoretta vihje- tai tallikommenttia tälle lähdölle · Valmentaja {_esc(h.trainer_name or h.driver_name)}: {_esc(rel_txt)}</div>'
             f'</div>'
         )
 
@@ -206,6 +206,11 @@ def _render_horse_row(h: HorseAnalysis, start_method: str) -> str:
     if h.is_odds_dropping:
         card_classes.append("is-dropping")
     share_text = _format_share_text(h)
+    tip_preview = (
+        f'<div class="horse-tip-line">💬 Vihje/Juoksu: {_esc(h.comment_summary)}</div>'
+        if h.comment_summary
+        else ""
+    )
 
     return f"""
     <div
@@ -225,6 +230,7 @@ def _render_horse_row(h: HorseAnalysis, start_method: str) -> str:
         <span class="col-badge">{badges_html}</span>
         <span class="col-pct">{_esc(share_text)}</span>
       </button>
+      {tip_preview}
       <div id="panel-{row_id}" class="accordion-panel" hidden>
         {_render_factor_rows(h)}
       </div>
@@ -866,6 +872,13 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     .horse-card.is-upset {{
       background: var(--upset-bg);
       border-left: 4px solid var(--upset-border);
+    }}
+    .horse-tip-line {{
+      padding: 0 1rem 0.55rem 3.7rem;
+      margin-top: -0.25rem;
+      font-size: 0.78rem;
+      color: #0f766e;
+      line-height: 1.35;
     }}
     .horse-card.scratched {{
       opacity: 0.55;

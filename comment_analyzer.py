@@ -17,6 +17,7 @@ try:
 except ImportError:  # pragma: no cover
     requests = None
 
+from data_fetcher import fetch_veikkaus_tips
 from models import RaceCard
 
 logger = logging.getLogger(__name__)
@@ -44,7 +45,7 @@ SCORE_LABELS: Dict[int, str] = {
 
 @dataclass
 class CommentAnalysis:
-    """Hevoskohtainen analysoitu talli-/ohjastajakommentti."""
+    """Hevoskohtainen analysoitu talli-/ohjastajakommentti tai vihje."""
 
     race_number: int
     program_number: int
@@ -54,6 +55,8 @@ class CommentAnalysis:
     summary: str
     score: int  # -2 .. +2
     source: str = "heuristic"  # "gemini", "heuristic", "demo"
+    running_signal: str = ""  # "positive", "negative" tai ""
+    running_impact: Optional[float] = None  # +0.12..+0.18 tai -0.18..-0.12
 
 
 def _strip_html(raw_text: str) -> str:
@@ -143,6 +146,56 @@ def _extract_horse_snippets_from_articles(
     return found
 
 
+POSITIVE_RUNNING_PHRASES: tuple[str, ...] = (
+    "jäi pussiin",
+    "pussissa",
+    "jämähti",
+    "vaille vapaata kiritilaa",
+    "voimia jäljellä",
+    "voimia jäi",
+    "voimia talteen",
+    "tilaa liian myöhään",
+    "terävä lopetus",
+    "terävästi",
+    "treenitietojen mukaan parantaa",
+    "treenitietojen mukaan parannusta",
+    "epäonninen juoksu",
+    "epäonnisesti",
+)
+
+NEGATIVE_RUNNING_PHRASES: tuple[str, ...] = (
+    "taipui keulasta",
+    "väsyi pahoin",
+    "ei vakuuttanut",
+    "väsyi lopussa",
+    "ei riittänyt",
+)
+
+
+def detect_running_comment_signal(text: str) -> tuple[str, Optional[float]]:
+    """
+    Tunnista juoksunkulkuun ja piilevään vireeseen viittaavat vihjefraasit.
+
+    Palauttaa (running_signal, running_impact), jossa vaikutus on:
+    - positiivinen: +0.12 .. +0.18
+    - negatiivinen: -0.18 .. -0.12
+    """
+    low = (text or "").lower()
+    if not low:
+        return "", None
+
+    pos_hits = sum(1 for phrase in POSITIVE_RUNNING_PHRASES if phrase in low)
+    neg_hits = sum(1 for phrase in NEGATIVE_RUNNING_PHRASES if phrase in low)
+
+    if pos_hits > neg_hits and pos_hits > 0:
+        impact = round(min(0.18, 0.14 + 0.03 * (pos_hits - 1)), 2)
+        return "positive", impact
+    if neg_hits > pos_hits and neg_hits > 0:
+        impact = round(max(-0.18, -0.14 - 0.03 * (neg_hits - 1)), 2)
+        return "negative", impact
+    return "", None
+
+
 def _heuristic_comment_analysis(
     race_number: int,
     program_number: int,
@@ -155,8 +208,8 @@ def _heuristic_comment_analysis(
     score = 0
 
     strong_pos = ("huippukunto", "haetaan voittoa", "erittäin vahva", "tähtää voittoon", "parhaassa kunnossa", "luottavainen")
-    mild_pos = ("hyvä viimeistely", "toiveikas", "nousukunto", "pirteä", "hyvältä tuntuu", "taistelee", "pärjää")
-    mild_neg = ("varovainen", "rahoille", "haetaan ehjää", "tasainen", "katsellaan", "nätillä ajolla")
+    mild_pos = ("hyvä viimeistely", "toiveikas", "nousukunto", "pirteä", "hyvältä tuntuu", "taistelee", "pärjää", "normaalia paremmat")
+    mild_neg = ("varovainen", "rahoille", "haetaan ehjää", "tasainen", "katsellaan", "nätillä ajolla", "normaalia heikommat")
     strong_neg = ("vaikeuksia", "keskenkuntoinen", "tauon jäljiltä kesken", "ongelmia", "ei parhaimmillaan", "laukkariski")
 
     if any(w in low for w in strong_pos):
@@ -168,9 +221,30 @@ def _heuristic_comment_analysis(
     elif any(w in low for w in mild_neg):
         score = -1
 
-    # Tiivistetään ensimmäiseen selkeään virkkeeseen
-    first_sentence = re.split(r"(?<=[.!?])\s+", raw_comment.strip())[0]
-    summary = first_sentence[:220] if first_sentence else raw_comment[:220]
+    running_signal, running_impact = detect_running_comment_signal(raw_comment)
+    if running_signal == "positive" and score == 0:
+        score = 1
+    elif running_signal == "negative" and score == 0:
+        score = -1
+
+    # Poimitaan tiivistelmään mieluiten se virke, jossa juoksunkulku-/vihjesignaali mainitaan.
+    # Vältetään pilkkomista suomen kielen järjestyslukujen ("3.", "22.11.") kohdalta.
+    sentences = [s.strip() for s in re.split(r"(?<!\d)(?<=[.!?])\s+", raw_comment.strip()) if s.strip()]
+    best_idx = 0
+    target_phrases = POSITIVE_RUNNING_PHRASES + NEGATIVE_RUNNING_PHRASES
+    for idx, sent in enumerate(sentences):
+        s_low = sent.lower()
+        if any(p in s_low for p in target_phrases):
+            best_idx = idx
+            break
+
+    if sentences:
+        picked = [sentences[best_idx]]
+        if len(picked[0]) < 85 and best_idx + 1 < len(sentences):
+            picked.append(sentences[best_idx + 1])
+        summary = " ".join(picked)[:200]
+    else:
+        summary = raw_comment.strip()[:200]
     return CommentAnalysis(
         race_number=race_number,
         program_number=program_number,
@@ -180,6 +254,8 @@ def _heuristic_comment_analysis(
         summary=summary,
         score=score,
         source="heuristic",
+        running_signal=running_signal,
+        running_impact=running_impact,
     )
 
 
@@ -190,17 +266,23 @@ def _call_gemini_batch(
 ) -> List[Dict[str, Any]]:
     """Kutsu Google Gemini API:a (gemini-2.5-flash) rakenteisella JSON-tulosteella."""
     prompt = (
-        "Olet suomalaisen raviurheilun asiantuntija. Analysoi alla olevat hevoskohtaiset tallikommentit ja ennakot.\n"
+        "Olet suomalaisen raviurheilun asiantuntija. Analysoi alla olevat hevoskohtaiset tallikommentit, "
+        "Toto-vihjetekstit ja edellisten juoksujen juoksuselostukset.\n"
+        "Tunnista erityisesti piilevät juoksunkulkusignaalit:\n"
+        '- POSITIIVISET (nostavat arviota): "jäi pussiin", "voimia jäljellä", "tilaa liian myöhään", '
+        '"terävä lopetus", "treenitietojen mukaan parantaa", "epäonninen juoksu".\n'
+        '- NEGATIIVISET (laskevat arviota): "taipui keulasta", "väsyi pahoin", "ei vakuuttanut".\n\n'
         "Palauta JSON-taulukko, jossa jokaiselle syötteen hevoselle on objekti kentillä:\n"
         '- "race_number": kokonaisluku\n'
         '- "program_number": kokonaisluku\n'
-        '- "summary": tiivistetty kommentti täsmälleen yhtenä selkeänä suomenkielisenä lauseena\n'
+        '- "summary": tiivistetty kommentti yhtenä ytimekkäänä suomenkielisenä lauseena (mainitse rata/juoksunkulku jos annettu, esim. "Jäi pussiin Bodenissa, parantaa")\n'
         '- "score": kokonaisluku asteikolla:\n'
-        "    -2 = vaikeuksia / keskenkuntoinen\n"
-        "    -1 = varovainen / rahasija tavoitteena\n"
+        "    -2 = vaikeuksia / keskenkuntoinen / taipui selvästi\n"
+        "    -1 = varovainen / rahasija tavoitteena / heikko viime juoksu\n"
         "     0 = neutraali\n"
-        "     1 = hyvä viimeistely / toiveikas\n"
-        "     2 = huippukunto / haetaan voittoa\n\n"
+        "     1 = hyvä viimeistely / toiveikas / piilevä vahva juoksu (pussissa, voimia jäi)\n"
+        "     2 = huippukunto / haetaan voittoa\n"
+        '- "running_signal": "positive", "negative" tai "none" riippuen siitä, löytyykö tekstistä piilevä juoksunkulkusignaali\n\n'
         f"Syötedata:\n{json.dumps(items, ensure_ascii=False)}"
     )
 
@@ -218,6 +300,7 @@ def _call_gemini_batch(
                         "program_number": {"type": "INTEGER"},
                         "summary": {"type": "STRING"},
                         "score": {"type": "INTEGER"},
+                        "running_signal": {"type": "STRING"},
                     },
                     "required": ["race_number", "program_number", "summary", "score"],
                 },
@@ -266,8 +349,21 @@ def analyze_card_comments(
             if not horse.scratched and getattr(horse, "raw_comment", ""):
                 raw_by_runner[(race.race_number, horse.program_number)] = horse.raw_comment
 
-    # 2. Julkiset suomalaiset ravi-RSS-syötteet ja ennakot
+    # 2. Veikkauksen Toto-vihjeet sekä julkiset suomalaiset ravi-RSS-syötteet
     if fetch_feeds:
+        if getattr(race_card, "source", "veikkaus") != "demo":
+            veikkaus_tips = fetch_veikkaus_tips(
+                date_str=race_card.date_str,
+                card_id=getattr(race_card, "card_id", None),
+                track_name=race_card.track_name,
+            )
+            for k, tip_txt in veikkaus_tips.items():
+                if k in raw_by_runner:
+                    if tip_txt not in raw_by_runner[k]:
+                        raw_by_runner[k] = f"{raw_by_runner[k]} | {tip_txt}".strip()
+                else:
+                    raw_by_runner[k] = tip_txt
+
         articles = _fetch_feed_articles()
         extracted = _extract_horse_snippets_from_articles(race_card, articles)
         for k, snippet in extracted.items():
@@ -311,16 +407,25 @@ def analyze_card_comments(
                     if key not in runner_lookup:
                         continue
                     h_name, t_name = runner_lookup[key]
+                    raw_txt = raw_by_runner.get(key, "")
+                    summary_txt = str(row["summary"]).strip()
                     clamped_score = max(-2, min(2, int(row["score"])))
+                    run_sig, run_imp = detect_running_comment_signal(f"{raw_txt} {summary_txt}")
+                    gem_sig = str(row.get("running_signal") or "").strip().lower()
+                    if not run_sig and gem_sig in {"positive", "negative"}:
+                        run_sig = gem_sig
+                        run_imp = 0.15 if gem_sig == "positive" else -0.15
                     results[key] = CommentAnalysis(
                         race_number=key[0],
                         program_number=key[1],
                         horse_name=h_name,
                         trainer_name=t_name,
-                        raw_comment=raw_by_runner.get(key, ""),
-                        summary=str(row["summary"]).strip(),
+                        raw_comment=raw_txt,
+                        summary=summary_txt,
                         score=clamped_score,
                         source="gemini",
+                        running_signal=run_sig,
+                        running_impact=run_imp,
                     )
             except Exception as exc:
                 logger.warning("Gemini-kommenttianalyysi epäonnistui (%s), käytetään varamallia.", exc)

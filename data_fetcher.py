@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import json
 import logging
 import re
@@ -30,6 +31,7 @@ from tracks import TrackProfile, resolve_track
 logger = logging.getLogger(__name__)
 
 VEIKKAUS_BASE = "https://www.veikkaus.fi/api/toto-info/v1"
+VEIKKAUS_TIPS_BASE = "https://cproxy.vlfi.veikkaus.fi/content/fi/toto/tips/date"
 OPEN_METEO_BASE = "https://api.open-meteo.com/v1/forecast"
 OPEN_METEO_ARCHIVE_BASE = "https://archive-api.open-meteo.com/v1/archive"
 
@@ -330,6 +332,130 @@ def _parse_short_meet_date(raw_short: Any, raw_iso: Any) -> str:
     return str(raw_iso or "")[:10]
 
 
+def _clean_tip_html(raw_html: str) -> str:
+    """Muunna Veikkauksen vihjetekstin HTML-kappaleet riveiksi."""
+    text = re.sub(r"</(?:p|div|li|h\d)>", "\n", raw_html or "", flags=re.I)
+    text = re.sub(r"<br\s*/?>", "\n", text, flags=re.I)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = html.unescape(text).replace("\xa0", " ")
+    lines = []
+    for line in text.splitlines():
+        cleaned = re.sub(r"\s+", " ", line).strip()
+        if cleaned:
+            lines.append(cleaned)
+    return "\n".join(lines)
+
+
+def parse_veikkaus_tips_payload(
+    payload: Any,
+    card_id: Optional[int] = None,
+    track_name: str = "",
+) -> Dict[tuple[int, int], str]:
+    """
+    Jäsennä Veikkauksen Toto-vihjerajapinnan (textTip / stableComment) vastaus
+    hevoskohtaisiksi vihjeteksteiksi {(race_number, program_number): text}.
+    """
+    if not isinstance(payload, list):
+        return {}
+
+    matched_items: List[Dict[str, Any]] = []
+    if card_id is not None:
+        matched_items = [
+            it for it in payload
+            if isinstance(it, dict) and str(it.get("cardId") or "") == str(card_id)
+        ]
+
+    if not matched_items and track_name:
+        norm_track = track_name.strip().lower()
+        track_aliases = {
+            "turku": ("turku", "metsämäki"),
+            "oulu": ("oulu", "äimärautio"),
+            "lahti": ("lahti", "jokimaa"),
+            "tampere": ("tampere", "teivo"),
+            "helsinki": ("helsinki", "vermo"),
+        }
+        needles = track_aliases.get(norm_track, (norm_track,))
+        matched_items = [
+            it for it in payload
+            if isinstance(it, dict)
+            and any(n in str(it.get("title") or "").lower() for n in needles)
+        ]
+
+    # Jos kortti täsmäsi, asetetaan rikassisältöiset tekstivihjeet ensin, tallikommentit perään
+    ordered_items = sorted(
+        matched_items,
+        key=lambda it: 0 if str(it.get("type") or "") == "textTip" else 1,
+    )
+
+    tips_by_runner: Dict[tuple[int, int], List[str]] = {}
+    runner_line_re = re.compile(
+        r"^[^\w\d]{0,5}\s*(\d{1,2})\s+([^:(]{2,}?)(?:\s*\([^)]*\))?\s*:\s*(.+)$"
+    )
+
+    for item in ordered_items:
+        item_type = str(item.get("type") or "")
+        for race_obj in item.get("races") or []:
+            if not isinstance(race_obj, dict):
+                continue
+            rnum_raw = race_obj.get("number")
+            if not rnum_raw:
+                continue
+            try:
+                race_num = int(rnum_raw)
+            except (TypeError, ValueError):
+                continue
+
+            cleaned_block = _clean_tip_html(str(race_obj.get("textTip") or ""))
+            for line in cleaned_block.splitlines():
+                m = runner_line_re.match(line)
+                if not m:
+                    continue
+                prog_no = int(m.group(1))
+                body = re.sub(r"\s+", " ", m.group(3)).strip()
+                if not body or body in {"-", "–", "—"} or len(body) < 4:
+                    continue
+                if "vain ranking" in body.lower():
+                    continue
+                if item_type == "stableComment":
+                    body = f"[Tallikommentti] {body}"
+                key = (race_num, prog_no)
+                bucket = tips_by_runner.setdefault(key, [])
+                if body not in bucket:
+                    bucket.append(body)
+
+    return {k: " ".join(v)[:1200] for k, v in tips_by_runner.items()}
+
+
+def fetch_veikkaus_tips(
+    date_str: str,
+    card_id: Optional[int] = None,
+    track_name: str = "",
+    timeout_sec: float = 10.0,
+) -> Dict[tuple[int, int], str]:
+    """Hae Veikkauksen julkiset Toto-vihjeet ja juoksukulkukommentit kyseiselle päivälle."""
+    url = f"{VEIKKAUS_TIPS_BASE}/{date_str}"
+    headers = {
+        "Accept": "application/json, text/plain, */*",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0",
+        "Origin": "https://vedot-icasino.veikkaus.fi",
+        "Referer": "https://vedot-icasino.veikkaus.fi/fi/toto/vihjeet",
+    }
+    try:
+        if requests is not None:
+            resp = requests.get(url, headers=headers, timeout=timeout_sec)
+            if resp.status_code != 200:
+                return {}
+            payload = resp.json()
+        else:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+        return parse_veikkaus_tips_payload(payload, card_id=card_id, track_name=track_name)
+    except Exception as exc:
+        logger.debug("Veikkauksen vihjetekstien haku ohitettiin (%s): %s", url, exc)
+        return {}
+
+
 class VeikkausTotoClient:
     """Asiakas Veikkauksen Toto-info v1 -rajapinnan lukemiseen."""
 
@@ -348,6 +474,20 @@ class VeikkausTotoClient:
         req = urllib.request.Request(url, headers=DEFAULT_HEADERS)
         with urllib.request.urlopen(req, timeout=self.timeout_sec) as resp:
             return json.loads(resp.read().decode("utf-8"))
+
+    def fetch_veikkaus_tips(
+        self,
+        date_str: str,
+        card_id: Optional[int] = None,
+        track_name: str = "",
+    ) -> Dict[tuple[int, int], str]:
+        """Hae Veikkauksen julkiset Toto-vihjetekstit ravipäivälle."""
+        return fetch_veikkaus_tips(
+            date_str=date_str,
+            card_id=card_id,
+            track_name=track_name,
+            timeout_sec=self.timeout_sec,
+        )
 
     def fetch_cards_for_date(self, date_str: str) -> List[Dict[str, Any]]:
         """Hae tietyn päivän ravitapahtumat."""
@@ -564,6 +704,25 @@ class VeikkausTotoClient:
             races = list(pool.map(_build_single_race, items_list))
         races.sort(key=lambda r: r.race_number)
 
+        card_int_id = int(card_id) if card_id is not None else None
+        tips_map = self.fetch_veikkaus_tips(
+            date_str=date_str,
+            card_id=card_int_id,
+            track_name=track_profile.name,
+        )
+        if tips_map:
+            for race_obj in races:
+                for runner in race_obj.runners:
+                    if runner.scratched:
+                        continue
+                    tip_txt = tips_map.get((race_obj.race_number, runner.program_number))
+                    if tip_txt:
+                        if runner.raw_comment:
+                            if tip_txt not in runner.raw_comment:
+                                runner.raw_comment = f"{runner.raw_comment} | {tip_txt}".strip()
+                        else:
+                            runner.raw_comment = tip_txt
+
         return RaceCard(
             date_str=date_str,
             track_name=track_profile.name,
@@ -571,7 +730,7 @@ class VeikkausTotoClient:
             weather=weather,
             races=races,
             source="veikkaus",
-            card_id=int(card_id) if card_id is not None else None,
+            card_id=card_int_id,
         )
 
     def _fetch_card_pools(self, card_id: Any) -> tuple[Dict[int, Dict[str, Any]], Dict[int, int], Dict[int, int]]:
