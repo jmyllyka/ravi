@@ -350,8 +350,8 @@ def _render_live_tracker_box(report: DailyReport) -> str:
         <div class="tracker-card tracker-user-card" id="tracker-user-bets">
           <div class="tracker-title">OMAT PELATUT KAKSARIT (Rastitetut)</div>
           <div class="tracker-metric" id="user-bets-summary">Rastitetut parit: <strong>0</strong> (ratkaistu 0) · Osumat: <strong>0</strong> (0.0 %)</div>
-          <div class="tracker-metric" id="user-bets-stake">Panos yht: <strong>0.0 yks.</strong> · Palautus: <strong>0.00 yks.</strong></div>
-          <div class="tracker-roi neu" id="user-bets-roi">Toteutunut ROI: <strong>–</strong></div>
+          <div class="tracker-metric" id="user-bets-stake">Panos yht: <strong>0,00 €</strong> · Palautus: <strong>0,00 €</strong></div>
+          <div class="tracker-roi neu" id="user-bets-roi">Toteutunut ROI: <strong>–</strong> · Nettotulos: <strong>0,00 €</strong></div>
         </div>
         <div class="tracker-card" id="tracker-system-bets">
           <div class="tracker-title">KAIKKI SUOSITUKSET (Järjestelmä)</div>
@@ -385,6 +385,7 @@ def _render_kaksari_item_html(
 ) -> str:
     pair_str = f"{r1}-{r2}"
     bet_key = f"{date_str}_{track_name}_L{race_num}_{pair_str}"
+    def_stake = 10 if tier_key == "strong" else 2
     return (
         f'<li class="kaksari-item">'
         f'<div class="kaksari-item-main">'
@@ -398,12 +399,14 @@ def _render_kaksari_item_html(
         f'<label class="bet-check-lbl">'
         f'<input type="checkbox" class="bet-played-cb" '
         f'data-bet-key="{_esc(bet_key)}" data-race="{race_num}" data-pair="{pair_str}" '
-        f'data-odds="{market_odds:.2f}" data-tier="{_esc(tier_key)}" '
+        f'data-odds="{market_odds:.2f}" data-tier="{_esc(tier_key)}" data-default-stake="{def_stake}" '
         f'onchange="onBetCheckboxToggle(this)" /> '
         f'<span>Pelattu</span></label>'
-        f'<label class="bet-stake-lbl">Panos: '
-        f'<input type="number" class="bet-stake-input" min="0.5" step="0.5" value="1" '
-        f'data-bet-key="{_esc(bet_key)}" onchange="onBetStakeChange(this)" />'
+        f'<label class="bet-stake-lbl">Panos €: '
+        f'<input type="number" class="bet-stake-input" min="0.5" step="0.5" value="" '
+        f'placeholder="{def_stake} €" title="Valinnainen panos euroina (oletus {def_stake} €)" '
+        f'data-bet-key="{_esc(bet_key)}" data-tier="{_esc(tier_key)}" data-default-stake="{def_stake}" '
+        f'onchange="onBetStakeChange(this)" />'
         f'</label>'
         f'</div>'
         f'</li>'
@@ -1741,6 +1744,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       }}
 
       const tierKey = (RAVI_CONFIG.races_meta || {{}})[String(raceNum)]?.kaksari_tier_key || "neutral";
+      const defStake = defaultStakeForTier(tierKey);
       const itemsHtml = top.map(p => {{
         const pairStr = `${{p.r1}}-${{p.r2}}`;
         const betKey = `${{RAVI_CONFIG.date_str}}_${{RAVI_CONFIG.track_name}}_L${{raceNum}}_${{pairStr}}`;
@@ -1757,10 +1761,12 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           `<label class="bet-check-lbl">` +
           `<input type="checkbox" class="bet-played-cb" data-bet-key="${{escHtml(betKey)}}" ` +
           `data-race="${{raceNum}}" data-pair="${{pairStr}}" data-odds="${{p.marketOdds.toFixed(2)}}" ` +
-          `data-tier="${{escHtml(tierKey)}}" onchange="onBetCheckboxToggle(this)" /> <span>Pelattu</span></label>` +
-          `<label class="bet-stake-lbl">Panos: ` +
-          `<input type="number" class="bet-stake-input" min="0.5" step="0.5" value="1" ` +
-          `data-bet-key="${{escHtml(betKey)}}" onchange="onBetStakeChange(this)" /></label>` +
+          `data-tier="${{escHtml(tierKey)}}" data-default-stake="${{defStake}}" onchange="onBetCheckboxToggle(this)" /> <span>Pelattu</span></label>` +
+          `<label class="bet-stake-lbl">Panos €: ` +
+          `<input type="number" class="bet-stake-input" min="0.5" step="0.5" value="" ` +
+          `placeholder="${{defStake}} €" title="Valinnainen panos euroina (oletus ${{defStake}} €)" ` +
+          `data-bet-key="${{escHtml(betKey)}}" data-tier="${{escHtml(tierKey)}}" data-default-stake="${{defStake}}" ` +
+          `onchange="onBetStakeChange(this)" /></label>` +
           `</div>` +
           `</li>`
         );
@@ -1772,6 +1778,20 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     const PLAYED_BETS_STORAGE_KEY = "raviavustaja_played_bets_v1";
     const runtimeSettledOutcomes = Object.assign({{}}, (RAVI_CONFIG.live_tracking || {{}}).settled_outcomes || {{}});
     let runtimeSystemStats = RAVI_CONFIG.live_tracking || {{}};
+
+    function defaultStakeForTier(tierKey) {{
+      return tierKey === "strong" ? 10.0 : 2.0;
+    }}
+
+    function formatEurSigned(val) {{
+      const num = Number(val || 0);
+      const sign = num >= 0 ? "+" : "-";
+      return `${{sign}}${{Math.abs(num).toFixed(2).replace(".", ",")}} €`;
+    }}
+
+    function formatEurPlain(val) {{
+      return `${{Number(val || 0).toFixed(2).replace(".", ",")}} €`;
+    }}
 
     function loadPlayedBetsMap() {{
       try {{
@@ -1796,17 +1816,22 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         const rec = betsMap[key];
         cb.checked = Boolean(rec && rec.checked);
         const stakeEl = document.querySelector(`.bet-stake-input[data-bet-key="${{CSS.escape(key)}}"]`);
-        if (stakeEl && rec && rec.stake) {{
-          stakeEl.value = String(rec.stake);
+        if (stakeEl) {{
+          stakeEl.value = (rec && rec.custom_stake && rec.stake) ? String(rec.stake) : "";
         }}
       }});
     }}
 
     function onBetCheckboxToggle(cbEl) {{
       const key = cbEl.dataset.betKey;
+      const tierKey = cbEl.dataset.tier || "neutral";
+      const defStake = defaultStakeForTier(tierKey);
       const betsMap = loadPlayedBetsMap();
       const stakeEl = document.querySelector(`.bet-stake-input[data-bet-key="${{CSS.escape(key)}}"]`);
-      const stakeVal = Math.max(0.5, parseFloat((stakeEl && stakeEl.value) || "1") || 1);
+      const rawStake = stakeEl ? stakeEl.value.trim() : "";
+      const parsedStake = rawStake !== "" ? parseFloat(rawStake) : NaN;
+      const hasCustom = !Number.isNaN(parsedStake) && parsedStake > 0;
+      const stakeVal = hasCustom ? parsedStake : defStake;
       if (cbEl.checked) {{
         const entry = {{
           key,
@@ -1816,7 +1841,8 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           pair: cbEl.dataset.pair || "",
           odds: parseFloat(cbEl.dataset.odds || "0") || 0,
           stake: stakeVal,
-          tier: cbEl.dataset.tier || "neutral",
+          custom_stake: hasCustom,
+          tier: tierKey,
           checked: true,
           saved_at: new Date().toISOString()
         }};
@@ -1832,11 +1858,18 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
 
     function onBetStakeChange(stakeEl) {{
       const key = stakeEl.dataset.betKey;
-      const stakeVal = Math.max(0.5, parseFloat(stakeEl.value || "1") || 1);
-      stakeEl.value = String(stakeVal);
+      const tierKey = stakeEl.dataset.tier || "neutral";
+      const defStake = defaultStakeForTier(tierKey);
+      const rawVal = stakeEl.value.trim();
+      const parsed = rawVal !== "" ? parseFloat(rawVal) : NaN;
+      const hasCustom = !Number.isNaN(parsed) && parsed > 0;
+      if (rawVal !== "" && !hasCustom) {{
+        stakeEl.value = "";
+      }}
       const betsMap = loadPlayedBetsMap();
       if (betsMap[key]) {{
-        betsMap[key].stake = stakeVal;
+        betsMap[key].stake = hasCustom ? parsed : defStake;
+        betsMap[key].custom_stake = hasCustom;
         savePlayedBetsMap(betsMap);
         try {{ localStorage.setItem(key, JSON.stringify(betsMap[key])); }} catch (_) {{}}
         updateLiveTrackerUI();
@@ -1854,7 +1887,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       let totalReturn = 0.0;
 
       for (const b of played) {{
-        const stake = Number(b.stake || 1) || 1;
+        const stake = Number(b.stake || defaultStakeForTier(b.tier || "neutral")) || 2.0;
         totalStake += stake;
         const raceKey = `${{b.date}}_${{b.track}}_L${{b.race_number}}`;
         const out = runtimeSettledOutcomes[raceKey];
@@ -1870,6 +1903,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
 
       const hitPct = resolvedBets > 0 ? (wins / resolvedBets * 100.0) : 0.0;
       const roiPct = resolvedStake > 0 ? ((totalReturn - resolvedStake) / resolvedStake * 100.0) : null;
+      const netEur = totalReturn - resolvedStake;
       const sumEl = document.getElementById("user-bets-summary");
       const stkEl = document.getElementById("user-bets-stake");
       const roiEl = document.getElementById("user-bets-roi");
@@ -1877,15 +1911,15 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         sumEl.innerHTML = `Rastitetut parit: <strong>${{totalBets}}</strong> (ratkaistu ${{resolvedBets}}) · Osumat: <strong>${{wins}}</strong> (${{hitPct.toFixed(1)}} %)`;
       }}
       if (stkEl) {{
-        stkEl.innerHTML = `Panos yht: <strong>${{totalStake.toFixed(1)}} yks.</strong> (ratkaistu ${{resolvedStake.toFixed(1)}}) · Palautus: <strong>${{totalReturn.toFixed(2)}} yks.</strong>`;
+        stkEl.innerHTML = `Panos yht: <strong>${{formatEurPlain(totalStake)}}</strong> (ratkaistu ${{formatEurPlain(resolvedStake)}}) · Palautus: <strong>${{formatEurPlain(totalReturn)}}</strong>`;
       }}
       if (roiEl) {{
         if (roiPct === null) {{
           roiEl.className = "tracker-roi neu";
-          roiEl.innerHTML = "Toteutunut ROI: <strong>–</strong>";
+          roiEl.innerHTML = `Toteutunut ROI: <strong>–</strong> · Nettotulos: <strong>0,00 €</strong>`;
         }} else {{
           roiEl.className = `tracker-roi ${{roiPct >= 0 ? "pos" : "neg"}}`;
-          roiEl.innerHTML = `Toteutunut ROI: <strong>${{roiPct >= 0 ? "+" : ""}}${{roiPct.toFixed(1)}} %</strong>`;
+          roiEl.innerHTML = `Toteutunut ROI: <strong>${{roiPct >= 0 ? "+" : ""}}${{roiPct.toFixed(1)}} %</strong> · Nettotulos: <strong>${{formatEurSigned(netEur)}}</strong>`;
         }}
       }}
     }}
