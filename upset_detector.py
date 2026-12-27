@@ -56,8 +56,14 @@ def classify_v_game_runners(race_analyses: List[RaceAnalysis]) -> None:
                 h.v_tag_label = "⚠️ YLIPELATTU SUOSIKKI"
 
 
-def build_v_game_system(race_analyses: List[RaceAnalysis]) -> Optional[VGameSystem]:
-    """Muodosta päivän pää-V-peliin ehdotettu systeemirunko (1–2 varmaa + 2–5 merkkiä muille kohteille)."""
+def build_v_game_system(race_analyses: List[RaceAnalysis], max_total_rows: int = 160) -> Optional[VGameSystem]:
+    """
+    Muodosta päivän pää-V-peliin ehdotettu systeemirunko:
+    - Jos >= 35 % varmoja löytyy: 1–2 varmaa + 2–4 merkkiä muihin kohteisiin.
+    - Jos >= 35 % varmaa ei löydy: valitse korkeimman positiivisen edun kärkihevonen (>= 24 %)
+      "🔑 Tukipilari / Ideavarma" -lähdöksi (1–2 merkkiä) ja rajoita muut kohteet 2–4 merkkiin.
+    - Rajoita kokonaisrivimäärä aina järkevälle tasolle (<= max_total_rows, oletus 160).
+    """
     classify_v_game_runners(race_analyses)
 
     by_pool: Dict[str, List[RaceAnalysis]] = {}
@@ -77,6 +83,7 @@ def build_v_game_system(race_analyses: List[RaceAnalysis]) -> Optional[VGameSyst
     max_bankers = 1 if len(pool_races) <= 4 else 2
 
     banker_candidates: List[Tuple[float, int, HorseAnalysis]] = []
+    pillar_candidates: List[Tuple[float, int, HorseAnalysis]] = []
     idea_candidates: List[Tuple[float, HorseAnalysis]] = []
     overbet_candidates: List[Tuple[float, HorseAnalysis]] = []
 
@@ -85,12 +92,15 @@ def build_v_game_system(race_analyses: List[RaceAnalysis]) -> Optional[VGameSyst
             if h.scratched:
                 continue
             v_pct = h.toto_pool_pct if h.toto_pool_pct is not None else h.betting_share_pct
+            edge = h.forecast_pct - v_pct
             if h.is_v_banker:
-                score = h.forecast_pct + max(0.0, h.forecast_pct - v_pct) * 0.4
+                score = h.forecast_pct + max(0.0, edge) * 0.4
                 banker_candidates.append((score, ra.race.race_number, h))
+            elif not h.is_v_overbet and h.forecast_pct >= 24.0 and edge > 0.0:
+                pillar_candidates.append((edge + h.forecast_pct * 0.25, ra.race.race_number, h))
             if h.is_v_idea:
                 ratio = h.forecast_pct / max(0.5, v_pct)
-                idea_candidates.append((ratio * 10.0 + (h.forecast_pct - v_pct), h))
+                idea_candidates.append((ratio * 10.0 + edge, h))
             if h.is_v_overbet:
                 overbet_candidates.append((v_pct - h.forecast_pct, h))
 
@@ -102,7 +112,25 @@ def build_v_game_system(race_analyses: List[RaceAnalysis]) -> Optional[VGameSyst
             if len(banker_race_nums) >= max_bankers:
                 break
 
-    legs: List[VGameLeg] = []
+    pillar_race_nums: Dict[int, HorseAnalysis] = {}
+    if not banker_race_nums:
+        if not pillar_candidates:
+            # Varamalli: korkein >= 24 % ennuste (ei ylipelattu) vaikkei v_pct-etua olisi suurta
+            for ra in pool_races:
+                for h in ra.analyses:
+                    if not h.scratched and not h.is_v_overbet and h.forecast_pct >= 24.0:
+                        v_pct = h.toto_pool_pct if h.toto_pool_pct is not None else h.betting_share_pct
+                        pillar_candidates.append(((h.forecast_pct - v_pct) + h.forecast_pct * 0.25, ra.race.race_number, h))
+        pillar_candidates.sort(key=lambda x: x[0], reverse=True)
+        if pillar_candidates:
+            _, prnum, ph = pillar_candidates[0]
+            pillar_race_nums[prnum] = ph
+
+    max_leg_marks = 4
+    leg_scored_lists: List[List[HorseAnalysis]] = []
+    leg_picks: List[List[HorseAnalysis]] = []
+    leg_meta: List[Tuple[int, int, List[HorseAnalysis], bool, bool]] = []  # (idx, rnum, active, is_banker, is_pillar)
+
     for idx, ra in enumerate(pool_races, start=1):
         active = [h for h in ra.analyses if not h.scratched and h.forecast_pct > 0]
         if not active:
@@ -110,42 +138,76 @@ def build_v_game_system(race_analyses: List[RaceAnalysis]) -> Optional[VGameSyst
         rnum = ra.race.race_number
         if rnum in banker_race_nums:
             bh = banker_race_nums[rnum]
-            legs.append(
-                VGameLeg(
-                    leg_number=idx,
-                    race_number=rnum,
-                    pool_name=primary_pool,
-                    selections=[bh.program_number],
-                    banker_nums=[bh.program_number],
-                    idea_nums=[h.program_number for h in active if h.is_v_idea],
-                    overbet_nums=[h.program_number for h in active if h.is_v_overbet],
-                    is_banker_leg=True,
-                    runner_labels=[f"#{bh.program_number} {bh.horse_name} 🔒"],
-                )
-            )
+            leg_scored_lists.append([bh])
+            leg_picks.append([bh])
+            leg_meta.append((idx, rnum, active, True, False))
             continue
 
-        # Muut kohteet: 2–5 merkkiä (priorisoidaan korkea ennuste-% + ideamerkit, vältetään ylipelattuja)
+        if rnum in pillar_race_nums:
+            ph = pillar_race_nums[rnum]
+            rest = sorted([h for h in active if h.program_number != ph.program_number], key=lambda h: h.forecast_pct, reverse=True)
+            p_limit = 1 if (ph.forecast_pct >= 29.0 or len(pool_races) >= 6 or not rest) else 2
+            picked_p = [ph] + (rest[:1] if p_limit == 2 else [])
+            leg_scored_lists.append([ph] + rest)
+            leg_picks.append(picked_p)
+            leg_meta.append((idx, rnum, active, False, True))
+            continue
+
         scored = []
         for h in active:
             pri = h.forecast_pct + (8.0 if h.is_v_idea else 0.0) - (10.0 if h.is_v_overbet else 0.0)
             scored.append((pri, h))
         scored.sort(key=lambda x: x[0], reverse=True)
+        ordered_active = [x[1] for x in scored]
 
         picked: List[HorseAnalysis] = []
         cum_pct = 0.0
-        for _, h in scored:
+        for h in ordered_active:
             picked.append(h)
             cum_pct += h.forecast_pct
-            if len(picked) >= 2 and (cum_pct >= 84.0 or len(picked) >= 5):
+            if len(picked) >= 2 and (cum_pct >= 78.0 or len(picked) >= max_leg_marks):
                 break
-        if len(picked) < 2 and len(scored) >= 2:
-            picked = [x[1] for x in scored[:2]]
+        if len(picked) < 2 and len(ordered_active) >= 2:
+            picked = ordered_active[:2]
 
-        picked.sort(key=lambda h: h.program_number)
+        leg_scored_lists.append(ordered_active)
+        leg_picks.append(picked)
+        leg_meta.append((idx, rnum, active, False, False))
+
+    # Varmista ettei kokonaisrivimäärä koskaan ylitä max_total_rows (esim. 160)
+    while leg_picks and math.prod(len(p) for p in leg_picks) > max_total_rows:
+        trim_idx: Optional[int] = None
+        trim_score = float("inf")
+        for i, picked in enumerate(leg_picks):
+            _, _, _, is_banker, is_pillar = leg_meta[i]
+            min_len = 1 if (is_banker or is_pillar) else 2
+            if len(picked) <= min_len:
+                continue
+            # Karsitaan ensin siitä kohteesta, jossa viimeisen merkin todennäköisyys on pienin
+            drop_pct = picked[-1].forecast_pct
+            if drop_pct < trim_score:
+                trim_score = drop_pct
+                trim_idx = i
+        if trim_idx is None:
+            break
+        leg_picks[trim_idx].pop()
+
+    legs: List[VGameLeg] = []
+    for i, picked in enumerate(leg_picks):
+        idx, rnum, active, is_banker, is_pillar = leg_meta[i]
+        sorted_p = sorted(picked, key=lambda h: h.program_number)
         labels = []
-        for h in picked:
-            tag = " 💎" if h.is_v_idea else (" ⚠️" if h.is_v_overbet else "")
+        for h in sorted_p:
+            if is_banker and h.program_number == banker_race_nums[rnum].program_number:
+                tag = " 🔒"
+            elif is_pillar and h.program_number == pillar_race_nums[rnum].program_number:
+                tag = " 🔑"
+            elif h.is_v_idea:
+                tag = " 💎"
+            elif h.is_v_overbet:
+                tag = " ⚠️"
+            else:
+                tag = ""
             labels.append(f"#{h.program_number} {h.horse_name}{tag}")
 
         legs.append(
@@ -153,11 +215,11 @@ def build_v_game_system(race_analyses: List[RaceAnalysis]) -> Optional[VGameSyst
                 leg_number=idx,
                 race_number=rnum,
                 pool_name=primary_pool,
-                selections=[h.program_number for h in picked],
+                selections=[h.program_number for h in sorted_p],
                 banker_nums=[h.program_number for h in active if h.is_v_banker],
                 idea_nums=[h.program_number for h in active if h.is_v_idea],
                 overbet_nums=[h.program_number for h in active if h.is_v_overbet],
-                is_banker_leg=False,
+                is_banker_leg=(is_banker or is_pillar),
                 runner_labels=labels,
             )
         )
@@ -165,6 +227,11 @@ def build_v_game_system(race_analyses: List[RaceAnalysis]) -> Optional[VGameSyst
     total_rows = math.prod(len(leg.selections) for leg in legs) if legs else 0
     idea_candidates.sort(key=lambda x: x[0], reverse=True)
     overbet_candidates.sort(key=lambda x: x[0], reverse=True)
+    best_banker_obj: Optional[HorseAnalysis] = None
+    if banker_candidates:
+        best_banker_obj = banker_candidates[0][2]
+    elif pillar_candidates:
+        best_banker_obj = pillar_candidates[0][2]
 
     t75_only7_mode: Optional[bool] = None
     t75_tip = ""
@@ -188,7 +255,7 @@ def build_v_game_system(race_analyses: List[RaceAnalysis]) -> Optional[VGameSyst
         pool_name=primary_pool,
         legs=legs,
         total_rows=total_rows,
-        best_banker=banker_candidates[0][2] if banker_candidates else None,
+        best_banker=best_banker_obj,
         best_idea=idea_candidates[0][1] if idea_candidates else None,
         top_overbet=overbet_candidates[0][1] if overbet_candidates else None,
         t75_only7_mode=t75_only7_mode,

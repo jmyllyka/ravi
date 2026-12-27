@@ -242,8 +242,9 @@ def _render_v_system_box(report: DailyReport) -> str:
     if v_sys.best_banker:
         bh = v_sys.best_banker
         bv = bh.toto_pool_pct if bh.toto_pool_pct is not None else bh.betting_share_pct
+        b_label = "🔒 Paras varma" if bh.is_v_banker else "🔑 Tukipilari / Ideavarma"
         highlights.append(
-            f'<span class="v-hl-chip v-hl-banker">🔒 Paras varma: L{bh.race_number} #{bh.program_number} {_esc(bh.horse_name)} ({bh.forecast_pct:.0f}% vs {bv:.0f}%)</span>'
+            f'<span class="v-hl-chip v-hl-banker">{b_label}: L{bh.race_number} #{bh.program_number} {_esc(bh.horse_name)} ({bh.forecast_pct:.0f}% vs {bv:.0f}%)</span>'
         )
     if v_sys.best_idea:
         ih = v_sys.best_idea
@@ -261,7 +262,7 @@ def _render_v_system_box(report: DailyReport) -> str:
     legs_html = "\n".join(
         f'<div class="v-leg-card{" is-banker" if leg.is_banker_leg else ""}">'
         f'<div class="v-leg-head"><span>Kohde {leg.leg_number} (L{leg.race_number})</span>'
-        f'<span class="v-leg-cnt">{ "VARMA" if leg.is_banker_leg else f"{len(leg.selections)} merkkiä" }</span></div>'
+        f'<span class="v-leg-cnt">{ ("VARMA" if leg.banker_nums else "TUKIPILARI") if leg.is_banker_leg else f"{len(leg.selections)} merkkiä" }</span></div>'
         f'<div class="v-leg-picks">{", ".join(_esc(lbl) for lbl in leg.runner_labels)}</div>'
         f'</div>'
         for leg in v_sys.legs
@@ -279,7 +280,7 @@ def _render_v_system_box(report: DailyReport) -> str:
       <div class="v-system-head">
         <div>
           <span class="v-pool-title">Ehdotettu V-pelirunko ({_esc(v_sys.pool_name)})</span>
-          <span class="v-system-sub">1–2 varmaa + 2–5 merkkiä muissa kohteissa</span>
+          <span class="v-system-sub">1–2 varmaa/tukipilaria + 2–4 merkkiä (max 160 riviä)</span>
         </div>
         <span id="v-system-rows" class="v-rows-pill">Kokonaisrivimäärä: {v_sys.total_rows} riviä</span>
       </div>
@@ -2139,7 +2140,9 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
 
       const legRaces = [...primaryPool.races].sort((a, b) => a - b);
       const maxBankers = legRaces.length <= 4 ? 1 : 2;
+      const maxTotalRows = 160;
       const bankerCandidates = [];
+      const pillarCandidates = [];
       const ideaCandidates = [];
       const overbetCandidates = [];
       const activeByRace = {{}};
@@ -2152,6 +2155,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           const forecast = parseFloat(c.dataset.forecast || "0");
           if (forecast <= 0) continue;
           const vPct = parseFloat(c.dataset.vPct || c.dataset.marketPct || "0");
+          const edge = forecast - vPct;
           const isBanker = forecast >= 35.0 && forecast >= vPct * 0.90;
           const isOverbet = vPct >= 40.0 && (vPct - forecast) >= 12.0;
           const isIdea = vPct > 0.0 && forecast >= 14.0 && forecast >= vPct * 1.60;
@@ -2167,8 +2171,9 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
             isIdea,
           }};
           active.push(obj);
-          if (isBanker) bankerCandidates.push({{ score: forecast + Math.max(0, forecast - vPct) * 0.4, h: obj }});
-          if (isIdea) ideaCandidates.push({{ score: (forecast / Math.max(0.5, vPct)) * 10 + (forecast - vPct), h: obj }});
+          if (isBanker) bankerCandidates.push({{ score: forecast + Math.max(0, edge) * 0.4, h: obj }});
+          else if (!isOverbet && forecast >= 24.0 && edge > 0.0) pillarCandidates.push({{ score: edge + forecast * 0.25, h: obj }});
+          if (isIdea) ideaCandidates.push({{ score: (forecast / Math.max(0.5, vPct)) * 10 + edge, h: obj }});
           if (isOverbet) overbetCandidates.push({{ score: vPct - forecast, h: obj }});
         }}
         activeByRace[rn] = active;
@@ -2183,17 +2188,39 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         }}
       }}
 
-      let totalRows = 1;
-      const legsHtml = legRaces.map((rn, idx) => {{
+      const pillarMap = {{}};
+      if (Object.keys(bankerMap).length === 0) {{
+        if (!pillarCandidates.length) {{
+          for (const rn of legRaces) {{
+            for (const h of activeByRace[rn] || []) {{
+              if (!h.isOverbet && h.forecast >= 24.0) {{
+                pillarCandidates.push({{ score: (h.forecast - h.vPct) + h.forecast * 0.25, h }});
+              }}
+            }}
+          }}
+        }}
+        pillarCandidates.sort((a, b) => b.score - a.score);
+        if (pillarCandidates.length) {{
+          pillarMap[pillarCandidates[0].h.raceNum] = pillarCandidates[0].h;
+        }}
+      }}
+
+      const legModels = [];
+      for (let idx = 0; idx < legRaces.length; idx++) {{
+        const rn = legRaces[idx];
         const active = activeByRace[rn] || [];
-        if (!active.length) return "";
+        if (!active.length) continue;
         if (bankerMap[rn]) {{
-          const bh = bankerMap[rn];
-          return (
-            `<div class="v-leg-card is-banker">` +
-            `<div class="v-leg-head"><span>Kohde ${{idx + 1}} (L${{rn}})</span><span class="v-leg-cnt">VARMA</span></div>` +
-            `<div class="v-leg-picks">#${{bh.num}} ${{escHtml(bh.name)}} 🔒</div></div>`
-          );
+          legModels.push({{ idx, rn, picked: [bankerMap[rn]], isBanker: true, isPillar: false }});
+          continue;
+        }}
+        if (pillarMap[rn]) {{
+          const ph = pillarMap[rn];
+          const rest = active.filter(h => h.num !== ph.num).sort((a, b) => b.forecast - a.forecast);
+          const pLimit = (ph.forecast >= 29.0 || legRaces.length >= 6 || !rest.length) ? 1 : 2;
+          const pickedP = pLimit === 2 ? [ph, rest[0]] : [ph];
+          legModels.push({{ idx, rn, picked: pickedP, isBanker: false, isPillar: true }});
+          continue;
         }}
         const scored = active.map(h => ({{
           pri: h.forecast + (h.isIdea ? 8.0 : 0.0) - (h.isOverbet ? 10.0 : 0.0),
@@ -2204,17 +2231,48 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         for (const item of scored) {{
           picked.push(item.h);
           cum += item.h.forecast;
-          if (picked.length >= 2 && (cum >= 84.0 || picked.length >= 5)) break;
+          if (picked.length >= 2 && (cum >= 78.0 || picked.length >= 4)) break;
         }}
-        picked.sort((a, b) => a.num - b.num);
-        totalRows *= Math.max(1, picked.length);
-        const labels = picked.map(h => {{
-          const tag = h.isIdea ? " 💎" : (h.isOverbet ? " ⚠️" : "");
+        if (picked.length < 2 && scored.length >= 2) {{
+          picked.length = 0;
+          picked.push(scored[0].h, scored[1].h);
+        }}
+        legModels.push({{ idx, rn, picked, isBanker: false, isPillar: false }});
+      }}
+
+      while (legModels.length && legModels.reduce((acc, m) => acc * Math.max(1, m.picked.length), 1) > maxTotalRows) {{
+        let trimTarget = null;
+        let minLastPct = Infinity;
+        for (const m of legModels) {{
+          const minLen = (m.isBanker || m.isPillar) ? 1 : 2;
+          if (m.picked.length <= minLen) continue;
+          const lastPct = m.picked[m.picked.length - 1].forecast;
+          if (lastPct < minLastPct) {{
+            minLastPct = lastPct;
+            trimTarget = m;
+          }}
+        }}
+        if (!trimTarget) break;
+        trimTarget.picked.pop();
+      }}
+
+      let totalRows = 1;
+      const legsHtml = legModels.map(m => {{
+        const sortedP = [...m.picked].sort((a, b) => a.num - b.num);
+        totalRows *= Math.max(1, sortedP.length);
+        const labels = sortedP.map(h => {{
+          let tag = "";
+          if (m.isBanker && bankerMap[m.rn] && h.num === bankerMap[m.rn].num) tag = " 🔒";
+          else if (m.isPillar && pillarMap[m.rn] && h.num === pillarMap[m.rn].num) tag = " 🔑";
+          else if (h.isIdea) tag = " 💎";
+          else if (h.isOverbet) tag = " ⚠️";
           return `#${{h.num}} ${{escHtml(h.name)}}${{tag}}`;
         }});
+        const cls = (m.isBanker || m.isPillar) ? "v-leg-card is-banker" : "v-leg-card";
+        const cntTxt = m.isBanker ? "VARMA" : (m.isPillar ? "TUKIPILARI" : `${{sortedP.length}} merkkiä`);
         return (
-          `<div class="v-leg-card">` +
-          `<div class="v-leg-head"><span>Kohde ${{idx + 1}} (L${{rn}})</span><span class="v-leg-cnt">${{picked.length}} merkkiä</span></div>` +
+          `<div class="${{cls}}">` +
+          `<div class="v-leg-head"><span>Kohde ${{m.idx + 1}} (L${{m.rn}})</span><span class="v-leg-cnt">${{cntTxt}}</span></div>` +
           `<div class="v-leg-picks">${{labels.join(", ")}}</div></div>`
         );
       }}).join("");
@@ -2250,6 +2308,9 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         if (bankerCandidates.length) {{
           const bh = bankerCandidates[0].h;
           chips.push(`<span class="v-hl-chip v-hl-banker">🔒 Paras varma: L${{bh.raceNum}} #${{bh.num}} ${{escHtml(bh.name)}} (${{bh.forecast.toFixed(0)}}% vs ${{bh.vPct.toFixed(0)}}%)</span>`);
+        }} else if (pillarCandidates.length) {{
+          const ph = pillarCandidates[0].h;
+          chips.push(`<span class="v-hl-chip v-hl-banker">🔑 Tukipilari / Ideavarma: L${{ph.raceNum}} #${{ph.num}} ${{escHtml(ph.name)}} (${{ph.forecast.toFixed(0)}}% vs ${{ph.vPct.toFixed(0)}}%)</span>`);
         }}
         if (ideaCandidates.length) {{
           const ih = ideaCandidates[0].h;

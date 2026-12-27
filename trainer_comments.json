@@ -7824,6 +7824,22 @@
       "placement": 2,
       "top2_hit": true,
       "top3_hit": true
+    },
+    {
+      "date": "2026-12-28",
+      "track": "Metsämäki",
+      "race_number": 1,
+      "race_id": 3477753403,
+      "program_number": 5,
+      "horse": "Emmin",
+      "trainer": "Jyrki Filatoff",
+      "score": 0,
+      "summary": "Teivo Grand Prix’n osallistujat selvillä.",
+      "source": "heuristic",
+      "evaluated": false,
+      "placement": null,
+      "top2_hit": null,
+      "top3_hit": null
     }
   ]
 }

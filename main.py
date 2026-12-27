@@ -7,7 +7,7 @@ import json
 import logging
 import os
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -452,6 +452,51 @@ def _update_predictions_history(
     return out_data
 
 
+def _select_active_race_card(
+    client: VeikkausTotoClient,
+    target_date: Optional[str],
+    track_name: Optional[str],
+) -> tuple[Optional[Any], str]:
+    """
+    Hae ensisijaisesti pyydetyn tai kuluvan päivän ravikortti.
+    Jos target_date on automaattinen (None) ja kuluvan päivän kaikki lähdöt ovat jo päättyneet,
+    siirrytään automaattisesti seuraavan päivän ravikorttiin, jos se on jo julkaistu.
+    """
+    finished_statuses = {"OFFICIAL", "FINISHED", "CLOSED", "RESULTS", "CANCELLED"}
+    today_dt = date.today()
+    date_str = target_date or today_dt.isoformat()
+
+    logger.info("Haetaan päivän ravikortti Veikkauksen rajapinnasta (%s)...", date_str)
+    race_card = None
+    try:
+        race_card = client.fetch_race_card(target_date=date_str, preferred_track=track_name)
+    except Exception as exc:
+        logger.warning("Veikkaus-haku epäonnistui (%s): %s", date_str, exc)
+
+    if target_date is None:
+        all_finished = (
+            race_card is None
+            or not race_card.races
+            or all(str(r.race_status or "").upper() in finished_statuses for r in race_card.races)
+        )
+        if all_finished:
+            tomorrow_str = (today_dt + timedelta(days=1)).isoformat()
+            try:
+                tomorrow_card = client.fetch_race_card(target_date=tomorrow_str, preferred_track=track_name)
+                if tomorrow_card and tomorrow_card.races:
+                    logger.info(
+                        "Kuluvan päivän (%s) kaikki lähdöt ovat päättyneet – siirrytään huomisen ravikorttiin (%s %s).",
+                        date_str,
+                        tomorrow_card.track_name,
+                        tomorrow_str,
+                    )
+                    return tomorrow_card, tomorrow_str
+            except Exception as exc:
+                logger.debug("Huomisen ravikorttia (%s) ei vielä saatavilla: %s", tomorrow_str, exc)
+
+    return race_card, date_str
+
+
 def run_pipeline(
     target_date: Optional[str] = None,
     track_name: Optional[str] = None,
@@ -475,13 +520,8 @@ def run_pipeline(
         logger.info("Käytetään demoravikorttia (%s, %s).", track_name or "Vermo", date_str)
         race_card = build_demo_race_card(target_date=date_str, track_name=track_name or "Vermo")
     else:
-        logger.info("Haetaan päivän ravikortti Veikkauksen rajapinnasta (%s)...", date_str)
         client = VeikkausTotoClient()
-        try:
-            race_card = client.fetch_race_card(target_date=date_str, preferred_track=track_name)
-        except Exception as exc:
-            logger.warning("Veikkaus-haku epäonnistui: %s", exc)
-            race_card = None
+        race_card, date_str = _select_active_race_card(client, target_date=target_date, track_name=track_name)
 
         if race_card is None:
             if not allow_demo_fallback:

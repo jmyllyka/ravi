@@ -46,7 +46,12 @@ from data_fetcher import (  # noqa: E402
     estimate_track_condition,
 )
 from mailer import send_summary_email  # noqa: E402
-from main import _apply_opening_odds, _update_predictions_history, compute_live_tracking_stats  # noqa: E402
+from main import (  # noqa: E402
+    _apply_opening_odds,
+    _select_active_race_card,
+    _update_predictions_history,
+    compute_live_tracking_stats,
+)
 from models import DriverStats, HorseAnalysis, HorseEntry, PastStart, Race, RaceAnalysis, RaceCard, WeatherInfo  # noqa: E402
 from upset_detector import build_daily_report, build_v_game_system, detect_upsets  # noqa: E402
 from web_generator import generate_web_report  # noqa: E402
@@ -828,6 +833,60 @@ class TestRaviavustaja(unittest.TestCase):
         self.assertIn("KAIKKI VOITTOLUOKAT (7, 6 ja 5 oikein)", rep_hard.v_game_system.t75_tip)
         mail_neutral = send_summary_email(rep_hard, dry_run=True)
         self.assertEqual(mail_neutral.subject, "Raviraportti (Teivo 2026-12-27): Ei huippukohteita tänään")
+
+    def test_v_pillar_banker_row_cap_and_next_day_rollover(self) -> None:
+        w = WeatherInfo("Oulu", 65.0, 25.4, 2.0, 1.0, 2.0, 2.0, 0.0, 3.0, "Pouta", "kostea", "Kostea")
+        # Luodaan 7-kohteinen Toto75 ilman >=35 % supervarmaa, mutta yhdessä kohteessa 28 % Tukipilari (pelattu 16 %)
+        races = []
+        analyses = []
+        for idx in range(1, 8):
+            r = Race(idx, "Lämminveriset", "15:00", 2100, "auto", 3000, "Oulu", [], toto_pool_name="Toto75", toto_pool_id=755)
+            if idx == 3:
+                ha = [
+                    HorseAnalysis(idx, 1, "Pilaritähti", "Kuski A", 1, 2100, 0, 16.0, 5.5, 0.8, 28.0, toto_pool_name="Toto75", toto_pool_pct=16.0),
+                    HorseAnalysis(idx, 2, "Kakkoshevonen", "Kuski B", 2, 2100, 0, 24.0, 4.0, 0.4, 20.0, toto_pool_name="Toto75", toto_pool_pct=24.0),
+                    HorseAnalysis(idx, 3, "Kolmas", "Kuski C", 3, 2100, 0, 20.0, 5.0, 0.2, 18.0, toto_pool_name="Toto75", toto_pool_pct=20.0),
+                    HorseAnalysis(idx, 4, "Neljäs", "Kuski D", 4, 2100, 0, 20.0, 5.0, 0.1, 17.0, toto_pool_name="Toto75", toto_pool_pct=20.0),
+                    HorseAnalysis(idx, 5, "Viides", "Kuski E", 5, 2100, 0, 20.0, 5.0, 0.1, 17.0, toto_pool_name="Toto75", toto_pool_pct=20.0),
+                ]
+            else:
+                ha = [
+                    HorseAnalysis(idx, i, f"Hev {idx}-{i}", "Kuski", i, 2100, 0, 16.6, 6.0, 0.3, 20.0 if i <= 4 else 10.0, toto_pool_name="Toto75", toto_pool_pct=16.6)
+                    for i in range(1, 7)
+                ]
+            races.append(r)
+            analyses.append(RaceAnalysis(r, ha))
+
+        v_sys = build_v_game_system(analyses, max_total_rows=160)
+        assert v_sys is not None
+        self.assertLessEqual(v_sys.total_rows, 160)
+        self.assertIsNotNone(v_sys.best_banker)
+        assert v_sys.best_banker is not None
+        self.assertEqual(v_sys.best_banker.horse_name, "Pilaritähti")
+        pillar_leg = next(leg for leg in v_sys.legs if leg.race_number == 3)
+        self.assertTrue(pillar_leg.is_banker_leg)
+        self.assertLessEqual(len(pillar_leg.selections), 2)
+        self.assertTrue(any("🔑" in lbl for lbl in pillar_leg.runner_labels))
+
+        # Testataan automaattinen siirtymä huomisen korttiin, kun tämän päivän kaikki lähdöt ovat päättyneet
+        from datetime import date, timedelta
+        today_str = date.today().isoformat()
+        tomorrow_str = (date.today() + timedelta(days=1)).isoformat()
+        today_finished_card = RaceCard(
+            today_str, "Oulu", "O", w,
+            [Race(1, "Lähtö 1", "18:00", 2100, "auto", 2000, "Oulu", [], race_status="OFFICIAL")],
+        )
+        tomorrow_open_card = RaceCard(
+            tomorrow_str, "Vermo", "H", w,
+            [Race(1, "Lähtö 1", "18:00", 2100, "auto", 2000, "Vermo", [], race_status="OPEN")],
+        )
+        mock_client = MagicMock()
+        mock_client.fetch_race_card.side_effect = [today_finished_card, tomorrow_open_card]
+        chosen_card, chosen_date = _select_active_race_card(mock_client, target_date=None, track_name=None)
+        self.assertEqual(chosen_date, tomorrow_str)
+        self.assertIsNotNone(chosen_card)
+        assert chosen_card is not None
+        self.assertEqual(chosen_card.track_name, "Vermo")
 
 
 if __name__ == "__main__":

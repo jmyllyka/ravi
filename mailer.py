@@ -100,7 +100,8 @@ def build_email_bodies(report: DailyReport, report_url: Optional[str] = None) ->
         if v_sys.best_banker:
             bh = v_sys.best_banker
             bv = bh.toto_pool_pct if bh.toto_pool_pct is not None else bh.betting_share_pct
-            v_top_parts.append(f"🔒 Varma: L{bh.race_number} #{bh.program_number} {bh.horse_name} ({bh.forecast_pct:.0f}% vs {bv:.0f}%)")
+            b_lbl = "🔒 Varma" if bh.is_v_banker else "🔑 Tukipilari"
+            v_top_parts.append(f"{b_lbl}: L{bh.race_number} #{bh.program_number} {bh.horse_name} ({bh.forecast_pct:.0f}% vs {bv:.0f}%)")
         if v_sys.best_idea:
             ih = v_sys.best_idea
             iv = ih.toto_pool_pct if ih.toto_pool_pct is not None else ih.betting_share_pct
@@ -149,12 +150,13 @@ def build_email_bodies(report: DailyReport, report_url: Optional[str] = None) ->
         if v_sys.best_banker:
             bh = v_sys.best_banker
             bv = bh.toto_pool_pct if bh.toto_pool_pct is not None else bh.betting_share_pct
+            b_hdr = "🔒 Paras varma" if bh.is_v_banker else "🔑 Tukipilari / Ideavarma"
             lines.append(
-                f"• 🔒 Paras varma: L{bh.race_number} #{bh.program_number} {bh.horse_name} "
+                f"• {b_hdr}: L{bh.race_number} #{bh.program_number} {bh.horse_name} "
                 f"(Ennuste {bh.forecast_pct:.1f} % vs. pelattu {bv:.1f} %)"
             )
             v_items_html.append(
-                f"<li><strong>🔒 Paras varma: L{bh.race_number} #{bh.program_number} {html.escape(bh.horse_name)}</strong> "
+                f"<li><strong>{b_hdr}: L{bh.race_number} #{bh.program_number} {html.escape(bh.horse_name)}</strong> "
                 f"(Ennuste {bh.forecast_pct:.1f} % vs. pelattu {bv:.1f} %)</li>"
             )
         if v_sys.best_idea:
@@ -249,8 +251,9 @@ def build_email_bodies(report: DailyReport, report_url: Optional[str] = None) ->
         if v_sys.best_banker:
             bh = v_sys.best_banker
             bv = bh.toto_pool_pct if bh.toto_pool_pct is not None else bh.betting_share_pct
+            b_tag = "🔒 Varma" if bh.is_v_banker else "🔑 Tukipilari"
             v_top_html_lines.append(
-                f"<div><strong>🔒 Varma ({html.escape(v_sys.pool_name)}):</strong> L{bh.race_number} #{bh.program_number} {html.escape(bh.horse_name)} ({bh.forecast_pct:.0f}% vs {bv:.0f}%)</div>"
+                f"<div><strong>{b_tag} ({html.escape(v_sys.pool_name)}):</strong> L{bh.race_number} #{bh.program_number} {html.escape(bh.horse_name)} ({bh.forecast_pct:.0f}% vs {bv:.0f}%)</div>"
             )
         if v_sys.best_idea:
             ih = v_sys.best_idea
