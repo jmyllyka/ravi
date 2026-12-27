@@ -42,6 +42,12 @@ def _render_badges_html(h: HorseAnalysis) -> str:
         badges.append('<span class="badge-upset">YLLÄTTÄJÄ</span>')
     if h.is_odds_dropping:
         badges.append('<span class="badge-drop">KERROIN LASKUSSA</span>')
+    if h.is_v_banker:
+        badges.append('<span class="badge-v-banker">🔒 VARMA-EHDOKAS</span>')
+    if h.is_v_idea:
+        badges.append('<span class="badge-v-idea">💎 IDEAMERKKI</span>')
+    if h.is_v_overbet:
+        badges.append('<span class="badge-v-overbet">⚠️ YLIPELATTU</span>')
     return " ".join(badges)
 
 
@@ -157,11 +163,17 @@ def _render_horse_row(h: HorseAnalysis, start_method: str) -> str:
     mkt_pct_val = h.toto_pool_pct if (h.toto_pool_pct is not None and h.toto_pool_pct > 0) else (
         h.betting_share_pct if h.betting_share_pct > 0 else (100.0 / h.win_odds if h.win_odds and h.win_odds > 0 else 50.0)
     )
+    v_pct_val = h.toto_pool_pct if h.toto_pool_pct is not None else h.betting_share_pct
     base_attrs = (
         f'data-race="{h.race_number}" '
         f'data-runner="{h.program_number}" '
         f'data-forecast="{h.forecast_pct:.1f}" '
         f'data-market-pct="{mkt_pct_val:.1f}" '
+        f'data-toto-pool="{_esc(h.toto_pool_name or "")}" '
+        f'data-v-pct="{v_pct_val:.1f}" '
+        f'data-v-banker="{"1" if h.is_v_banker else "0"}" '
+        f'data-v-idea="{"1" if h.is_v_idea else "0"}" '
+        f'data-v-overbet="{"1" if h.is_v_overbet else "0"}" '
         f'data-gallop-rate="{h.gallop_rate:.3f}" '
         f'data-novice-edge="{"1" if h.has_novice_segment_edge else "0"}" '
         f'data-raw-score="{h.raw_score:.4f}" '
@@ -217,6 +229,123 @@ def _render_horse_row(h: HorseAnalysis, start_method: str) -> str:
         {_render_factor_rows(h)}
       </div>
     </div>
+    """
+
+
+def _render_v_system_box(report: DailyReport) -> str:
+    """Muodosta Ehdotettu V-pelirunko -laatikko monilähtöpelille."""
+    v_sys = report.v_game_system
+    if not v_sys or not v_sys.legs:
+        return '<section class="v-system-box" id="v-system-panel" hidden></section>'
+
+    highlights: List[str] = []
+    if v_sys.best_banker:
+        bh = v_sys.best_banker
+        bv = bh.toto_pool_pct if bh.toto_pool_pct is not None else bh.betting_share_pct
+        highlights.append(
+            f'<span class="v-hl-chip v-hl-banker">🔒 Paras varma: L{bh.race_number} #{bh.program_number} {_esc(bh.horse_name)} ({bh.forecast_pct:.0f}% vs {bv:.0f}%)</span>'
+        )
+    if v_sys.best_idea:
+        ih = v_sys.best_idea
+        iv = ih.toto_pool_pct if ih.toto_pool_pct is not None else ih.betting_share_pct
+        highlights.append(
+            f'<span class="v-hl-chip v-hl-idea">💎 Ideamerkki: L{ih.race_number} #{ih.program_number} {_esc(ih.horse_name)} ({ih.forecast_pct:.0f}% vs {iv:.0f}%)</span>'
+        )
+    if v_sys.top_overbet:
+        oh = v_sys.top_overbet
+        ov = oh.toto_pool_pct if oh.toto_pool_pct is not None else oh.betting_share_pct
+        highlights.append(
+            f'<span class="v-hl-chip v-hl-over">⚠️ Ylipelattu: L{oh.race_number} #{oh.program_number} {_esc(oh.horse_name)} (pel. {ov:.0f}% vs enn. {oh.forecast_pct:.0f}%)</span>'
+        )
+
+    legs_html = "\n".join(
+        f'<div class="v-leg-card{" is-banker" if leg.is_banker_leg else ""}">'
+        f'<div class="v-leg-head"><span>Kohde {leg.leg_number} (L{leg.race_number})</span>'
+        f'<span class="v-leg-cnt">{ "VARMA" if leg.is_banker_leg else f"{len(leg.selections)} merkkiä" }</span></div>'
+        f'<div class="v-leg-picks">{", ".join(_esc(lbl) for lbl in leg.runner_labels)}</div>'
+        f'</div>'
+        for leg in v_sys.legs
+    )
+
+    return f"""
+    <section class="v-system-box" id="v-system-panel">
+      <div class="v-system-head">
+        <div>
+          <span class="v-pool-title">Ehdotettu V-pelirunko ({_esc(v_sys.pool_name)})</span>
+          <span class="v-system-sub">1–2 varmaa + 2–5 merkkiä muissa kohteissa</span>
+        </div>
+        <span id="v-system-rows" class="v-rows-pill">Kokonaisrivimäärä: {v_sys.total_rows} riviä</span>
+      </div>
+      <div id="v-system-highlights" class="v-hl-strip">{"".join(highlights)}</div>
+      <div id="v-system-legs" class="v-legs-grid">{legs_html}</div>
+    </section>
+    """
+
+
+def _render_live_tracker_box(report: DailyReport) -> str:
+    """Muodosta sivun alareunaan sijoitettava Live-seuranta & Toteutunut tuotto -laatikko."""
+    lt = report.live_tracking or {}
+    kak = lt.get("kaksari") or {"bets": 0, "wins": 0, "hit_rate_pct": 0.0, "roi_pct": 0.0}
+    sur = lt.get("surprise_kaksari") or {"bets": 0, "wins": 0, "hit_rate_pct": 0.0, "roi_pct": 0.0}
+    vg = lt.get("v_game") or {
+        "banker_bets": 0,
+        "banker_wins": 0,
+        "banker_win_pct": 0.0,
+        "idea_bets": 0,
+        "idea_wins": 0,
+        "idea_win_pct": 0.0,
+        "idea_avg_bet_pct": 0.0,
+    }
+    settled_races = int(lt.get("settled_races") or 0)
+    settled_cards = int(lt.get("settled_cards") or 0)
+
+    def _roi_cls(val: float, bets: int) -> str:
+        if bets <= 0:
+            return "neu"
+        return "pos" if val >= 0 else "neg"
+
+    kak_roi_str = f"{kak['roi_pct']:+.1f} %" if kak["bets"] > 0 else "–"
+    sur_roi_str = f"{sur['roi_pct']:+.1f} %" if sur["bets"] > 0 else "–"
+    banker_str = (
+        f"{vg['banker_wins']}/{vg['banker_bets']} ({vg['banker_win_pct']:.1f} %)"
+        if vg["banker_bets"] > 0
+        else "0/0 (–)"
+    )
+    idea_str = (
+        f"{vg['idea_wins']}/{vg['idea_bets']} ({vg['idea_win_pct']:.1f} % vs. pel. {vg['idea_avg_bet_pct']:.1f} %)"
+        if vg["idea_bets"] > 0
+        else "0/0 (–)"
+    )
+    sub_note = (
+        f"Kertynyt live-seuranta: {settled_cards} ravipäivää, {settled_races} toteutunutta lähtöä."
+        if settled_races > 0
+        else "Odotetaan ensimmäisten live-lähtöjen tulosten valmistumista (predictions_history.json)."
+    )
+
+    return f"""
+    <section class="live-tracker-box" id="live-tracker-panel">
+      <div class="live-tracker-head">
+        <h2>📊 Live-seuranta &amp; Toteutunut tuotto</h2>
+        <span class="live-tracker-sub">{_esc(sub_note)}</span>
+      </div>
+      <div class="tracker-grid">
+        <div class="tracker-card">
+          <div class="tracker-title">Kaksari (Ankkuri + Haastaja)</div>
+          <div class="tracker-metric">Kohteet: <strong>{kak['bets']}</strong> · Osumat: <strong>{kak['wins']}</strong> ({kak['hit_rate_pct']:.1f} %)</div>
+          <div class="tracker-roi {_roi_cls(kak['roi_pct'], kak['bets'])}">Toteutunut ROI: <strong>{kak_roi_str}</strong></div>
+        </div>
+        <div class="tracker-card">
+          <div class="tracker-title">💣 Yllätys-Kaksari (Aloittelijat)</div>
+          <div class="tracker-metric">Kohteet: <strong>{sur['bets']}</strong> · Osumat: <strong>{sur['wins']}</strong> ({sur['hit_rate_pct']:.1f} %)</div>
+          <div class="tracker-roi {_roi_cls(sur['roi_pct'], sur['bets'])}">Toteutunut ROI: <strong>{sur_roi_str}</strong></div>
+        </div>
+        <div class="tracker-card">
+          <div class="tracker-title">V-pelit (Toto4 / 5 / 65 / 75 / 76)</div>
+          <div class="tracker-metric">Varmojen osuma-%: <strong>{banker_str}</strong></div>
+          <div class="tracker-metric">Ideamerkit: <strong>{idea_str}</strong></div>
+        </div>
+      </div>
+    </section>
     """
 
 
@@ -412,6 +541,8 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         for ra in report.race_analyses
     )
     races_html = "\n".join(_render_race_section(ra) for ra in report.race_analyses)
+    v_system_html = _render_v_system_box(report)
+    live_tracker_html = _render_live_tracker_box(report)
     upset_count = len(report.upsets)
     live_config_json = json.dumps(_build_live_config(report), ensure_ascii=False)
 
@@ -921,6 +1052,140 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       font-weight: 600;
       margin-bottom: 0.45rem;
     }}
+    .badge-v-banker {{
+      display: inline-block;
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.14rem 0.45rem;
+      border-radius: 999px;
+    }}
+    .badge-v-idea {{
+      display: inline-block;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.14rem 0.45rem;
+      border-radius: 999px;
+    }}
+    .badge-v-overbet {{
+      display: inline-block;
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #f59e0b;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.12rem 0.42rem;
+      border-radius: 999px;
+    }}
+    .v-system-box, .live-tracker-box {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1rem 1rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }}
+    .v-system-head, .live-tracker-head {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }}
+    .v-pool-title, .live-tracker-head h2 {{
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0;
+    }}
+    .v-system-sub, .live-tracker-sub {{
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-left: 0.45rem;
+    }}
+    .v-rows-pill {{
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.24rem 0.65rem;
+      border-radius: 999px;
+    }}
+    .v-hl-strip {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.65rem;
+    }}
+    .v-hl-chip {{
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+    }}
+    .v-hl-banker {{ background: #ccfbf1; color: #115e59; }}
+    .v-hl-idea {{ background: #e0e7ff; color: #3730a3; }}
+    .v-hl-over {{ background: #fef3c7; color: #92400e; }}
+    .v-legs-grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.5rem;
+    }}
+    .v-leg-card {{
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.65rem;
+    }}
+    .v-leg-card.is-banker {{
+      background: #f0fdfa;
+      border-color: #14b8a6;
+    }}
+    .v-leg-head {{
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 0.22rem;
+    }}
+    .v-leg-picks {{
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }}
+    .tracker-grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.65rem;
+    }}
+    .tracker-card {{
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+    }}
+    .tracker-title {{
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 0.25rem;
+    }}
+    .tracker-metric {{
+      font-size: 0.8rem;
+      color: #374151;
+    }}
+    .tracker-roi {{
+      font-size: 0.84rem;
+      margin-top: 0.2rem;
+    }}
+    .tracker-roi.pos {{ color: var(--pos); }}
+    .tracker-roi.neg {{ color: var(--neg); }}
+    .tracker-roi.neu {{ color: var(--muted); }}
 
     @media (max-width: 780px) {{
       .list-header {{ display: none; }}
@@ -967,7 +1232,9 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
   </header>
 
   <main>
+    {v_system_html}
     {races_html}
+    {live_tracker_html}
   </main>
 
   <script>
@@ -1032,6 +1299,13 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       const effectiveMarketPct = hasMultiPool ? Number(marketPct) : impliedPct;
       if (effectiveMarketPct !== null && !Number.isNaN(effectiveMarketPct)) {{
         cardEl.dataset.marketPct = effectiveMarketPct.toFixed(1);
+      }}
+      const hasVPool = Boolean(hasMultiPool || cardEl.dataset.totoPool);
+      const vPct = (hasMultiPool && marketPct !== null && !Number.isNaN(marketPct))
+        ? Number(marketPct)
+        : (effectiveMarketPct !== null ? Number(effectiveMarketPct) : 0.0);
+      if (hasVPool && !Number.isNaN(vPct)) {{
+        cardEl.dataset.vPct = vPct.toFixed(1);
       }}
 
       if (pctEl) {{
@@ -1106,6 +1380,17 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       }}
 
       const badgeEl = cardEl.querySelector(".col-badge");
+      if (hasVPool) {{
+        const isVBanker = forecast >= 35.0 && forecast >= vPct * 0.90;
+        const isVOverbet = vPct >= 40.0 && (vPct - forecast) >= 12.0;
+        const isVIdea = vPct > 0.0 && forecast >= 14.0 && forecast >= vPct * 1.60;
+        cardEl.dataset.vBanker = isVBanker ? "1" : "0";
+        cardEl.dataset.vOverbet = isVOverbet ? "1" : "0";
+        cardEl.dataset.vIdea = isVIdea ? "1" : "0";
+        if (isVBanker) badgeParts.push('<span class="badge-v-banker">🔒 VARMA-EHDOKAS</span>');
+        if (isVIdea) badgeParts.push('<span class="badge-v-idea">💎 IDEAMERKKI</span>');
+        if (isVOverbet) badgeParts.push('<span class="badge-v-overbet">⚠️ YLIPELATTU</span>');
+      }}
       if (badgeEl) badgeEl.innerHTML = badgeParts.join(" ");
 
       return isUpset;
@@ -1433,6 +1718,127 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       }} catch (_) {{}}
     }}
 
+    function updateVGameSystem() {{
+      const panel = document.getElementById("v-system-panel");
+      if (!panel) return;
+      const pools = RAVI_CONFIG.toto_pools || [];
+      if (!pools.length) {{
+        panel.hidden = true;
+        return;
+      }}
+      const prio = {{ Toto75: 5, Toto76: 4, Toto65: 3, Toto5: 2, Toto4: 1 }};
+      const primaryPool = [...pools].sort((a, b) => (
+        ((prio[b.pool_name] || 0) - (prio[a.pool_name] || 0)) || ((b.races || []).length - (a.races || []).length)
+      ))[0];
+      if (!primaryPool || !(primaryPool.races || []).length) return;
+
+      const legRaces = [...primaryPool.races].sort((a, b) => a - b);
+      const maxBankers = legRaces.length <= 4 ? 1 : 2;
+      const bankerCandidates = [];
+      const ideaCandidates = [];
+      const overbetCandidates = [];
+      const activeByRace = {{}};
+
+      for (const rn of legRaces) {{
+        const cards = Array.from(document.querySelectorAll(`.horse-card[data-race="${{rn}}"][data-runner]`));
+        const active = [];
+        for (const c of cards) {{
+          if (c.classList.contains("scratched")) continue;
+          const forecast = parseFloat(c.dataset.forecast || "0");
+          if (forecast <= 0) continue;
+          const vPct = parseFloat(c.dataset.vPct || c.dataset.marketPct || "0");
+          const isBanker = forecast >= 35.0 && forecast >= vPct * 0.90;
+          const isOverbet = vPct >= 40.0 && (vPct - forecast) >= 12.0;
+          const isIdea = vPct > 0.0 && forecast >= 14.0 && forecast >= vPct * 1.60;
+          const nameEl = c.querySelector(".col-name");
+          const obj = {{
+            raceNum: rn,
+            num: parseInt(c.dataset.runner, 10),
+            name: nameEl ? nameEl.textContent.trim() : `#${{c.dataset.runner}}`,
+            forecast,
+            vPct,
+            isBanker,
+            isOverbet,
+            isIdea,
+          }};
+          active.push(obj);
+          if (isBanker) bankerCandidates.push({{ score: forecast + Math.max(0, forecast - vPct) * 0.4, h: obj }});
+          if (isIdea) ideaCandidates.push({{ score: (forecast / Math.max(0.5, vPct)) * 10 + (forecast - vPct), h: obj }});
+          if (isOverbet) overbetCandidates.push({{ score: vPct - forecast, h: obj }});
+        }}
+        activeByRace[rn] = active;
+      }}
+
+      bankerCandidates.sort((a, b) => b.score - a.score);
+      const bankerMap = {{}};
+      for (const bc of bankerCandidates) {{
+        if (!bankerMap[bc.h.raceNum]) {{
+          bankerMap[bc.h.raceNum] = bc.h;
+          if (Object.keys(bankerMap).length >= maxBankers) break;
+        }}
+      }}
+
+      let totalRows = 1;
+      const legsHtml = legRaces.map((rn, idx) => {{
+        const active = activeByRace[rn] || [];
+        if (!active.length) return "";
+        if (bankerMap[rn]) {{
+          const bh = bankerMap[rn];
+          return (
+            `<div class="v-leg-card is-banker">` +
+            `<div class="v-leg-head"><span>Kohde ${{idx + 1}} (L${{rn}})</span><span class="v-leg-cnt">VARMA</span></div>` +
+            `<div class="v-leg-picks">#${{bh.num}} ${{escHtml(bh.name)}} 🔒</div></div>`
+          );
+        }}
+        const scored = active.map(h => ({{
+          pri: h.forecast + (h.isIdea ? 8.0 : 0.0) - (h.isOverbet ? 10.0 : 0.0),
+          h
+        }})).sort((a, b) => b.pri - a.pri);
+        const picked = [];
+        let cum = 0;
+        for (const item of scored) {{
+          picked.push(item.h);
+          cum += item.h.forecast;
+          if (picked.length >= 2 && (cum >= 84.0 || picked.length >= 5)) break;
+        }}
+        picked.sort((a, b) => a.num - b.num);
+        totalRows *= Math.max(1, picked.length);
+        const labels = picked.map(h => {{
+          const tag = h.isIdea ? " 💎" : (h.isOverbet ? " ⚠️" : "");
+          return `#${{h.num}} ${{escHtml(h.name)}}${{tag}}`;
+        }});
+        return (
+          `<div class="v-leg-card">` +
+          `<div class="v-leg-head"><span>Kohde ${{idx + 1}} (L${{rn}})</span><span class="v-leg-cnt">${{picked.length}} merkkiä</span></div>` +
+          `<div class="v-leg-picks">${{labels.join(", ")}}</div></div>`
+        );
+      }}).join("");
+
+      const rowsEl = document.getElementById("v-system-rows");
+      const hlEl = document.getElementById("v-system-highlights");
+      const legsEl = document.getElementById("v-system-legs");
+      if (rowsEl) rowsEl.textContent = `Kokonaisrivimäärä: ${{totalRows}} riviä`;
+      if (legsEl) legsEl.innerHTML = legsHtml;
+      if (hlEl) {{
+        ideaCandidates.sort((a, b) => b.score - a.score);
+        overbetCandidates.sort((a, b) => b.score - a.score);
+        const chips = [];
+        if (bankerCandidates.length) {{
+          const bh = bankerCandidates[0].h;
+          chips.push(`<span class="v-hl-chip v-hl-banker">🔒 Paras varma: L${{bh.raceNum}} #${{bh.num}} ${{escHtml(bh.name)}} (${{bh.forecast.toFixed(0)}}% vs ${{bh.vPct.toFixed(0)}}%)</span>`);
+        }}
+        if (ideaCandidates.length) {{
+          const ih = ideaCandidates[0].h;
+          chips.push(`<span class="v-hl-chip v-hl-idea">💎 Ideamerkki: L${{ih.raceNum}} #${{ih.num}} ${{escHtml(ih.name)}} (${{ih.forecast.toFixed(0)}}% vs ${{ih.vPct.toFixed(0)}}%)</span>`);
+        }}
+        if (overbetCandidates.length) {{
+          const oh = overbetCandidates[0].h;
+          chips.push(`<span class="v-hl-chip v-hl-over">⚠️ Ylipelattu: L${{oh.raceNum}} #${{oh.num}} ${{escHtml(oh.name)}} (pel. ${{oh.vPct.toFixed(0)}}% vs enn. ${{oh.forecast.toFixed(0)}}%)</span>`);
+        }}
+        hlEl.innerHTML = chips.join("");
+      }}
+    }}
+
     function updateUpsetCounter() {{
       let upsetCount = 0;
       document.querySelectorAll(".horse-card.is-upset:not(.scratched)").forEach(() => {{
@@ -1551,6 +1957,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         }});
         updateRaceKaksari(rkey, globalKaksariByRace[rkey] || {{}});
         updateUpsetCounter();
+        updateVGameSystem();
       }}
       return anyLiveOk;
     }}
@@ -1695,6 +2102,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
               updateRaceKaksari(rkey, globalKaksariByRace[rkey] || {{}});
             }}
             updateUpsetCounter();
+            updateVGameSystem();
           }}
         }} catch (_) {{}}
       }}

@@ -185,11 +185,102 @@ def _settle_prediction_race_outcome(race_dict: Dict[str, Any], client: VeikkausT
             pass
 
     race_dict["outcome"] = {
+        "winner": p1,
         "top2_pair": sorted([p1, p2]),
         "placements": placements,
         "kaksari_payout": kaksari_payout,
     }
     return True
+
+
+def compute_live_tracking_stats(history_path: Path) -> Dict[str, Any]:
+    """Laske toteutunut ROI ja osumatarkkuus kertyneestä predictions_history.json-kirjanpidosta."""
+    stats: Dict[str, Any] = {
+        "updated_at": "",
+        "settled_cards": 0,
+        "settled_races": 0,
+        "kaksari": {"bets": 0, "wins": 0, "hit_rate_pct": 0.0, "return_units": 0.0, "roi_pct": 0.0},
+        "surprise_kaksari": {"bets": 0, "wins": 0, "hit_rate_pct": 0.0, "return_units": 0.0, "roi_pct": 0.0},
+        "v_game": {
+            "banker_bets": 0,
+            "banker_wins": 0,
+            "banker_win_pct": 0.0,
+            "idea_bets": 0,
+            "idea_wins": 0,
+            "idea_win_pct": 0.0,
+            "idea_avg_bet_pct": 0.0,
+        },
+    }
+    if not history_path.is_file():
+        return stats
+    try:
+        raw = json.loads(history_path.read_text(encoding="utf-8"))
+        cards = raw.get("cards", []) if isinstance(raw, dict) else []
+        stats["updated_at"] = str(raw.get("updated_at") or "") if isinstance(raw, dict) else ""
+    except Exception:
+        return stats
+
+    idea_v_pct_sum = 0.0
+    settled_card_keys: set[str] = set()
+
+    for card in cards:
+        c_key = f"{card.get('date_str')}_{card.get('track_name')}"
+        for race in card.get("races", []) or []:
+            outcome = race.get("outcome")
+            if not isinstance(outcome, dict) or not outcome.get("top2_pair"):
+                continue
+
+            settled_card_keys.add(c_key)
+            stats["settled_races"] += 1
+
+            win_pair = tuple(sorted(int(x) for x in outcome["top2_pair"]))
+            payout = float(outcome.get("kaksari_payout") or 0.0)
+            placements = outcome.get("placements") or {}
+            winner_num = outcome.get("winner")
+            if winner_num is None and isinstance(placements, dict):
+                for sn_k, pos_v in placements.items():
+                    if pos_v == 1 and str(sn_k).isdigit():
+                        winner_num = int(sn_k)
+                        break
+
+            bucket = stats["surprise_kaksari"] if race.get("is_novice") else stats["kaksari"]
+            for p in race.get("kaksari_picks") or []:
+                bucket["bets"] += 1
+                pair_parts = [int(x) for x in str(p.get("pair") or "").split("-") if x.strip().isdigit()]
+                if len(pair_parts) == 2 and tuple(sorted(pair_parts)) == win_pair and payout > 0:
+                    bucket["wins"] += 1
+                    bucket["return_units"] += payout
+
+            if winner_num is not None:
+                for bn in race.get("v_bankers") or []:
+                    stats["v_game"]["banker_bets"] += 1
+                    if int(bn) == int(winner_num):
+                        stats["v_game"]["banker_wins"] += 1
+
+                for idea in race.get("v_ideas") or []:
+                    prog = int(idea.get("program_number") or 0)
+                    if prog <= 0:
+                        continue
+                    stats["v_game"]["idea_bets"] += 1
+                    idea_v_pct_sum += float(idea.get("v_pct") or 0.0)
+                    if prog == int(winner_num):
+                        stats["v_game"]["idea_wins"] += 1
+
+    stats["settled_cards"] = len(settled_card_keys)
+    for bkey in ("kaksari", "surprise_kaksari"):
+        b = stats[bkey]
+        if b["bets"] > 0:
+            b["hit_rate_pct"] = round(b["wins"] / b["bets"] * 100.0, 1)
+            b["return_units"] = round(b["return_units"], 2)
+            b["roi_pct"] = round((b["return_units"] - b["bets"]) / b["bets"] * 100.0, 1)
+
+    vg = stats["v_game"]
+    if vg["banker_bets"] > 0:
+        vg["banker_win_pct"] = round(vg["banker_wins"] / vg["banker_bets"] * 100.0, 1)
+    if vg["idea_bets"] > 0:
+        vg["idea_win_pct"] = round(vg["idea_wins"] / vg["idea_bets"] * 100.0, 1)
+        vg["idea_avg_bet_pct"] = round(idea_v_pct_sum / vg["idea_bets"], 1)
+    return stats
 
 
 def _update_predictions_history(
@@ -267,6 +358,19 @@ def _update_predictions_history(
                 "race_status": status_upper,
                 "prediction_locked": status_upper != "OPEN",
                 "predicted_at": now_str,
+                "is_novice": bool(ra.is_novice_race),
+                "toto_pool_name": r.toto_pool_name,
+                "v_bankers": [h.program_number for h in ra.analyses if not h.scratched and h.is_v_banker],
+                "v_ideas": [
+                    {
+                        "program_number": h.program_number,
+                        "forecast_pct": h.forecast_pct,
+                        "v_pct": round(h.toto_pool_pct if h.toto_pool_pct is not None else h.betting_share_pct, 1),
+                    }
+                    for h in ra.analyses
+                    if not h.scratched and h.is_v_idea
+                ],
+                "v_overbets": [h.program_number for h in ra.analyses if not h.scratched and h.is_v_overbet],
                 "kaksari_pool_id": r.kaksari_pool_id,
                 "kaksari_picks": [
                     {
@@ -402,11 +506,14 @@ def run_pipeline(
     from upset_detector import extract_statistical_highlights
     report.statistical_highlights = extract_statistical_highlights(report.race_analyses, report.upsets)
 
+    history_path = root_dir / "predictions_history.json"
+    if live_client is not None:
+        _update_predictions_history(report, history_path, client=live_client)
+        logger.info("Ennustehistoria päivitetty: %s", history_path)
+    report.live_tracking = compute_live_tracking_stats(history_path)
+
     out_path = generate_web_report(report, output_html)
     _write_toto_odds_json(report, out_path.parent / "toto_odds.json")
-    if live_client is not None:
-        _update_predictions_history(report, root_dir / "predictions_history.json", client=live_client)
-        logger.info("Ennustehistoria päivitetty: %s", root_dir / "predictions_history.json")
     root_index = root_dir / "index.html"
     if out_path.resolve() != root_index.resolve():
         generate_web_report(report, root_index)

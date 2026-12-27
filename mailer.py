@@ -66,6 +66,51 @@ def build_email_bodies(report: DailyReport, report_url: Optional[str] = None) ->
     else:
         lines.append("• Ei kriteerit täyttäviä yllättäjiä tälle päivälle.")
 
+    v_sys = report.v_game_system
+    v_html_block = ""
+    if v_sys and (v_sys.best_banker or v_sys.best_idea or v_sys.legs):
+        lines.append("")
+        lines.append(f"V-PELIN NOSTOT ({v_sys.pool_name} · runko {v_sys.total_rows} riviä):")
+        v_items_html = []
+        if v_sys.best_banker:
+            bh = v_sys.best_banker
+            bv = bh.toto_pool_pct if bh.toto_pool_pct is not None else bh.betting_share_pct
+            lines.append(
+                f"• 🔒 Paras varma: L{bh.race_number} #{bh.program_number} {bh.horse_name} "
+                f"(Ennuste {bh.forecast_pct:.1f} % vs. pelattu {bv:.1f} %)"
+            )
+            v_items_html.append(
+                f"<li><strong>🔒 Paras varma: L{bh.race_number} #{bh.program_number} {html.escape(bh.horse_name)}</strong> "
+                f"(Ennuste {bh.forecast_pct:.1f} % vs. pelattu {bv:.1f} %)</li>"
+            )
+        if v_sys.best_idea:
+            ih = v_sys.best_idea
+            iv = ih.toto_pool_pct if ih.toto_pool_pct is not None else ih.betting_share_pct
+            lines.append(
+                f"• 💎 Paras ideamerkki: L{ih.race_number} #{ih.program_number} {ih.horse_name} "
+                f"(Ennuste {ih.forecast_pct:.1f} % vs. pelattu {iv:.1f} %)"
+            )
+            v_items_html.append(
+                f"<li><strong>💎 Paras ideamerkki: L{ih.race_number} #{ih.program_number} {html.escape(ih.horse_name)}</strong> "
+                f"(Ennuste {ih.forecast_pct:.1f} % vs. pelattu {iv:.1f} %)</li>"
+            )
+        if v_sys.top_overbet:
+            oh = v_sys.top_overbet
+            ov = oh.toto_pool_pct if oh.toto_pool_pct is not None else oh.betting_share_pct
+            lines.append(
+                f"• ⚠️ Varo ylipelattua: L{oh.race_number} #{oh.program_number} {oh.horse_name} "
+                f"(Pelattu {ov:.1f} % vs. ennuste {oh.forecast_pct:.1f} %)"
+            )
+            v_items_html.append(
+                f"<li><strong>⚠️ Ylipelattu suosikki: L{oh.race_number} #{oh.program_number} {html.escape(oh.horse_name)}</strong> "
+                f"(Pelattu {ov:.1f} % vs. ennuste {oh.forecast_pct:.1f} %)</li>"
+            )
+        if v_items_html:
+            v_html_block = (
+                f'<h3 style="color:#0369a1;border-bottom:1px solid #e5e7eb;padding-bottom:4px;">'
+                f'V-pelin nostot ({html.escape(v_sys.pool_name)} · runko {v_sys.total_rows} riviä)</h3>'
+                f'<ul>{"".join(v_items_html)}</ul>'
+            )
     comment_highlights = [
         h
         for ra in report.race_analyses
@@ -127,6 +172,8 @@ def build_email_bodies(report: DailyReport, report_url: Optional[str] = None) ->
 
   <h3 style="color:#c2410c;border-bottom:1px solid #e5e7eb;padding-bottom:4px;">Tunnistetut yllättäjät</h3>
   <ul>{upsets_html}</ul>
+
+  {v_html_block}
 
   {comments_section_html}
 

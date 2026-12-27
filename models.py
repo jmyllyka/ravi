@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 
 @dataclass
@@ -190,6 +190,37 @@ class HorseAnalysis:
     upset_reason: str = ""
     gallop_rate: float = 0.0
     has_novice_segment_edge: bool = False
+    is_v_banker: bool = False
+    is_v_overbet: bool = False
+    is_v_idea: bool = False
+    v_tag_label: str = ""
+
+
+@dataclass
+class VGameLeg:
+    """Yhden V-pelikohteen (Toto4/5/65/75/76) järjestelmämerkinnät."""
+
+    leg_number: int
+    race_number: int
+    pool_name: str
+    selections: List[int] = field(default_factory=list)
+    banker_nums: List[int] = field(default_factory=list)
+    idea_nums: List[int] = field(default_factory=list)
+    overbet_nums: List[int] = field(default_factory=list)
+    is_banker_leg: bool = False
+    runner_labels: List[str] = field(default_factory=list)
+
+
+@dataclass
+class VGameSystem:
+    """Päivän pää-V-peliin ehdotettu systeemirunko sekä parhaat varmat ja ideamerkit."""
+
+    pool_name: str
+    legs: List[VGameLeg] = field(default_factory=list)
+    total_rows: int = 0
+    best_banker: Optional[HorseAnalysis] = None
+    best_idea: Optional[HorseAnalysis] = None
+    top_overbet: Optional[HorseAnalysis] = None
 
 
 @dataclass
@@ -213,3 +244,5 @@ class DailyReport:
     race_analyses: List[RaceAnalysis] = field(default_factory=list)
     upsets: List[HorseAnalysis] = field(default_factory=list)
     statistical_highlights: List[str] = field(default_factory=list)
+    v_game_system: Optional[VGameSystem] = None
+    live_tracking: Dict[str, Any] = field(default_factory=dict)

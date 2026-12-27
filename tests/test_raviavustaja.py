@@ -45,9 +45,9 @@ from data_fetcher import (  # noqa: E402
     estimate_track_condition,
 )
 from mailer import send_summary_email  # noqa: E402
-from main import _apply_opening_odds, _update_predictions_history  # noqa: E402
-from models import DriverStats, HorseAnalysis, HorseEntry, PastStart, Race, RaceCard, WeatherInfo  # noqa: E402
-from upset_detector import build_daily_report, detect_upsets  # noqa: E402
+from main import _apply_opening_odds, _update_predictions_history, compute_live_tracking_stats  # noqa: E402
+from models import DriverStats, HorseAnalysis, HorseEntry, PastStart, Race, RaceAnalysis, RaceCard, WeatherInfo  # noqa: E402
+from upset_detector import build_daily_report, build_v_game_system, detect_upsets  # noqa: E402
 from web_generator import generate_web_report  # noqa: E402
 
 
@@ -654,6 +654,92 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertIn(NOVICE_BOMB_TITLE, html)
             self.assertIn("kaksari_bomb_min_ev", html)
             self.assertIn("badge-novice-warn", html)
+
+    def test_v_game_system_builder_and_live_tracker_stats(self) -> None:
+        import json
+
+        w = WeatherInfo("Vermo", 60.2, 24.8, 12.0, 0.0, 12.0, 12.0, 0.0, 2.0, "Pouta", "hyvä", "Hyvä")
+        # Luodaan 4-kohteinen Toto4-runko: K1 selvä varma, K2 ylipelattu suosikki + ideamerkki
+        r1 = Race(1, "Lämminveriset ryhmäajo", "18:00", 2100, "auto", 3000, "Vermo", [], toto_pool_name="Toto4", toto_pool_id=501)
+        a1 = [
+            HorseAnalysis(1, 1, "Varma-Veikko", "Kuski A", 1, 2100, 0, 38.0, 2.3, 1.2, 42.0, toto_pool_name="Toto4", toto_pool_pct=38.0),
+            HorseAnalysis(1, 2, "Haastaja", "Kuski B", 2, 2100, 0, 22.0, 4.5, 0.5, 22.0, toto_pool_name="Toto4", toto_pool_pct=22.0),
+            HorseAnalysis(1, 3, "Kolmas", "Kuski C", 3, 2100, 0, 40.0, 3.0, 0.3, 36.0, toto_pool_name="Toto4", toto_pool_pct=40.0),
+        ]
+        r2 = Race(2, "Lämminveriset voltti", "18:25", 2100, "volt", 3000, "Vermo", [], toto_pool_name="Toto4", toto_pool_id=501)
+        a2 = [
+            HorseAnalysis(2, 1, "Kupla-Kuningas", "Kuski D", 1, 2100, 0, 48.0, 1.9, 0.4, 24.0, toto_pool_name="Toto4", toto_pool_pct=48.0),
+            HorseAnalysis(2, 2, "Idea-Ilona", "Kuski E", 2, 2100, 0, 10.0, 9.5, 0.7, 25.0, toto_pool_name="Toto4", toto_pool_pct=10.0),
+            HorseAnalysis(2, 3, "Tasainen", "Kuski F", 3, 2100, 0, 20.0, 5.0, 0.6, 26.0, toto_pool_name="Toto4", toto_pool_pct=20.0),
+            HorseAnalysis(2, 4, "Neljäs", "Kuski G", 4, 2100, 0, 22.0, 4.5, 0.5, 25.0, toto_pool_name="Toto4", toto_pool_pct=22.0),
+        ]
+        card = RaceCard("2026-12-27", "Vermo", "H", w, [r1, r2])
+        ra_list = [RaceAnalysis(r1, a1), RaceAnalysis(r2, a2)]
+
+        v_sys = build_v_game_system(ra_list)
+        self.assertIsNotNone(v_sys)
+        assert v_sys is not None
+        self.assertEqual(v_sys.pool_name, "Toto4")
+        self.assertTrue(a1[0].is_v_banker)
+        self.assertTrue(a2[0].is_v_overbet)
+        self.assertTrue(a2[1].is_v_idea)
+        self.assertEqual(v_sys.best_banker.program_number, 1)
+        self.assertEqual(v_sys.best_idea.program_number, 2)
+        self.assertTrue(v_sys.legs[0].is_banker_leg)
+        self.assertGreaterEqual(len(v_sys.legs[1].selections), 2)
+        self.assertEqual(v_sys.total_rows, len(v_sys.legs[0].selections) * len(v_sys.legs[1].selections))
+
+        report = build_daily_report(card, ra_list)
+        self.assertIsNotNone(report.v_game_system)
+        mail_res = send_summary_email(report, dry_run=True)
+        self.assertIn("V-PELIN NOSTOT (Toto4", mail_res.text_body)
+        self.assertIn("Paras varma: L1 #1 Varma-Veikko", mail_res.text_body)
+        self.assertIn("Paras ideamerkki: L2 #2 Idea-Ilona", mail_res.text_body)
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            hist_path = Path(tmp_dir) / "predictions_history.json"
+            hist_payload = {
+                "updated_at": "2026-12-27 18:45:00",
+                "cards": [
+                    {
+                        "date_str": "2026-12-27",
+                        "track_name": "Vermo",
+                        "races": [
+                            {
+                                "race_number": 1,
+                                "is_novice": False,
+                                "kaksari_picks": [{"pair": "1-2"}],
+                                "v_bankers": [1],
+                                "v_ideas": [],
+                                "outcome": {"winner": 1, "top2_pair": [1, 2], "placements": {"1": 1, "2": 2}, "kaksari_payout": 4.2},
+                            },
+                            {
+                                "race_number": 2,
+                                "is_novice": True,
+                                "kaksari_picks": [{"pair": "2-3"}],
+                                "v_bankers": [],
+                                "v_ideas": [{"program_number": 2, "v_pct": 10.0, "forecast_pct": 25.0}],
+                                "outcome": {"winner": 2, "top2_pair": [2, 3], "placements": {"2": 1, "3": 2}, "kaksari_payout": 45.0},
+                            },
+                        ],
+                    }
+                ],
+            }
+            hist_path.write_text(json.dumps(hist_payload), encoding="utf-8")
+            lt = compute_live_tracking_stats(hist_path)
+            self.assertEqual(lt["kaksari"]["wins"], 1)
+            self.assertAlmostEqual(lt["kaksari"]["roi_pct"], 320.0, places=1)
+            self.assertEqual(lt["surprise_kaksari"]["wins"], 1)
+            self.assertEqual(lt["v_game"]["banker_win_pct"], 100.0)
+            self.assertEqual(lt["v_game"]["idea_win_pct"], 100.0)
+
+            report.live_tracking = lt
+            html_out = generate_web_report(report, Path(tmp_dir) / "index.html")
+            html_txt = html_out.read_text(encoding="utf-8")
+            self.assertIn("Ehdotettu V-pelirunko (Toto4)", html_txt)
+            self.assertIn("updateVGameSystem", html_txt)
+            self.assertIn("Live-seuranta", html_txt)
+            self.assertIn("+320.0 %", html_txt)
 
 
 if __name__ == "__main__":

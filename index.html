@@ -504,6 +504,140 @@
       font-weight: 600;
       margin-bottom: 0.45rem;
     }
+    .badge-v-banker {
+      display: inline-block;
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.14rem 0.45rem;
+      border-radius: 999px;
+    }
+    .badge-v-idea {
+      display: inline-block;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.14rem 0.45rem;
+      border-radius: 999px;
+    }
+    .badge-v-overbet {
+      display: inline-block;
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #f59e0b;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.12rem 0.42rem;
+      border-radius: 999px;
+    }
+    .v-system-box, .live-tracker-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1rem 1rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .v-system-head, .live-tracker-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+    .v-pool-title, .live-tracker-head h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0;
+    }
+    .v-system-sub, .live-tracker-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-left: 0.45rem;
+    }
+    .v-rows-pill {
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.24rem 0.65rem;
+      border-radius: 999px;
+    }
+    .v-hl-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.65rem;
+    }
+    .v-hl-chip {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+    }
+    .v-hl-banker { background: #ccfbf1; color: #115e59; }
+    .v-hl-idea { background: #e0e7ff; color: #3730a3; }
+    .v-hl-over { background: #fef3c7; color: #92400e; }
+    .v-legs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.5rem;
+    }
+    .v-leg-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.65rem;
+    }
+    .v-leg-card.is-banker {
+      background: #f0fdfa;
+      border-color: #14b8a6;
+    }
+    .v-leg-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 0.22rem;
+    }
+    .v-leg-picks {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .tracker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.65rem;
+    }
+    .tracker-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+    }
+    .tracker-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 0.25rem;
+    }
+    .tracker-metric {
+      font-size: 0.8rem;
+      color: #374151;
+    }
+    .tracker-roi {
+      font-size: 0.84rem;
+      margin-top: 0.2rem;
+    }
+    .tracker-roi.pos { color: var(--pos); }
+    .tracker-roi.neg { color: var(--neg); }
+    .tracker-roi.neu { color: var(--muted); }
 
     @media (max-width: 780px) {
       .list-header { display: none; }
@@ -533,7 +667,7 @@
       </div>
       <div class="weather-bar">
         <span class="cond-pill cond-heavy">Raskas / kurainen rata</span>
-        <span>Sää: Tihkusadetta, 4.1 °C (24h ka 2.1 °C)</span>
+        <span>Sää: Tihkusadetta, 4.2 °C (24h ka 2.1 °C)</span>
         <span>24h sade: 9.3 mm · Tuuli: 8.1 m/s</span>
       </div>
       <div class="controls-bar">
@@ -559,6 +693,22 @@
 
   <main>
     
+    <section class="v-system-box" id="v-system-panel">
+      <div class="v-system-head">
+        <div>
+          <span class="v-pool-title">Ehdotettu V-pelirunko (Toto4)</span>
+          <span class="v-system-sub">1–2 varmaa + 2–5 merkkiä muissa kohteissa</span>
+        </div>
+        <span id="v-system-rows" class="v-rows-pill">Kokonaisrivimäärä: 625 riviä</span>
+      </div>
+      <div id="v-system-highlights" class="v-hl-strip"><span class="v-hl-chip v-hl-idea">💎 Ideamerkki: L5 #4 Father (SE) (17% vs 5%)</span><span class="v-hl-chip v-hl-over">⚠️ Ylipelattu: L4 #7 Global Freedom (SE) (pel. 44% vs enn. 20%)</span></div>
+      <div id="v-system-legs" class="v-legs-grid"><div class="v-leg-card"><div class="v-leg-head"><span>Kohde 1 (L4)</span><span class="v-leg-cnt">5 merkkiä</span></div><div class="v-leg-picks">#1 Cgra W.F. (SE), #4 Power Downhill, #5 Champagne Love (SE), #6 Mercurios Di Piolo, #7 Global Freedom (SE) ⚠️</div></div>
+<div class="v-leg-card"><div class="v-leg-head"><span>Kohde 2 (L5)</span><span class="v-leg-cnt">5 merkkiä</span></div><div class="v-leg-picks">#1 Rusty Cage, #2 Nick Nack Newport (SE), #4 Father (SE) 💎, #5 Frozen A.F. (SE), #6 Simply The Diamond 💎</div></div>
+<div class="v-leg-card"><div class="v-leg-head"><span>Kohde 3 (L6)</span><span class="v-leg-cnt">5 merkkiä</span></div><div class="v-leg-picks">#3 Super-Seppo, #5 Tiori, #7 Piletti Pee, #8 Comfortti, #9 Harlamov 💎</div></div>
+<div class="v-leg-card"><div class="v-leg-head"><span>Kohde 4 (L7)</span><span class="v-leg-cnt">5 merkkiä</span></div><div class="v-leg-picks">#1 Callela Vipline, #2 Highlight Bogeyman, #3 Hades (SE), #5 Black Revenge, #8 Felix Orlando (SE)</div></div></div>
+    </section>
+    
+    
     <section class="race-section race-finished" id="race-1" data-race="1" data-status="OFFICIAL" data-start-ms="1798369620000">
       <header class="race-header">
         <div>
@@ -583,7 +733,7 @@
         
     <div
       class="horse-card is-dropping"
-      data-race="1" data-runner="1" data-forecast="15.0" data-market-pct="42.2" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.2590" data-post="1" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="3.55"
+      data-race="1" data-runner="1" data-forecast="15.0" data-market-pct="42.2" data-toto-pool="" data-v-pct="42.2" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.2590" data-post="1" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="3.55"
     >
       <button
         type="button"
@@ -667,7 +817,7 @@
 
     <div
       class="horse-card"
-      data-race="1" data-runner="2" data-forecast="8.3" data-market-pct="1.0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.8340" data-post="2" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="58.65"
+      data-race="1" data-runner="2" data-forecast="8.3" data-market-pct="1.0" data-toto-pool="" data-v-pct="1.0" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.8340" data-post="2" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="58.65"
     >
       <button
         type="button"
@@ -751,7 +901,7 @@
 
     <div
       class="horse-card"
-      data-race="1" data-runner="3" data-forecast="6.9" data-market-pct="3.1" data-gallop-rate="0.250" data-novice-edge="0" data-raw-score="-1.0180" data-post="3" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="15.64"
+      data-race="1" data-runner="3" data-forecast="6.9" data-market-pct="3.1" data-toto-pool="" data-v-pct="3.1" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.250" data-novice-edge="0" data-raw-score="-1.0180" data-post="3" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="15.64"
     >
       <button
         type="button"
@@ -835,7 +985,7 @@
 
     <div
       class="horse-card"
-      data-race="1" data-runner="4" data-forecast="5.9" data-market-pct="2.4" data-gallop-rate="0.600" data-novice-edge="0" data-raw-score="-1.1760" data-post="1" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="19.55"
+      data-race="1" data-runner="4" data-forecast="5.9" data-market-pct="2.4" data-toto-pool="" data-v-pct="2.4" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.600" data-novice-edge="0" data-raw-score="-1.1760" data-post="1" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="19.55"
     >
       <button
         type="button"
@@ -919,7 +1069,7 @@
 
     <div
       class="horse-card"
-      data-race="1" data-runner="5" data-forecast="11.5" data-market-pct="1.8" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.5200" data-post="2" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="33.51"
+      data-race="1" data-runner="5" data-forecast="11.5" data-market-pct="1.8" data-toto-pool="" data-v-pct="1.8" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.5200" data-post="2" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="33.51"
     >
       <button
         type="button"
@@ -1003,7 +1153,7 @@
 
     <div
       class="horse-card"
-      data-race="1" data-runner="6" data-forecast="8.9" data-market-pct="10.1" data-gallop-rate="0.600" data-novice-edge="0" data-raw-score="-0.7680" data-post="3" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="8.18"
+      data-race="1" data-runner="6" data-forecast="8.9" data-market-pct="10.1" data-toto-pool="" data-v-pct="10.1" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.600" data-novice-edge="0" data-raw-score="-0.7680" data-post="3" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="8.18"
     >
       <button
         type="button"
@@ -1087,7 +1237,7 @@
 
     <div
       class="horse-card"
-      data-race="1" data-runner="7" data-forecast="7.7" data-market-pct="6.9" data-gallop-rate="0.600" data-novice-edge="1" data-raw-score="-0.9080" data-post="4" data-handicap="20" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="14.66"
+      data-race="1" data-runner="7" data-forecast="7.7" data-market-pct="6.9" data-toto-pool="" data-v-pct="6.9" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.600" data-novice-edge="1" data-raw-score="-0.9080" data-post="4" data-handicap="20" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="14.66"
     >
       <button
         type="button"
@@ -1171,7 +1321,7 @@
 
     <div
       class="horse-card"
-      data-race="1" data-runner="8" data-forecast="6.6" data-market-pct="2.5" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-1.0640" data-post="5" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="21.32"
+      data-race="1" data-runner="8" data-forecast="6.6" data-market-pct="2.5" data-toto-pool="" data-v-pct="2.5" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-1.0640" data-post="5" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="21.32"
     >
       <button
         type="button"
@@ -1255,7 +1405,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="1" data-runner="9" data-forecast="18.1" data-market-pct="4.2" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.0760" data-post="6" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="39.10"
+      data-race="1" data-runner="9" data-forecast="18.1" data-market-pct="4.2" data-toto-pool="" data-v-pct="4.2" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.0760" data-post="6" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="39.10"
     >
       <button
         type="button"
@@ -1339,7 +1489,7 @@
 
     <div
       class="horse-card"
-      data-race="1" data-runner="10" data-forecast="11.1" data-market-pct="25.8" data-gallop-rate="0.400" data-novice-edge="0" data-raw-score="-0.5530" data-post="7" data-handicap="20" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="2.25"
+      data-race="1" data-runner="10" data-forecast="11.1" data-market-pct="25.8" data-toto-pool="" data-v-pct="25.8" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.400" data-novice-edge="0" data-raw-score="-0.5530" data-post="7" data-handicap="20" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="2.25"
     >
       <button
         type="button"
@@ -1455,7 +1605,7 @@
         
     <div
       class="horse-card is-dropping"
-      data-race="2" data-runner="1" data-forecast="37.0" data-market-pct="54.0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="0.7940" data-post="1" data-handicap="0" data-start-method="volt" data-signals-count="2" data-signals="juoksurataetu voltissa, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="3.16"
+      data-race="2" data-runner="1" data-forecast="37.0" data-market-pct="54.0" data-toto-pool="" data-v-pct="54.0" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="0.7940" data-post="1" data-handicap="0" data-start-method="volt" data-signals-count="2" data-signals="juoksurataetu voltissa, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="3.16"
     >
       <button
         type="button"
@@ -1539,7 +1689,7 @@
 
     <div
       class="horse-card"
-      data-race="2" data-runner="2" data-forecast="5.9" data-market-pct="4.7" data-gallop-rate="0.400" data-novice-edge="0" data-raw-score="-1.0050" data-post="2" data-handicap="0" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="16.89"
+      data-race="2" data-runner="2" data-forecast="5.9" data-market-pct="4.7" data-toto-pool="" data-v-pct="4.7" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.400" data-novice-edge="0" data-raw-score="-1.0050" data-post="2" data-handicap="0" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="16.89"
     >
       <button
         type="button"
@@ -1623,7 +1773,7 @@
 
     <div
       class="horse-card"
-      data-race="2" data-runner="3" data-forecast="5.3" data-market-pct="3.7" data-gallop-rate="0.400" data-novice-edge="0" data-raw-score="-1.1040" data-post="3" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="20.27"
+      data-race="2" data-runner="3" data-forecast="5.3" data-market-pct="3.7" data-toto-pool="" data-v-pct="3.7" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.400" data-novice-edge="0" data-raw-score="-1.1040" data-post="3" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="20.27"
     >
       <button
         type="button"
@@ -1705,7 +1855,7 @@
     </div>
     
 
-        <div class="horse-card scratched" data-race="2" data-runner="4" data-forecast="0.0" data-market-pct="50.0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-99.0000" data-post="4" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="">
+        <div class="horse-card scratched" data-race="2" data-runner="4" data-forecast="0.0" data-market-pct="50.0" data-toto-pool="" data-v-pct="0.0" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-99.0000" data-post="4" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="">
           <div class="horse-row" aria-disabled="true">
             <span class="col-num">4</span>
             <span class="col-name">Hopeatörmän Hepe</span>
@@ -1718,7 +1868,7 @@
 
     <div
       class="horse-card"
-      data-race="2" data-runner="5" data-forecast="4.2" data-market-pct="3.0" data-gallop-rate="0.600" data-novice-edge="0" data-raw-score="-1.3490" data-post="1" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="18.42"
+      data-race="2" data-runner="5" data-forecast="4.2" data-market-pct="3.0" data-toto-pool="" data-v-pct="3.0" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.600" data-novice-edge="0" data-raw-score="-1.3490" data-post="1" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="18.42"
     >
       <button
         type="button"
@@ -1802,7 +1952,7 @@
 
     <div
       class="horse-card"
-      data-race="2" data-runner="6" data-forecast="25.6" data-market-pct="12.1" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.4320" data-post="2" data-handicap="20" data-start-method="volt" data-signals-count="1" data-signals="vahva perusvire" data-reliable-plus2="0" data-opening-odds="3.55"
+      data-race="2" data-runner="6" data-forecast="25.6" data-market-pct="12.1" data-toto-pool="" data-v-pct="12.1" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.4320" data-post="2" data-handicap="20" data-start-method="volt" data-signals-count="1" data-signals="vahva perusvire" data-reliable-plus2="0" data-opening-odds="3.55"
     >
       <button
         type="button"
@@ -1886,7 +2036,7 @@
 
     <div
       class="horse-card"
-      data-race="2" data-runner="7" data-forecast="7.7" data-market-pct="2.5" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.7460" data-post="1" data-handicap="40" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="13.51"
+      data-race="2" data-runner="7" data-forecast="7.7" data-market-pct="2.5" data-toto-pool="" data-v-pct="2.5" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.7460" data-post="1" data-handicap="40" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="13.51"
     >
       <button
         type="button"
@@ -1970,7 +2120,7 @@
 
     <div
       class="horse-card"
-      data-race="2" data-runner="8" data-forecast="14.3" data-market-pct="20.0" data-gallop-rate="0.400" data-novice-edge="0" data-raw-score="-0.1400" data-post="2" data-handicap="40" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="3.16"
+      data-race="2" data-runner="8" data-forecast="14.3" data-market-pct="20.0" data-toto-pool="" data-v-pct="20.0" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.400" data-novice-edge="0" data-raw-score="-0.1400" data-post="2" data-handicap="40" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="3.16"
     >
       <button
         type="button"
@@ -2086,7 +2236,7 @@
         
     <div
       class="horse-card is-dropping"
-      data-race="3" data-runner="1" data-forecast="12.6" data-market-pct="8.4" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="0.0550" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="14.91"
+      data-race="3" data-runner="1" data-forecast="12.6" data-market-pct="8.4" data-toto-pool="" data-v-pct="8.4" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="0.0550" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="14.91"
     >
       <button
         type="button"
@@ -2170,7 +2320,7 @@
 
     <div
       class="horse-card"
-      data-race="3" data-runner="2" data-forecast="8.1" data-market-pct="3.7" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.3740" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="26.10"
+      data-race="3" data-runner="2" data-forecast="8.1" data-market-pct="3.7" data-toto-pool="" data-v-pct="3.7" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.3740" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="26.10"
     >
       <button
         type="button"
@@ -2254,7 +2404,7 @@
 
     <div
       class="horse-card"
-      data-race="3" data-runner="3" data-forecast="14.9" data-market-pct="12.0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.2180" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="2.74"
+      data-race="3" data-runner="3" data-forecast="14.9" data-market-pct="12.0" data-toto-pool="" data-v-pct="12.0" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.2180" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="2.74"
     >
       <button
         type="button"
@@ -2338,7 +2488,7 @@
 
     <div
       class="horse-card"
-      data-race="3" data-runner="4" data-forecast="15.4" data-market-pct="20.2" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.2490" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="4.74"
+      data-race="3" data-runner="4" data-forecast="15.4" data-market-pct="20.2" data-toto-pool="" data-v-pct="20.2" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.2490" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="4.74"
     >
       <button
         type="button"
@@ -2422,7 +2572,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="3" data-runner="5" data-forecast="31.6" data-market-pct="40.4" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="0.9520" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="4.53"
+      data-race="3" data-runner="5" data-forecast="31.6" data-market-pct="40.4" data-toto-pool="" data-v-pct="40.4" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="0.9520" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="4.53"
     >
       <button
         type="button"
@@ -2506,7 +2656,7 @@
 
     <div
       class="horse-card"
-      data-race="3" data-runner="6" data-forecast="7.6" data-market-pct="4.0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.4380" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="14.91"
+      data-race="3" data-runner="6" data-forecast="7.6" data-market-pct="4.0" data-toto-pool="" data-v-pct="4.0" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.4380" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="14.91"
     >
       <button
         type="button"
@@ -2590,7 +2740,7 @@
 
     <div
       class="horse-card"
-      data-race="3" data-runner="7" data-forecast="5.3" data-market-pct="9.5" data-gallop-rate="0.800" data-novice-edge="0" data-raw-score="-0.7940" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="8.70"
+      data-race="3" data-runner="7" data-forecast="5.3" data-market-pct="9.5" data-toto-pool="" data-v-pct="9.5" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.800" data-novice-edge="0" data-raw-score="-0.7940" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="8.70"
     >
       <button
         type="button"
@@ -2674,7 +2824,7 @@
 
     <div
       class="horse-card"
-      data-race="3" data-runner="8" data-forecast="4.5" data-market-pct="1.8" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.9510" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="14.91"
+      data-race="3" data-runner="8" data-forecast="4.5" data-market-pct="1.8" data-toto-pool="" data-v-pct="1.8" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.9510" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="14.91"
     >
       <button
         type="button"
@@ -2790,7 +2940,7 @@
         
     <div
       class="horse-card"
-      data-race="4" data-runner="1" data-forecast="10.0" data-market-pct="1.6" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.0990" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="31.49"
+      data-race="4" data-runner="1" data-forecast="10.0" data-market-pct="1.6" data-toto-pool="Toto4" data-v-pct="1.6" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.0990" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="31.49"
     >
       <button
         type="button"
@@ -2874,7 +3024,7 @@
 
     <div
       class="horse-card"
-      data-race="4" data-runner="2" data-forecast="6.3" data-market-pct="0.8" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.5550" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="22.49"
+      data-race="4" data-runner="2" data-forecast="6.3" data-market-pct="0.8" data-toto-pool="Toto4" data-v-pct="0.8" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.5550" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="22.49"
     >
       <button
         type="button"
@@ -2956,7 +3106,7 @@
     </div>
     
 
-        <div class="horse-card scratched" data-race="4" data-runner="3" data-forecast="0.0" data-market-pct="50.0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-99.0000" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="">
+        <div class="horse-card scratched" data-race="4" data-runner="3" data-forecast="0.0" data-market-pct="50.0" data-toto-pool="" data-v-pct="0.0" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-99.0000" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="">
           <div class="horse-row" aria-disabled="true">
             <span class="col-num">3</span>
             <span class="col-name">Standalone Royalty</span>
@@ -2969,7 +3119,7 @@
 
     <div
       class="horse-card"
-      data-race="4" data-runner="4" data-forecast="8.9" data-market-pct="7.4" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.2110" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="11.24"
+      data-race="4" data-runner="4" data-forecast="8.9" data-market-pct="7.4" data-toto-pool="Toto4" data-v-pct="7.4" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.2110" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="11.24"
     >
       <button
         type="button"
@@ -3053,7 +3203,7 @@
 
     <div
       class="horse-card"
-      data-race="4" data-runner="5" data-forecast="30.7" data-market-pct="28.5" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.9950" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="3" data-signals="vahva perusvire, lähtörataetu, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="4.25"
+      data-race="4" data-runner="5" data-forecast="30.7" data-market-pct="28.5" data-toto-pool="Toto4" data-v-pct="28.5" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.9950" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="3" data-signals="vahva perusvire, lähtörataetu, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="4.25"
     >
       <button
         type="button"
@@ -3137,7 +3287,7 @@
 
     <div
       class="horse-card"
-      data-race="4" data-runner="6" data-forecast="10.7" data-market-pct="3.0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.0340" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="26.24"
+      data-race="4" data-runner="6" data-forecast="10.7" data-market-pct="3.0" data-toto-pool="Toto4" data-v-pct="3.0" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.0340" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="26.24"
     >
       <button
         type="button"
@@ -3221,7 +3371,7 @@
 
     <div
       class="horse-card"
-      data-race="4" data-runner="7" data-forecast="20.3" data-market-pct="44.5" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.5940" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="vahva perusvire, varustemuutos" data-reliable-plus2="0" data-opening-odds="1.94"
+      data-race="4" data-runner="7" data-forecast="20.3" data-market-pct="44.5" data-toto-pool="Toto4" data-v-pct="44.5" data-v-banker="0" data-v-idea="0" data-v-overbet="1" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.5940" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="vahva perusvire, varustemuutos" data-reliable-plus2="0" data-opening-odds="1.94"
     >
       <button
         type="button"
@@ -3233,7 +3383,7 @@
         <span class="col-num">7</span>
         <span class="col-name">Global Freedom (SE)</span>
         <span class="col-driver">Hemmi Salminen</span>
-        <span class="col-badge"></span>
+        <span class="col-badge"><span class="badge-v-overbet">⚠️ YLIPELATTU</span></span>
         <span class="col-pct">Ennuste: 20.3 % | Pelattu: 44.5 % (Toto4) | Kerroin: 1.92</span>
       </button>
       <div id="panel-r4-h7" class="accordion-panel" hidden>
@@ -3305,7 +3455,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="4" data-runner="8" data-forecast="8.9" data-market-pct="13.5" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.2170" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="12.11"
+      data-race="4" data-runner="8" data-forecast="8.9" data-market-pct="13.5" data-toto-pool="Toto4" data-v-pct="13.5" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.2170" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="12.11"
     >
       <button
         type="button"
@@ -3389,7 +3539,7 @@
 
     <div
       class="horse-card"
-      data-race="4" data-runner="9" data-forecast="4.2" data-market-pct="0.6" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.9600" data-post="9" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="8.74"
+      data-race="4" data-runner="9" data-forecast="4.2" data-market-pct="0.6" data-toto-pool="Toto4" data-v-pct="0.6" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.9600" data-post="9" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="8.74"
     >
       <button
         type="button"
@@ -3505,7 +3655,7 @@
         
     <div
       class="horse-card"
-      data-race="5" data-runner="1" data-forecast="12.8" data-market-pct="9.4" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.0800" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="11.15"
+      data-race="5" data-runner="1" data-forecast="12.8" data-market-pct="9.4" data-toto-pool="Toto4" data-v-pct="9.4" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.0800" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="11.15"
     >
       <button
         type="button"
@@ -3589,7 +3739,7 @@
 
     <div
       class="horse-card"
-      data-race="5" data-runner="2" data-forecast="12.6" data-market-pct="27.0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.1010" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="4.54"
+      data-race="5" data-runner="2" data-forecast="12.6" data-market-pct="27.0" data-toto-pool="Toto4" data-v-pct="27.0" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.1010" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="4.54"
     >
       <button
         type="button"
@@ -3673,7 +3823,7 @@
 
     <div
       class="horse-card"
-      data-race="5" data-runner="3" data-forecast="10.0" data-market-pct="0.7" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.3290" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="24.53"
+      data-race="5" data-runner="3" data-forecast="10.0" data-market-pct="0.7" data-toto-pool="Toto4" data-v-pct="0.7" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.3290" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="24.53"
     >
       <button
         type="button"
@@ -3757,7 +3907,7 @@
 
     <div
       class="horse-card is-upset"
-      data-race="5" data-runner="4" data-forecast="17.4" data-market-pct="4.5" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="0.2160" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="3.71"
+      data-race="5" data-runner="4" data-forecast="17.4" data-market-pct="4.5" data-toto-pool="Toto4" data-v-pct="4.5" data-v-banker="0" data-v-idea="1" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="0.2160" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="3.71"
     >
       <button
         type="button"
@@ -3769,7 +3919,7 @@
         <span class="col-num">4</span>
         <span class="col-name">Father (SE)</span>
         <span class="col-driver">Niko Jokela</span>
-        <span class="col-badge"><span class="badge-upset">YLLÄTTÄJÄ</span></span>
+        <span class="col-badge"><span class="badge-upset">YLLÄTTÄJÄ</span> <span class="badge-v-idea">💎 IDEAMERKKI</span></span>
         <span class="col-pct">Ennuste: 17.4 % | Pelattu: 4.5 % (Toto4) | Kerroin: 9.99</span>
       </button>
       <div id="panel-r5-h4" class="accordion-panel" hidden>
@@ -3841,7 +3991,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="5" data-runner="5" data-forecast="22.4" data-market-pct="29.8" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.4660" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="4.23"
+      data-race="5" data-runner="5" data-forecast="22.4" data-market-pct="29.8" data-toto-pool="Toto4" data-v-pct="29.8" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.4660" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="4.23"
     >
       <button
         type="button"
@@ -3925,7 +4075,7 @@
 
     <div
       class="horse-card"
-      data-race="5" data-runner="6" data-forecast="14.0" data-market-pct="8.2" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="0.0030" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="10.22"
+      data-race="5" data-runner="6" data-forecast="14.0" data-market-pct="8.2" data-toto-pool="Toto4" data-v-pct="8.2" data-v-banker="0" data-v-idea="1" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="0.0030" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="10.22"
     >
       <button
         type="button"
@@ -3937,7 +4087,7 @@
         <span class="col-num">6</span>
         <span class="col-name">Simply The Diamond</span>
         <span class="col-driver">Ville Pohjola</span>
-        <span class="col-badge"></span>
+        <span class="col-badge"><span class="badge-v-idea">💎 IDEAMERKKI</span></span>
         <span class="col-pct">Ennuste: 14.0 % | Pelattu: 8.2 % (Toto4) | Kerroin: 9.16</span>
       </button>
       <div id="panel-r5-h6" class="accordion-panel" hidden>
@@ -4009,7 +4159,7 @@
 
     <div
       class="horse-card"
-      data-race="5" data-runner="7" data-forecast="5.5" data-market-pct="19.7" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.9050" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="6.13"
+      data-race="5" data-runner="7" data-forecast="5.5" data-market-pct="19.7" data-toto-pool="Toto4" data-v-pct="19.7" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.9050" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="6.13"
     >
       <button
         type="button"
@@ -4093,7 +4243,7 @@
 
     <div
       class="horse-card"
-      data-race="5" data-runner="8" data-forecast="5.3" data-market-pct="0.6" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.9380" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="30.66"
+      data-race="5" data-runner="8" data-forecast="5.3" data-market-pct="0.6" data-toto-pool="Toto4" data-v-pct="0.6" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.9380" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="30.66"
     >
       <button
         type="button"
@@ -4209,7 +4359,7 @@
         
     <div
       class="horse-card is-dropping"
-      data-race="6" data-runner="1" data-forecast="4.8" data-market-pct="1.7" data-gallop-rate="0.400" data-novice-edge="0" data-raw-score="-1.5620" data-post="1" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="122.49"
+      data-race="6" data-runner="1" data-forecast="4.8" data-market-pct="1.7" data-toto-pool="Toto4" data-v-pct="1.7" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.400" data-novice-edge="0" data-raw-score="-1.5620" data-post="1" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="122.49"
     >
       <button
         type="button"
@@ -4291,7 +4441,7 @@
     </div>
     
 
-        <div class="horse-card scratched" data-race="6" data-runner="2" data-forecast="0.0" data-market-pct="50.0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-99.0000" data-post="2" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="">
+        <div class="horse-card scratched" data-race="6" data-runner="2" data-forecast="0.0" data-market-pct="50.0" data-toto-pool="" data-v-pct="0.0" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-99.0000" data-post="2" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="">
           <div class="horse-row" aria-disabled="true">
             <span class="col-num">2</span>
             <span class="col-name">Nooran Patu</span>
@@ -4304,7 +4454,7 @@
 
     <div
       class="horse-card"
-      data-race="6" data-runner="3" data-forecast="21.0" data-market-pct="24.7" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.1230" data-post="3" data-handicap="0" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="3.31"
+      data-race="6" data-runner="3" data-forecast="21.0" data-market-pct="24.7" data-toto-pool="Toto4" data-v-pct="24.7" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.1230" data-post="3" data-handicap="0" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="3.31"
     >
       <button
         type="button"
@@ -4388,7 +4538,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="6" data-runner="4" data-forecast="6.2" data-market-pct="9.3" data-gallop-rate="0.400" data-novice-edge="0" data-raw-score="-1.3200" data-post="4" data-handicap="0" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="122.49"
+      data-race="6" data-runner="4" data-forecast="6.2" data-market-pct="9.3" data-toto-pool="Toto4" data-v-pct="9.3" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.400" data-novice-edge="0" data-raw-score="-1.3200" data-post="4" data-handicap="0" data-start-method="volt" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="122.49"
     >
       <button
         type="button"
@@ -4472,7 +4622,7 @@
 
     <div
       class="horse-card"
-      data-race="6" data-runner="5" data-forecast="14.0" data-market-pct="15.6" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.5250" data-post="5" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="3.82"
+      data-race="6" data-runner="5" data-forecast="14.0" data-market-pct="15.6" data-toto-pool="Toto4" data-v-pct="15.6" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.5250" data-post="5" data-handicap="0" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="3.82"
     >
       <button
         type="button"
@@ -4556,7 +4706,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="6" data-runner="6" data-forecast="8.7" data-market-pct="6.8" data-gallop-rate="0.400" data-novice-edge="0" data-raw-score="-0.9880" data-post="1" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="30.62"
+      data-race="6" data-runner="6" data-forecast="8.7" data-market-pct="6.8" data-toto-pool="Toto4" data-v-pct="6.8" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.400" data-novice-edge="0" data-raw-score="-0.9880" data-post="1" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="30.62"
     >
       <button
         type="button"
@@ -4640,7 +4790,7 @@
 
     <div
       class="horse-card"
-      data-race="6" data-runner="7" data-forecast="9.7" data-market-pct="4.9" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.8820" data-post="2" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="10.20"
+      data-race="6" data-runner="7" data-forecast="9.7" data-market-pct="4.9" data-toto-pool="Toto4" data-v-pct="4.9" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.8820" data-post="2" data-handicap="20" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="10.20"
     >
       <button
         type="button"
@@ -4724,7 +4874,7 @@
 
     <div
       class="horse-card"
-      data-race="6" data-runner="8" data-forecast="18.0" data-market-pct="26.1" data-gallop-rate="0.400" data-novice-edge="0" data-raw-score="-0.2780" data-post="1" data-handicap="40" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="2.91"
+      data-race="6" data-runner="8" data-forecast="18.0" data-market-pct="26.1" data-toto-pool="Toto4" data-v-pct="26.1" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.400" data-novice-edge="0" data-raw-score="-0.2780" data-post="1" data-handicap="40" data-start-method="volt" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="2.91"
     >
       <button
         type="button"
@@ -4808,7 +4958,7 @@
 
     <div
       class="horse-card"
-      data-race="6" data-runner="9" data-forecast="17.6" data-market-pct="11.0" data-gallop-rate="0.400" data-novice-edge="0" data-raw-score="-0.2960" data-post="1" data-handicap="60" data-start-method="volt" data-signals-count="1" data-signals="hyvä tauolta paluu" data-reliable-plus2="0" data-opening-odds="10.38"
+      data-race="6" data-runner="9" data-forecast="17.6" data-market-pct="11.0" data-toto-pool="Toto4" data-v-pct="11.0" data-v-banker="0" data-v-idea="1" data-v-overbet="0" data-gallop-rate="0.400" data-novice-edge="0" data-raw-score="-0.2960" data-post="1" data-handicap="60" data-start-method="volt" data-signals-count="1" data-signals="hyvä tauolta paluu" data-reliable-plus2="0" data-opening-odds="10.38"
     >
       <button
         type="button"
@@ -4820,7 +4970,7 @@
         <span class="col-num">9</span>
         <span class="col-name">Harlamov</span>
         <span class="col-driver">Timo Mäkäräinen</span>
-        <span class="col-badge"></span>
+        <span class="col-badge"><span class="badge-v-idea">💎 IDEAMERKKI</span></span>
         <span class="col-pct">Ennuste: 17.6 % | Pelattu: 11.0 % (Toto4) | Kerroin: 8.40</span>
       </button>
       <div id="panel-r6-h9" class="accordion-panel" hidden>
@@ -4924,7 +5074,7 @@
         
     <div
       class="horse-card"
-      data-race="7" data-runner="1" data-forecast="8.4" data-market-pct="14.6" data-gallop-rate="0.400" data-novice-edge="0" data-raw-score="-0.1080" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="9.07"
+      data-race="7" data-runner="1" data-forecast="8.4" data-market-pct="14.6" data-toto-pool="Toto4" data-v-pct="14.6" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.400" data-novice-edge="0" data-raw-score="-0.1080" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="9.07"
     >
       <button
         type="button"
@@ -5008,7 +5158,7 @@
 
     <div
       class="horse-card"
-      data-race="7" data-runner="2" data-forecast="25.2" data-market-pct="31.7" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.9660" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="3" data-signals="vahva perusvire, lähtörataetu, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="1.85"
+      data-race="7" data-runner="2" data-forecast="25.2" data-market-pct="31.7" data-toto-pool="Toto4" data-v-pct="31.7" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.9660" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="3" data-signals="vahva perusvire, lähtörataetu, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="1.85"
     >
       <button
         type="button"
@@ -5092,7 +5242,7 @@
 
     <div
       class="horse-card"
-      data-race="7" data-runner="3" data-forecast="9.1" data-market-pct="0.9" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.0360" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="15.42"
+      data-race="7" data-runner="3" data-forecast="9.1" data-market-pct="0.9" data-toto-pool="Toto4" data-v-pct="0.9" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.0360" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="15.42"
     >
       <button
         type="button"
@@ -5176,7 +5326,7 @@
 
     <div
       class="horse-card"
-      data-race="7" data-runner="4" data-forecast="8.1" data-market-pct="1.0" data-gallop-rate="0.200" data-novice-edge="1" data-raw-score="-0.1470" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="13.66"
+      data-race="7" data-runner="4" data-forecast="8.1" data-market-pct="1.0" data-toto-pool="Toto4" data-v-pct="1.0" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="1" data-raw-score="-0.1470" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="13.66"
     >
       <button
         type="button"
@@ -5260,7 +5410,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="7" data-runner="5" data-forecast="9.7" data-market-pct="8.6" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.0240" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="22.03"
+      data-race="7" data-runner="5" data-forecast="9.7" data-market-pct="8.6" data-toto-pool="Toto4" data-v-pct="8.6" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.0240" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="22.03"
     >
       <button
         type="button"
@@ -5344,7 +5494,7 @@
 
     <div
       class="horse-card"
-      data-race="7" data-runner="6" data-forecast="4.8" data-market-pct="0.7" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.6580" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="varustemuutos" data-reliable-plus2="0" data-opening-odds="77.11"
+      data-race="7" data-runner="6" data-forecast="4.8" data-market-pct="0.7" data-toto-pool="Toto4" data-v-pct="0.7" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.6580" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="varustemuutos" data-reliable-plus2="0" data-opening-odds="77.11"
     >
       <button
         type="button"
@@ -5428,7 +5578,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="7" data-runner="7" data-forecast="7.3" data-market-pct="16.3" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.2490" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="8.56"
+      data-race="7" data-runner="7" data-forecast="7.3" data-market-pct="16.3" data-toto-pool="Toto4" data-v-pct="16.3" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.2490" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="8.56"
     >
       <button
         type="button"
@@ -5512,7 +5662,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="7" data-runner="8" data-forecast="20.0" data-market-pct="22.6" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.7370" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="vahva perusvire, vahva talvirekordi" data-reliable-plus2="0" data-opening-odds="9.07"
+      data-race="7" data-runner="8" data-forecast="20.0" data-market-pct="22.6" data-toto-pool="Toto4" data-v-pct="22.6" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.7370" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="vahva perusvire, vahva talvirekordi" data-reliable-plus2="0" data-opening-odds="9.07"
     >
       <button
         type="button"
@@ -5596,7 +5746,7 @@
 
     <div
       class="horse-card"
-      data-race="7" data-runner="9" data-forecast="2.4" data-market-pct="0.6" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-1.3490" data-post="9" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="77.11"
+      data-race="7" data-runner="9" data-forecast="2.4" data-market-pct="0.6" data-toto-pool="Toto4" data-v-pct="0.6" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-1.3490" data-post="9" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="77.11"
     >
       <button
         type="button"
@@ -5680,7 +5830,7 @@
 
     <div
       class="horse-card"
-      data-race="7" data-runner="10" data-forecast="5.0" data-market-pct="3.1" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.6300" data-post="10" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="15.42"
+      data-race="7" data-runner="10" data-forecast="5.0" data-market-pct="3.1" data-toto-pool="Toto4" data-v-pct="3.1" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.6300" data-post="10" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="15.42"
     >
       <button
         type="button"
@@ -5796,7 +5946,7 @@
         
     <div
       class="horse-card"
-      data-race="8" data-runner="1" data-forecast="7.0" data-market-pct="1.5" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.5040" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="29.79"
+      data-race="8" data-runner="1" data-forecast="7.0" data-market-pct="1.5" data-toto-pool="" data-v-pct="1.5" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.5040" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="29.79"
     >
       <button
         type="button"
@@ -5880,7 +6030,7 @@
 
     <div
       class="horse-card"
-      data-race="8" data-runner="2" data-forecast="8.7" data-market-pct="1.8" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.2950" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="59.59"
+      data-race="8" data-runner="2" data-forecast="8.7" data-market-pct="1.8" data-toto-pool="" data-v-pct="1.8" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.2950" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="59.59"
     >
       <button
         type="button"
@@ -5964,7 +6114,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="8" data-runner="3" data-forecast="10.3" data-market-pct="5.4" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.1260" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="29.79"
+      data-race="8" data-runner="3" data-forecast="10.3" data-market-pct="5.4" data-toto-pool="" data-v-pct="5.4" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.1260" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="29.79"
     >
       <button
         type="button"
@@ -6048,7 +6198,7 @@
 
     <div
       class="horse-card"
-      data-race="8" data-runner="4" data-forecast="15.0" data-market-pct="16.7" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.2440" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="6.62"
+      data-race="8" data-runner="4" data-forecast="15.0" data-market-pct="16.7" data-toto-pool="" data-v-pct="16.7" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.2440" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="6.62"
     >
       <button
         type="button"
@@ -6132,7 +6282,7 @@
 
     <div
       class="horse-card"
-      data-race="8" data-runner="5" data-forecast="21.1" data-market-pct="24.2" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.5820" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="vahva perusvire, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="4.76"
+      data-race="8" data-runner="5" data-forecast="21.1" data-market-pct="24.2" data-toto-pool="" data-v-pct="24.2" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.5820" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="vahva perusvire, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="4.76"
     >
       <button
         type="button"
@@ -6216,7 +6366,7 @@
 
     <div
       class="horse-card"
-      data-race="8" data-runner="6" data-forecast="11.6" data-market-pct="7.4" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.0060" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="8.51"
+      data-race="8" data-runner="6" data-forecast="11.6" data-market-pct="7.4" data-toto-pool="" data-v-pct="7.4" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.0060" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="8.51"
     >
       <button
         type="button"
@@ -6300,7 +6450,7 @@
 
     <div
       class="horse-card"
-      data-race="8" data-runner="7" data-forecast="16.1" data-market-pct="36.6" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.3130" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="vahva perusvire" data-reliable-plus2="0" data-opening-odds="2.59"
+      data-race="8" data-runner="7" data-forecast="16.1" data-market-pct="36.6" data-toto-pool="" data-v-pct="36.6" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="0.3130" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="vahva perusvire" data-reliable-plus2="0" data-opening-odds="2.59"
     >
       <button
         type="button"
@@ -6384,7 +6534,7 @@
 
     <div
       class="horse-card"
-      data-race="8" data-runner="8" data-forecast="3.4" data-market-pct="0.8" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-1.2240" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="59.59"
+      data-race="8" data-runner="8" data-forecast="3.4" data-market-pct="0.8" data-toto-pool="" data-v-pct="0.8" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-1.2240" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="59.59"
     >
       <button
         type="button"
@@ -6468,7 +6618,7 @@
 
     <div
       class="horse-card"
-      data-race="8" data-runner="9" data-forecast="6.8" data-market-pct="5.7" data-gallop-rate="0.000" data-novice-edge="1" data-raw-score="-0.5260" data-post="9" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="5.41"
+      data-race="8" data-runner="9" data-forecast="6.8" data-market-pct="5.7" data-toto-pool="" data-v-pct="5.7" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="1" data-raw-score="-0.5260" data-post="9" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="5.41"
     >
       <button
         type="button"
@@ -6584,7 +6734,7 @@
         
     <div
       class="horse-card"
-      data-race="9" data-runner="1" data-forecast="7.8" data-market-pct="0.7" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.5540" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="63.76"
+      data-race="9" data-runner="1" data-forecast="7.8" data-market-pct="0.7" data-toto-pool="" data-v-pct="0.7" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="-0.5540" data-post="1" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="63.76"
     >
       <button
         type="button"
@@ -6668,7 +6818,7 @@
 
     <div
       class="horse-card"
-      data-race="9" data-runner="2" data-forecast="10.8" data-market-pct="3.0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.2330" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="12.75"
+      data-race="9" data-runner="2" data-forecast="10.8" data-market-pct="3.0" data-toto-pool="" data-v-pct="3.0" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.2330" data-post="2" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="12.75"
     >
       <button
         type="button"
@@ -6750,7 +6900,7 @@
     </div>
     
 
-        <div class="horse-card scratched" data-race="9" data-runner="3" data-forecast="0.0" data-market-pct="50.0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-99.0000" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="">
+        <div class="horse-card scratched" data-race="9" data-runner="3" data-forecast="0.0" data-market-pct="50.0" data-toto-pool="" data-v-pct="0.0" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-99.0000" data-post="3" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="">
           <div class="horse-row" aria-disabled="true">
             <span class="col-num">3</span>
             <span class="col-name">Southpaw</span>
@@ -6763,7 +6913,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="9" data-runner="4" data-forecast="33.2" data-market-pct="52.5" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="0.8640" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="2.65"
+      data-race="9" data-runner="4" data-forecast="33.2" data-market-pct="52.5" data-toto-pool="" data-v-pct="52.5" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="0.8640" data-post="4" data-handicap="0" data-start-method="auto" data-signals-count="2" data-signals="lähtörataetu, talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="2.65"
     >
       <button
         type="button"
@@ -6847,7 +6997,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="9" data-runner="5" data-forecast="7.8" data-market-pct="7.4" data-gallop-rate="0.800" data-novice-edge="0" data-raw-score="-0.5540" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="15.94"
+      data-race="9" data-runner="5" data-forecast="7.8" data-market-pct="7.4" data-toto-pool="" data-v-pct="7.4" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.800" data-novice-edge="0" data-raw-score="-0.5540" data-post="5" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="lähtörataetu" data-reliable-plus2="0" data-opening-odds="15.94"
     >
       <button
         type="button"
@@ -6931,7 +7081,7 @@
 
     <div
       class="horse-card is-dropping"
-      data-race="9" data-runner="6" data-forecast="18.7" data-market-pct="9.6" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="0.3000" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="12.75"
+      data-race="9" data-runner="6" data-forecast="18.7" data-market-pct="9.6" data-toto-pool="" data-v-pct="9.6" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.200" data-novice-edge="0" data-raw-score="0.3000" data-post="6" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="12.75"
     >
       <button
         type="button"
@@ -7015,7 +7165,7 @@
 
     <div
       class="horse-card"
-      data-race="9" data-runner="7" data-forecast="8.7" data-market-pct="0.7" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.4420" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="21.25"
+      data-race="9" data-runner="7" data-forecast="8.7" data-market-pct="0.7" data-toto-pool="" data-v-pct="0.7" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.000" data-novice-edge="0" data-raw-score="-0.4420" data-post="7" data-handicap="0" data-start-method="auto" data-signals-count="1" data-signals="talvihevonen talvikelissä" data-reliable-plus2="0" data-opening-odds="21.25"
     >
       <button
         type="button"
@@ -7099,7 +7249,7 @@
 
     <div
       class="horse-card"
-      data-race="9" data-runner="8" data-forecast="6.0" data-market-pct="8.0" data-gallop-rate="0.500" data-novice-edge="0" data-raw-score="-0.8110" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="9.10"
+      data-race="9" data-runner="8" data-forecast="6.0" data-market-pct="8.0" data-toto-pool="" data-v-pct="8.0" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.500" data-novice-edge="0" data-raw-score="-0.8110" data-post="8" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="9.10"
     >
       <button
         type="button"
@@ -7183,7 +7333,7 @@
 
     <div
       class="horse-card"
-      data-race="9" data-runner="9" data-forecast="7.0" data-market-pct="18.1" data-gallop-rate="0.800" data-novice-edge="0" data-raw-score="-0.6630" data-post="9" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="2.62"
+      data-race="9" data-runner="9" data-forecast="7.0" data-market-pct="18.1" data-toto-pool="" data-v-pct="18.1" data-v-banker="0" data-v-idea="0" data-v-overbet="0" data-gallop-rate="0.800" data-novice-edge="0" data-raw-score="-0.6630" data-post="9" data-handicap="0" data-start-method="auto" data-signals-count="0" data-signals="" data-reliable-plus2="0" data-opening-odds="2.62"
     >
       <button
         type="button"
@@ -7274,6 +7424,31 @@
     
     </section>
     
+    
+    <section class="live-tracker-box" id="live-tracker-panel">
+      <div class="live-tracker-head">
+        <h2>📊 Live-seuranta &amp; Toteutunut tuotto</h2>
+        <span class="live-tracker-sub">Kertynyt live-seuranta: 1 ravipäivää, 9 toteutunutta lähtöä.</span>
+      </div>
+      <div class="tracker-grid">
+        <div class="tracker-card">
+          <div class="tracker-title">Kaksari (Ankkuri + Haastaja)</div>
+          <div class="tracker-metric">Kohteet: <strong>13</strong> · Osumat: <strong>0</strong> (0.0 %)</div>
+          <div class="tracker-roi neg">Toteutunut ROI: <strong>-100.0 %</strong></div>
+        </div>
+        <div class="tracker-card">
+          <div class="tracker-title">💣 Yllätys-Kaksari (Aloittelijat)</div>
+          <div class="tracker-metric">Kohteet: <strong>0</strong> · Osumat: <strong>0</strong> (0.0 %)</div>
+          <div class="tracker-roi neu">Toteutunut ROI: <strong>–</strong></div>
+        </div>
+        <div class="tracker-card">
+          <div class="tracker-title">V-pelit (Toto4 / 5 / 65 / 75 / 76)</div>
+          <div class="tracker-metric">Varmojen osuma-%: <strong>0/0 (–)</strong></div>
+          <div class="tracker-metric">Ideamerkit: <strong>0/0 (–)</strong></div>
+        </div>
+      </div>
+    </section>
+    
   </main>
 
   <script>
@@ -7338,6 +7513,13 @@
       const effectiveMarketPct = hasMultiPool ? Number(marketPct) : impliedPct;
       if (effectiveMarketPct !== null && !Number.isNaN(effectiveMarketPct)) {
         cardEl.dataset.marketPct = effectiveMarketPct.toFixed(1);
+      }
+      const hasVPool = Boolean(hasMultiPool || cardEl.dataset.totoPool);
+      const vPct = (hasMultiPool && marketPct !== null && !Number.isNaN(marketPct))
+        ? Number(marketPct)
+        : (effectiveMarketPct !== null ? Number(effectiveMarketPct) : 0.0);
+      if (hasVPool && !Number.isNaN(vPct)) {
+        cardEl.dataset.vPct = vPct.toFixed(1);
       }
 
       if (pctEl) {
@@ -7412,6 +7594,17 @@
       }
 
       const badgeEl = cardEl.querySelector(".col-badge");
+      if (hasVPool) {
+        const isVBanker = forecast >= 35.0 && forecast >= vPct * 0.90;
+        const isVOverbet = vPct >= 40.0 && (vPct - forecast) >= 12.0;
+        const isVIdea = vPct > 0.0 && forecast >= 14.0 && forecast >= vPct * 1.60;
+        cardEl.dataset.vBanker = isVBanker ? "1" : "0";
+        cardEl.dataset.vOverbet = isVOverbet ? "1" : "0";
+        cardEl.dataset.vIdea = isVIdea ? "1" : "0";
+        if (isVBanker) badgeParts.push('<span class="badge-v-banker">🔒 VARMA-EHDOKAS</span>');
+        if (isVIdea) badgeParts.push('<span class="badge-v-idea">💎 IDEAMERKKI</span>');
+        if (isVOverbet) badgeParts.push('<span class="badge-v-overbet">⚠️ YLIPELATTU</span>');
+      }
       if (badgeEl) badgeEl.innerHTML = badgeParts.join(" ");
 
       return isUpset;
@@ -7739,6 +7932,127 @@
       } catch (_) {}
     }
 
+    function updateVGameSystem() {
+      const panel = document.getElementById("v-system-panel");
+      if (!panel) return;
+      const pools = RAVI_CONFIG.toto_pools || [];
+      if (!pools.length) {
+        panel.hidden = true;
+        return;
+      }
+      const prio = { Toto75: 5, Toto76: 4, Toto65: 3, Toto5: 2, Toto4: 1 };
+      const primaryPool = [...pools].sort((a, b) => (
+        ((prio[b.pool_name] || 0) - (prio[a.pool_name] || 0)) || ((b.races || []).length - (a.races || []).length)
+      ))[0];
+      if (!primaryPool || !(primaryPool.races || []).length) return;
+
+      const legRaces = [...primaryPool.races].sort((a, b) => a - b);
+      const maxBankers = legRaces.length <= 4 ? 1 : 2;
+      const bankerCandidates = [];
+      const ideaCandidates = [];
+      const overbetCandidates = [];
+      const activeByRace = {};
+
+      for (const rn of legRaces) {
+        const cards = Array.from(document.querySelectorAll(`.horse-card[data-race="${rn}"][data-runner]`));
+        const active = [];
+        for (const c of cards) {
+          if (c.classList.contains("scratched")) continue;
+          const forecast = parseFloat(c.dataset.forecast || "0");
+          if (forecast <= 0) continue;
+          const vPct = parseFloat(c.dataset.vPct || c.dataset.marketPct || "0");
+          const isBanker = forecast >= 35.0 && forecast >= vPct * 0.90;
+          const isOverbet = vPct >= 40.0 && (vPct - forecast) >= 12.0;
+          const isIdea = vPct > 0.0 && forecast >= 14.0 && forecast >= vPct * 1.60;
+          const nameEl = c.querySelector(".col-name");
+          const obj = {
+            raceNum: rn,
+            num: parseInt(c.dataset.runner, 10),
+            name: nameEl ? nameEl.textContent.trim() : `#${c.dataset.runner}`,
+            forecast,
+            vPct,
+            isBanker,
+            isOverbet,
+            isIdea,
+          };
+          active.push(obj);
+          if (isBanker) bankerCandidates.push({ score: forecast + Math.max(0, forecast - vPct) * 0.4, h: obj });
+          if (isIdea) ideaCandidates.push({ score: (forecast / Math.max(0.5, vPct)) * 10 + (forecast - vPct), h: obj });
+          if (isOverbet) overbetCandidates.push({ score: vPct - forecast, h: obj });
+        }
+        activeByRace[rn] = active;
+      }
+
+      bankerCandidates.sort((a, b) => b.score - a.score);
+      const bankerMap = {};
+      for (const bc of bankerCandidates) {
+        if (!bankerMap[bc.h.raceNum]) {
+          bankerMap[bc.h.raceNum] = bc.h;
+          if (Object.keys(bankerMap).length >= maxBankers) break;
+        }
+      }
+
+      let totalRows = 1;
+      const legsHtml = legRaces.map((rn, idx) => {
+        const active = activeByRace[rn] || [];
+        if (!active.length) return "";
+        if (bankerMap[rn]) {
+          const bh = bankerMap[rn];
+          return (
+            `<div class="v-leg-card is-banker">` +
+            `<div class="v-leg-head"><span>Kohde ${idx + 1} (L${rn})</span><span class="v-leg-cnt">VARMA</span></div>` +
+            `<div class="v-leg-picks">#${bh.num} ${escHtml(bh.name)} 🔒</div></div>`
+          );
+        }
+        const scored = active.map(h => ({
+          pri: h.forecast + (h.isIdea ? 8.0 : 0.0) - (h.isOverbet ? 10.0 : 0.0),
+          h
+        })).sort((a, b) => b.pri - a.pri);
+        const picked = [];
+        let cum = 0;
+        for (const item of scored) {
+          picked.push(item.h);
+          cum += item.h.forecast;
+          if (picked.length >= 2 && (cum >= 84.0 || picked.length >= 5)) break;
+        }
+        picked.sort((a, b) => a.num - b.num);
+        totalRows *= Math.max(1, picked.length);
+        const labels = picked.map(h => {
+          const tag = h.isIdea ? " 💎" : (h.isOverbet ? " ⚠️" : "");
+          return `#${h.num} ${escHtml(h.name)}${tag}`;
+        });
+        return (
+          `<div class="v-leg-card">` +
+          `<div class="v-leg-head"><span>Kohde ${idx + 1} (L${rn})</span><span class="v-leg-cnt">${picked.length} merkkiä</span></div>` +
+          `<div class="v-leg-picks">${labels.join(", ")}</div></div>`
+        );
+      }).join("");
+
+      const rowsEl = document.getElementById("v-system-rows");
+      const hlEl = document.getElementById("v-system-highlights");
+      const legsEl = document.getElementById("v-system-legs");
+      if (rowsEl) rowsEl.textContent = `Kokonaisrivimäärä: ${totalRows} riviä`;
+      if (legsEl) legsEl.innerHTML = legsHtml;
+      if (hlEl) {
+        ideaCandidates.sort((a, b) => b.score - a.score);
+        overbetCandidates.sort((a, b) => b.score - a.score);
+        const chips = [];
+        if (bankerCandidates.length) {
+          const bh = bankerCandidates[0].h;
+          chips.push(`<span class="v-hl-chip v-hl-banker">🔒 Paras varma: L${bh.raceNum} #${bh.num} ${escHtml(bh.name)} (${bh.forecast.toFixed(0)}% vs ${bh.vPct.toFixed(0)}%)</span>`);
+        }
+        if (ideaCandidates.length) {
+          const ih = ideaCandidates[0].h;
+          chips.push(`<span class="v-hl-chip v-hl-idea">💎 Ideamerkki: L${ih.raceNum} #${ih.num} ${escHtml(ih.name)} (${ih.forecast.toFixed(0)}% vs ${ih.vPct.toFixed(0)}%)</span>`);
+        }
+        if (overbetCandidates.length) {
+          const oh = overbetCandidates[0].h;
+          chips.push(`<span class="v-hl-chip v-hl-over">⚠️ Ylipelattu: L${oh.raceNum} #${oh.num} ${escHtml(oh.name)} (pel. ${oh.vPct.toFixed(0)}% vs enn. ${oh.forecast.toFixed(0)}%)</span>`);
+        }
+        hlEl.innerHTML = chips.join("");
+      }
+    }
+
     function updateUpsetCounter() {
       let upsetCount = 0;
       document.querySelectorAll(".horse-card.is-upset:not(.scratched)").forEach(() => {
@@ -7857,6 +8171,7 @@
         });
         updateRaceKaksari(rkey, globalKaksariByRace[rkey] || {});
         updateUpsetCounter();
+        updateVGameSystem();
       }
       return anyLiveOk;
     }
@@ -8001,6 +8316,7 @@
               updateRaceKaksari(rkey, globalKaksariByRace[rkey] || {});
             }
             updateUpsetCounter();
+            updateVGameSystem();
           }
         } catch (_) {}
       }
