@@ -10,6 +10,7 @@ from models import (
     FactorDetail,
     HorseAnalysis,
     HorseEntry,
+    KaksariPairAnalysis,
     PastStart,
     Race,
     RaceAnalysis,
@@ -508,6 +509,76 @@ def _softmax_percentages(scores: List[float], temperature: float = 1.15) -> List
     return rounded
 
 
+def compute_kaksari_value_picks(
+    analyses: List[HorseAnalysis],
+    market_odds_map: Optional[Dict[str, float]] = None,
+    min_prob_pct: float = 4.0,
+    max_odds_limit: float = 25.0,
+    min_ev: float = 1.10,
+    max_picks: int = 5,
+) -> List[KaksariPairAnalysis]:
+    """
+    Laske Harvillen kaavalla Kaksari-parien (i, j) todennäköisyydet ja kerroinrajat
+    vain mukana oleville hevosille, ja suodata parhaat ylikerroinparit.
+    """
+    active = [h for h in analyses if not h.scratched and h.forecast_pct > 0]
+    total_pct = sum(h.forecast_pct for h in active)
+    if len(active) < 2 or total_pct <= 0:
+        return []
+
+    odds_map = market_odds_map or {}
+    picks: List[KaksariPairAnalysis] = []
+
+    for idx_a in range(len(active)):
+        ha = active[idx_a]
+        pa = ha.forecast_pct / total_pct
+        if pa <= 0 or pa >= 1.0:
+            continue
+        for idx_b in range(idx_a + 1, len(active)):
+            hb = active[idx_b]
+            pb = hb.forecast_pct / total_pct
+            if pb <= 0 or pb >= 1.0:
+                continue
+
+            # Harvillen kaava: P(i, j) = P(i)*(P(j)/(1-P(i))) + P(j)*(P(i)/(1-P(j)))
+            p_ij = pa * (pb / (1.0 - pa)) + pb * (pa / (1.0 - pb))
+            if p_ij <= 0:
+                continue
+
+            prob_pct = p_ij * 100.0
+            odds_limit = 1.0 / p_ij
+            if prob_pct < min_prob_pct or odds_limit > max_odds_limit:
+                continue
+
+            r1, r2 = sorted((ha.program_number, hb.program_number))
+            n1, n2 = (ha.horse_name, hb.horse_name) if ha.program_number == r1 else (hb.horse_name, ha.horse_name)
+            market_odds = odds_map.get(f"{r1}-{r2}") or odds_map.get(f"{r2}-{r1}")
+            if not market_odds or market_odds <= 0:
+                continue
+
+            ev = market_odds / odds_limit
+            if ev < min_ev:
+                continue
+
+            edge_pct = (ev - 1.0) * 100.0
+            picks.append(
+                KaksariPairAnalysis(
+                    runner1=r1,
+                    runner2=r2,
+                    name1=n1,
+                    name2=n2,
+                    prob_pct=round(prob_pct, 1),
+                    odds_limit=round(odds_limit, 2),
+                    market_odds=round(market_odds, 2),
+                    expected_value=round(ev, 3),
+                    edge_pct=round(edge_pct, 0),
+                )
+            )
+
+    picks.sort(key=lambda p: p.expected_value or 0.0, reverse=True)
+    return picks[:max_picks]
+
+
 def analyze_race(race: Race, race_card: RaceCard) -> RaceAnalysis:
     """Analysoi kaikki yhden lähdön hevoset ja laske Ennuste-%."""
     track = resolve_track(race_card.track_name)
@@ -596,7 +667,8 @@ def analyze_race(race: Race, race_card: RaceCard) -> RaceAnalysis:
         analysis.forecast_pct = pct
 
     combined = sorted(active_analyses + scratched_analyses, key=lambda a: a.program_number)
-    return RaceAnalysis(race=race, analyses=combined)
+    kaksari_picks = compute_kaksari_value_picks(combined, race.kaksari_odds)
+    return RaceAnalysis(race=race, analyses=combined, kaksari_value_picks=kaksari_picks)
 
 
 def analyze_race_card(race_card: RaceCard) -> List[RaceAnalysis]:

@@ -115,6 +115,8 @@ def _write_toto_odds_json(report: Any, target_path: Path) -> None:
         races_payload[str(r.race_number)] = {
             "race_id": r.race_id,
             "win_pool_id": r.win_pool_id,
+            "kaksari_pool_id": r.kaksari_pool_id,
+            "kaksari_odds": r.kaksari_odds,
             "toto_pool_name": r.toto_pool_name,
             "toto_pool_id": r.toto_pool_id,
             "runners": runners_payload,

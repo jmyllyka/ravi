@@ -186,12 +186,39 @@ def _render_horse_row(h: HorseAnalysis, start_method: str) -> str:
     """
 
 
+def _render_kaksari_box(ra: RaceAnalysis) -> str:
+    """Muodosta lähdön Kaksari-ylikertoimet-laatikko (enintään 5 parasta paria)."""
+    picks = ra.kaksari_value_picks
+    if picks:
+        items_html = "\n".join(
+            f'<li class="kaksari-item">'
+            f'<strong>Pari {p.runner1}–{p.runner2}</strong> | '
+            f'Kerroin: <strong>{p.market_odds:.2f}</strong> '
+            f'(Raja: {p.odds_limit:.2f}, Tod.näk: {p.prob_pct:.1f} %, '
+            f'<span class="kaksari-edge">Etu: +{p.edge_pct:.0f} %</span>)'
+            f' <span class="kaksari-names">({ _esc(p.name1) } – { _esc(p.name2) })</span>'
+            f'</li>'
+            for p in picks
+        )
+        body = f'<ul class="kaksari-list">{items_html}</ul>'
+    else:
+        body = '<p class="kaksari-empty">Ei selviä Kaksari-ylikertoimia tällä hetkellä</p>'
+
+    return f"""
+      <div class="kaksari-box" id="kaksari-panel-{ra.race.race_number}">
+        <div class="kaksari-title">Kaksari-ylikertoimet</div>
+        <div class="kaksari-content">{body}</div>
+      </div>
+    """
+
+
 def _render_race_section(ra: RaceAnalysis) -> str:
     race = ra.race
     method_fi = "Autolähtö" if race.start_method == "auto" else "Volttilähtö"
     toto_tag = f'<span class="race-toto-pill">{_esc(race.toto_pool_name)}</span>' if race.toto_pool_name else ""
     ordered_runners = sorted(ra.analyses, key=lambda x: x.program_number)
     rows_html = "\n".join(_render_horse_row(h, race.start_method) for h in ordered_runners)
+    kaksari_html = _render_kaksari_box(ra)
 
     return f"""
     <section class="race-section" id="race-{race.race_number}">
@@ -216,6 +243,7 @@ def _render_race_section(ra: RaceAnalysis) -> str:
       <div class="horse-list">
         {rows_html}
       </div>
+      {kaksari_html}
     </section>
     """
 
@@ -227,6 +255,7 @@ def _build_live_config(report: DailyReport) -> Dict[str, Any]:
     track_profile = resolve_track(report.race_card.track_name)
     toto_pools: Dict[str, Dict[str, Any]] = {}
     win_pools: Dict[str, int] = {}
+    kaksari_pools: Dict[str, int] = {}
     race_ids: Dict[str, int] = {}
 
     for ra in report.race_analyses:
@@ -235,6 +264,8 @@ def _build_live_config(report: DailyReport) -> Dict[str, Any]:
             race_ids[str(r.race_number)] = r.race_id
         if r.win_pool_id:
             win_pools[str(r.race_number)] = r.win_pool_id
+        if r.kaksari_pool_id:
+            kaksari_pools[str(r.race_number)] = r.kaksari_pool_id
         if r.toto_pool_id and r.toto_pool_name:
             pid = str(r.toto_pool_id)
             if pid not in toto_pools:
@@ -252,12 +283,17 @@ def _build_live_config(report: DailyReport) -> Dict[str, Any]:
         "race_ids": race_ids,
         "toto_pools": list(toto_pools.values()),
         "win_pools": win_pools,
+        "kaksari_pools": kaksari_pools,
         "auto_post_weights": {str(k): v for k, v in track_profile.auto_post_weights.items()},
         "volt_post_weights": {str(k): v for k, v in track_profile.volt_post_weights.items()},
         "upset_min_forecast": 15.0,
         "upset_max_betting": 6.0,
         "upset_min_signals": 2,
         "odds_drop_threshold_pct": 25.0,
+        "kaksari_min_prob_pct": 4.0,
+        "kaksari_max_odds_limit": 25.0,
+        "kaksari_min_ev": 1.10,
+        "kaksari_max_picks": 5,
     }
 
 
@@ -642,6 +678,49 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       color: #4b5563;
     }}
 
+    .kaksari-box {{
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      padding: 0.75rem 1rem 0.9rem;
+    }}
+    .kaksari-title {{
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #0f766e;
+      margin-bottom: 0.4rem;
+    }}
+    .kaksari-list {{
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }}
+    .kaksari-item {{
+      font-size: 0.84rem;
+      color: #1f2937;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.38rem 0.65rem;
+    }}
+    .kaksari-edge {{
+      color: var(--pos);
+      font-weight: 700;
+    }}
+    .kaksari-names {{
+      color: var(--muted);
+      font-size: 0.78rem;
+    }}
+    .kaksari-empty {{
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }}
+
     @media (max-width: 780px) {{
       .list-header {{ display: none; }}
       .horse-row {{
@@ -900,13 +979,116 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       }});
     }}
 
+    function escHtml(str) {{
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }}
+
+    function updateRaceKaksari(raceNum, kakOddsMap) {{
+      const panel = document.getElementById(`kaksari-panel-${{raceNum}}`);
+      if (!panel) return;
+      const contentEl = panel.querySelector(".kaksari-content");
+      if (!contentEl) return;
+
+      const cards = Array.from(document.querySelectorAll(`.horse-card[data-race="${{raceNum}}"][data-runner]`));
+      const active = [];
+      cards.forEach(c => {{
+        if (c.classList.contains("scratched")) return;
+        const pct = parseFloat(c.dataset.forecast || "0");
+        if (pct > 0) {{
+          const nameEl = c.querySelector(".col-name");
+          active.push({{
+            num: parseInt(c.dataset.runner, 10),
+            name: nameEl ? nameEl.textContent.trim() : `#${{c.dataset.runner}}`,
+            pct
+          }});
+        }}
+      }});
+
+      const totalPct = active.reduce((s, h) => s + h.pct, 0);
+      if (active.length < 2 || totalPct <= 0) {{
+        contentEl.innerHTML = '<p class="kaksari-empty">Ei selviä Kaksari-ylikertoimia tällä hetkellä</p>';
+        return;
+      }}
+
+      const minProb = RAVI_CONFIG.kaksari_min_prob_pct || 4.0;
+      const maxLimit = RAVI_CONFIG.kaksari_max_odds_limit || 25.0;
+      const minEv = RAVI_CONFIG.kaksari_min_ev || 1.10;
+      const maxPicks = RAVI_CONFIG.kaksari_max_picks || 5;
+      const picks = [];
+
+      for (let i = 0; i < active.length; i++) {{
+        const a = active[i];
+        const pa = a.pct / totalPct;
+        if (pa <= 0 || pa >= 1) continue;
+        for (let j = i + 1; j < active.length; j++) {{
+          const b = active[j];
+          const pb = b.pct / totalPct;
+          if (pb <= 0 || pb >= 1) continue;
+
+          // Harvillen kaava: P(i, j) = P(i)*(P(j)/(1-P(i))) + P(j)*(P(i)/(1-P(j)))
+          const pIJ = pa * (pb / (1 - pa)) + pb * (pa / (1 - pb));
+          if (pIJ <= 0) continue;
+
+          const probPct = pIJ * 100.0;
+          const oddsLimit = 1.0 / pIJ;
+          if (probPct < minProb || oddsLimit > maxLimit) continue;
+
+          const r1 = Math.min(a.num, b.num);
+          const r2 = Math.max(a.num, b.num);
+          const n1 = a.num === r1 ? a.name : b.name;
+          const n2 = a.num === r1 ? b.name : a.name;
+          const marketOdds = kakOddsMap[`${{r1}}-${{r2}}`] || kakOddsMap[`${{r2}}-${{r1}}`];
+          if (!marketOdds || marketOdds <= 0) continue;
+
+          const ev = marketOdds / oddsLimit;
+          if (ev < minEv) continue;
+
+          const edgePct = (ev - 1.0) * 100.0;
+          picks.push({{
+            r1,
+            r2,
+            n1,
+            n2,
+            probPct,
+            oddsLimit,
+            marketOdds,
+            ev,
+            edgePct
+          }});
+        }}
+      }}
+
+      picks.sort((x, y) => y.ev - x.ev);
+      const top = picks.slice(0, maxPicks);
+      if (top.length === 0) {{
+        contentEl.innerHTML = '<p class="kaksari-empty">Ei selviä Kaksari-ylikertoimia tällä hetkellä</p>';
+        return;
+      }}
+
+      const itemsHtml = top.map(p => (
+        `<li class="kaksari-item">` +
+        `<strong>Pari ${{p.r1}}–${{p.r2}}</strong> | ` +
+        `Kerroin: <strong>${{p.marketOdds.toFixed(2)}}</strong> ` +
+        `(Raja: ${{p.oddsLimit.toFixed(2)}}, Tod.näk: ${{p.probPct.toFixed(1)}} %, ` +
+        `<span class="kaksari-edge">Etu: +${{Math.round(p.edgePct)}} %</span>) ` +
+        `<span class="kaksari-names">(${{escHtml(p.n1)}} – ${{escHtml(p.n2)}})</span>` +
+        `</li>`
+      )).join("");
+      contentEl.innerHTML = `<ul class="kaksari-list">${{itemsHtml}}</ul>`;
+    }}
+
     async function refreshLiveOdds() {{
       const btn = document.getElementById("refresh-odds-btn");
       const statusEl = document.getElementById("refresh-status");
       if (btn) btn.disabled = true;
-      if (statusEl) statusEl.textContent = "Päivitetään Toto-peliprosentteja ja kertoimia...";
+      if (statusEl) statusEl.textContent = "Päivitetään Toto-peliprosentteja, voittaja- ja kaksarikertoimia...";
 
       const raceRunnerData = {{}}; // key: "race-runner" -> {{ pct, label, odds, openingOdds, scratched }}
+      const kaksariByRace = {{}};  // raceNum -> {{ "r1-r2": odds }}
       let sourceLabel = "";
 
       // Ladataan avauskertoimet staattisesta välimuistista (opening_odds.json)
@@ -922,10 +1104,11 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       }} catch (_) {{}}
 
       try {{
-        // 0. Varmistetaan kaikkien lähtöjen (1-12) WIN/VOI ja monilähtöpelien poolId:t kortin poolilistasta
+        // 0. Varmistetaan kaikkien lähtöjen (1-12) WIN/VOI, KAK/QUINELLA ja monilähtöpelien poolId:t
         const winPoolsMap = {{ ...(RAVI_CONFIG.win_pools || {{}}) }};
+        const kakPoolsMap = {{ ...(RAVI_CONFIG.kaksari_pools || {{}}) }};
         const totoPoolsList = [...(RAVI_CONFIG.toto_pools || [])];
-        if (RAVI_CONFIG.card_id && Object.keys(winPoolsMap).length === 0) {{
+        if (RAVI_CONFIG.card_id && (Object.keys(winPoolsMap).length === 0 || Object.keys(kakPoolsMap).length === 0)) {{
           try {{
             const cardPools = await fetchJsonWithCorsFallback(
               `https://www.veikkaus.fi/api/toto-info/v1/card/${{RAVI_CONFIG.card_id}}/pools`
@@ -937,6 +1120,11 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
               if (pt === "VOI" || pt === "WIN" || bts.includes("WIN") || bts.includes("VOI")) {{
                 for (const rr of p.races || []) {{
                   if (rr.raceNumber && p.poolId) winPoolsMap[String(rr.raceNumber)] = p.poolId;
+                }}
+              }}
+              if (pt === "KAK" || pt === "QUINELLA" || pt === "QUI" || bts.includes("KAK") || bts.includes("QUINELLA")) {{
+                for (const rr of p.races || []) {{
+                  if (rr.raceNumber && p.poolId) kakPoolsMap[String(rr.raceNumber)] = p.poolId;
                 }}
               }}
               if (tLabel[pt] && p.poolId && !totoPoolsList.some(tp => tp.pool_id === p.poolId)) {{
@@ -1004,30 +1192,62 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
             }} catch (_) {{}}
           }})
         );
+
+        // 3. Haetaan Kaksari-pelin (KAK / QUINELLA) yhdistelmäkertoimet kaikkiin lähtöihin rinnakkain
+        await Promise.all(
+          Object.entries(kakPoolsMap).map(async ([raceNum, kakPoolId]) => {{
+            const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${{kakPoolId}}/odds`;
+            try {{
+              const data = await fetchJsonWithCorsFallback(apiUrl);
+              const pairMap = {{}};
+              for (const item of data.odds || []) {{
+                if (item.scratched || item.nonRunner || item.status === "SCRATCHED") continue;
+                const r1 = parseInt(item.runnerNumber1 || 0, 10);
+                const r2 = parseInt(item.runnerNumber2 || 0, 10);
+                const rawOdd = item.probableOdds ?? item.probable ?? item.odds;
+                if (r1 > 0 && r2 > 0 && rawOdd && Number(rawOdd) > 0) {{
+                  const a = Math.min(r1, r2);
+                  const b = Math.max(r1, r2);
+                  pairMap[`${{a}}-${{b}}`] = Number(rawOdd) >= 100 ? Number(rawOdd) / 100.0 : Number(rawOdd);
+                }}
+              }}
+              if (Object.keys(pairMap).length > 0) {{
+                kaksariByRace[String(raceNum)] = pairMap;
+                sourceLabel = sourceLabel || "Veikkaus Live";
+              }}
+            }} catch (_) {{}}
+          }})
+        );
       }} catch (_) {{}}
 
-      // 3. Varalla paikallinen/GitHub Pagesin toto_odds.json
-      if (Object.keys(raceRunnerData).length === 0) {{
+      // 4. Varalla paikallinen/GitHub Pagesin toto_odds.json
+      if (Object.keys(raceRunnerData).length === 0 || Object.keys(kaksariByRace).length === 0) {{
         try {{
           const resp = await fetch("./toto_odds.json?t=" + Date.now(), {{ cache: "no-store" }});
           if (resp.ok) {{
             const cached = await resp.json();
             for (const [raceNum, rObj] of Object.entries(cached.races || {{}})) {{
-              for (const [runnerNum, runner] of Object.entries(rObj.runners || {{}})) {{
-                const key = `${{raceNum}}-${{runnerNum}}`;
-                const hasToto = runner.toto_pool_name && runner.toto_pool_pct !== null && runner.toto_pool_pct !== undefined;
-                const winOdds = runner.win_odds || null;
-                const impliedPct = winOdds && winOdds > 0 ? (100.0 / Number(winOdds)) : Number(runner.betting_share_pct || 0);
-                raceRunnerData[key] = {{
-                  pct: hasToto ? Number(runner.toto_pool_pct) : impliedPct,
-                  label: hasToto ? runner.toto_pool_name : "Voittaja",
-                  odds: winOdds,
-                  openingOdds: runner.opening_win_odds || null,
-                  scratched: Boolean(runner.scratched)
-                }};
+              if (!kaksariByRace[raceNum] && rObj.kaksari_odds && Object.keys(rObj.kaksari_odds).length > 0) {{
+                kaksariByRace[raceNum] = rObj.kaksari_odds;
+              }}
+              if (Object.keys(raceRunnerData).length === 0 || !raceRunnerData[`${{raceNum}}-1`]) {{
+                for (const [runnerNum, runner] of Object.entries(rObj.runners || {{}})) {{
+                  const key = `${{raceNum}}-${{runnerNum}}`;
+                  if (raceRunnerData[key]) continue;
+                  const hasToto = runner.toto_pool_name && runner.toto_pool_pct !== null && runner.toto_pool_pct !== undefined;
+                  const winOdds = runner.win_odds || null;
+                  const impliedPct = winOdds && winOdds > 0 ? (100.0 / Number(winOdds)) : Number(runner.betting_share_pct || 0);
+                  raceRunnerData[key] = {{
+                    pct: hasToto ? Number(runner.toto_pool_pct) : impliedPct,
+                    label: hasToto ? runner.toto_pool_name : "Voittaja",
+                    odds: winOdds,
+                    openingOdds: runner.opening_win_odds || null,
+                    scratched: Boolean(runner.scratched)
+                  }};
+                }}
               }}
             }}
-            sourceLabel = `toto_odds.json (${{cached.updated_at || "välimuisti"}})`;
+            sourceLabel = sourceLabel || `toto_odds.json (${{cached.updated_at || "välimuisti"}})`;
           }}
         }} catch (_) {{}}
       }}
@@ -1050,6 +1270,14 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
             upsetCount += 1;
           }}
         }});
+
+        // Päivitetään Kaksari-ylikertoimet jokaiselle lähdölle Harvillen kaavalla
+        raceNums.forEach(rn => {{
+          if (kaksariByRace[rn]) {{
+            updateRaceKaksari(rn, kaksariByRace[rn]);
+          }}
+        }});
+
         const pill = document.getElementById("upset-summary-pill");
         if (pill) pill.textContent = `Yllättäjiä: ${{upsetCount}}`;
         if (statusEl) {{

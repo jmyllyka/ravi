@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from analyzer import analyze_race, analyze_race_card  # noqa: E402
+from analyzer import analyze_race, analyze_race_card, compute_kaksari_value_picks  # noqa: E402
 from data_fetcher import (  # noqa: E402
     VeikkausTotoClient,
     _is_runner_scratched,
@@ -24,7 +24,7 @@ from data_fetcher import (  # noqa: E402
 )
 from mailer import send_summary_email  # noqa: E402
 from main import _apply_opening_odds  # noqa: E402
-from models import DriverStats, HorseEntry, PastStart, Race, RaceCard, WeatherInfo  # noqa: E402
+from models import DriverStats, HorseAnalysis, HorseEntry, PastStart, Race, RaceCard, WeatherInfo  # noqa: E402
 from upset_detector import build_daily_report, detect_upsets  # noqa: E402
 from web_generator import generate_web_report  # noqa: E402
 
@@ -160,6 +160,28 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertIn("opening_odds.json", content)
             self.assertIn("rescaleRaceForecasts", content)
             self.assertIn("line-through", content)
+            self.assertIn("Kaksari-ylikertoimet", content)
+            self.assertIn("Ei selviä Kaksari-ylikertoimia tällä hetkellä", content)
+            self.assertIn("updateRaceKaksari", content)
+
+    def test_harville_kaksari_calculation_and_filtering(self) -> None:
+        # Luodaan kolme aktiivista hevosta: #1 (40 %), #2 (35 %), #3 (25 %), ja #4 (poisjäänyt)
+        horses = [
+            HorseAnalysis(1, 1, "Suosikki", "Kuski A", 1, 2100, 0, 40.0, 2.5, 1.0, 40.0, scratched=False),
+            HorseAnalysis(1, 2, "Haastaja", "Kuski B", 2, 2100, 0, 35.0, 3.0, 0.8, 35.0, scratched=False),
+            HorseAnalysis(1, 3, "Kolmas", "Kuski C", 3, 2100, 0, 25.0, 4.0, 0.4, 25.0, scratched=False),
+            HorseAnalysis(1, 4, "Poisjäänyt", "Kuski D", 4, 2100, 0, 0.0, None, -99.0, 0.0, scratched=True),
+        ]
+        # Harville P(1, 2) = 0.40 * (0.35 / 0.60) + 0.35 * (0.40 / 0.65) = 0.44872 -> Raja ~ 2.23
+        market = {"1-2": 3.20, "1-3": 3.00, "2-3": 6.50, "1-4": 50.0}
+        picks = compute_kaksari_value_picks(horses, market_odds_map=market, min_prob_pct=4.0, min_ev=1.10, max_picks=5)
+
+        self.assertTrue(any(p.runner1 == 1 and p.runner2 == 2 for p in picks))
+        self.assertFalse(any(p.runner2 == 4 for p in picks))
+        p12 = next(p for p in picks if p.runner1 == 1 and p.runner2 == 2)
+        self.assertAlmostEqual(p12.prob_pct, 44.9, places=1)
+        self.assertAlmostEqual(p12.odds_limit, 2.23, places=2)
+        self.assertGreaterEqual(p12.expected_value or 0.0, 1.40)
 
     def test_scratch_detection_renormalization_and_inner_lane_shift(self) -> None:
         self.assertTrue(_is_runner_scratched({"scratched": True}))

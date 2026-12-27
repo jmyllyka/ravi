@@ -360,7 +360,7 @@ class VeikkausTotoClient:
         track_profile = resolve_track(track_name)
         weather = fetch_weather(track_profile.name, date_str)
 
-        toto_by_race, win_pools_by_race = self._fetch_card_pools(card_id)
+        toto_by_race, win_pools_by_race, kak_pools_by_race = self._fetch_card_pools(card_id)
         races_raw = self._get_json(f"/card/{card_id}/races")
         race_items = races_raw.get("collection", races_raw) if isinstance(races_raw, dict) else races_raw
         races: List[Race] = []
@@ -389,6 +389,8 @@ class VeikkausTotoClient:
             win_shares, win_odds_map, win_pool_id, win_scratched = self._fetch_win_distribution(
                 race_id, known_win_pool_id=win_pools_by_race.get(race_num)
             )
+            kak_pool_id = kak_pools_by_race.get(race_num)
+            kaksari_odds = self._fetch_kaksari_odds(kak_pool_id) if kak_pool_id else {}
             race_toto = toto_by_race.get(race_num, {})
             toto_pool_name = race_toto.get("pool_name")
             toto_pool_id = race_toto.get("pool_id")
@@ -499,6 +501,8 @@ class VeikkausTotoClient:
                     track_name=track_profile.name,
                     race_id=int(race_id) if race_id is not None else None,
                     win_pool_id=win_pool_id,
+                    kaksari_pool_id=kak_pool_id,
+                    kaksari_odds=kaksari_odds,
                     toto_pool_name=toto_pool_name,
                     toto_pool_id=toto_pool_id,
                     runners=runners,
@@ -515,8 +519,8 @@ class VeikkausTotoClient:
             card_id=int(card_id) if card_id is not None else None,
         )
 
-    def _fetch_card_pools(self, card_id: Any) -> tuple[Dict[int, Dict[str, Any]], Dict[int, int]]:
-        """Hae kortin Toto4/5/65/75/76-peliprosentit sekä kaikkien lähtöjen Voittaja (VOI/WIN) poolId:t."""
+    def _fetch_card_pools(self, card_id: Any) -> tuple[Dict[int, Dict[str, Any]], Dict[int, int], Dict[int, int]]:
+        """Hae kortin Toto4/5/65/75/76-peliprosentit sekä kaikkien lähtöjen Voittaja (VOI/WIN) ja Kaksari (KAK/QUINELLA) poolId:t."""
         priority = {"T76": 5, "T75": 4, "T65": 3, "T5": 2, "T4": 1}
         label_map = {
             "T76": "Toto76",
@@ -527,20 +531,28 @@ class VeikkausTotoClient:
         }
         toto_by_race: Dict[int, Dict[str, Any]] = {}
         win_pools_by_race: Dict[int, int] = {}
+        kak_pools_by_race: Dict[int, int] = {}
         try:
             pools_raw = self._get_json(f"/card/{card_id}/pools")
             pool_items = pools_raw.get("collection", pools_raw) if isinstance(pools_raw, dict) else pools_raw
 
-            # 1. Poimi kaikkien lähtöjen Voittaja (VOI / WIN) poolId:t
+            # 1. Poimi kaikkien lähtöjen Voittaja (VOI / WIN) ja Kaksari (KAK / QUINELLA) poolId:t
             for p in pool_items or []:
                 ptype = str(p.get("poolType", "")).upper()
                 btypes = {str(bt).upper() for bt in (p.get("betTypes") or [])}
+                pid = p.get("poolId") or p.get("id")
+                if pid is None:
+                    continue
                 if ptype in {"VOI", "WIN"} or "WIN" in btypes or "VOI" in btypes:
-                    pid = p.get("poolId") or p.get("id")
                     for r_ref in p.get("races") or []:
                         rnum = int(r_ref.get("raceNumber") or 0)
-                        if rnum > 0 and pid is not None:
+                        if rnum > 0:
                             win_pools_by_race[rnum] = int(pid)
+                if ptype in {"KAK", "QUINELLA", "QUI"} or "KAK" in btypes or "QUINELLA" in btypes:
+                    for r_ref in p.get("races") or []:
+                        rnum = int(r_ref.get("raceNumber") or 0)
+                        if rnum > 0:
+                            kak_pools_by_race[rnum] = int(pid)
 
             # 2. Poimi monilähtöpelit (Toto4/5/65/75/76)
             t_pools = [
@@ -576,7 +588,27 @@ class VeikkausTotoClient:
                     }
         except Exception as exc:
             logger.debug("Kortin poolien haku epäonnistui kortille %s: %s", card_id, exc)
-        return toto_by_race, win_pools_by_race
+        return toto_by_race, win_pools_by_race, kak_pools_by_race
+
+    def _fetch_kaksari_odds(self, kak_pool_id: Any) -> Dict[str, float]:
+        """Hae Kaksari-pelin (KAK / QUINELLA) yhdistelmäkertoimet muodossa {'1-10': 4.11}."""
+        kaksari_map: Dict[str, float] = {}
+        try:
+            odds_raw = self._get_json(f"/pool/{kak_pool_id}/odds")
+            odds_items = odds_raw.get("odds", odds_raw.get("collection", [])) if isinstance(odds_raw, dict) else []
+            for item in odds_items or []:
+                if _is_runner_scratched(item):
+                    continue
+                r1 = int(item.get("runnerNumber1") or 0)
+                r2 = int(item.get("runnerNumber2") or 0)
+                raw_odd = item.get("probableOdds") or item.get("probable") or item.get("odds")
+                if r1 > 0 and r2 > 0 and raw_odd and float(raw_odd) > 0:
+                    a, b = min(r1, r2), max(r1, r2)
+                    o_val = float(raw_odd) / 100.0 if float(raw_odd) >= 100 else float(raw_odd)
+                    kaksari_map[f"{a}-{b}"] = round(o_val, 2)
+        except Exception as exc:
+            logger.debug("Kaksari-kertoimien haku epäonnistui poolille %s: %s", kak_pool_id, exc)
+        return kaksari_map
 
     def _fetch_win_distribution(
         self,

@@ -80,6 +80,21 @@ class HorseEntry:
 
 
 @dataclass
+class KaksariPairAnalysis:
+    """Kaksari-yhdistelmän (i, j) todennäköisyys, kerroinraja ja odotusarvo."""
+
+    runner1: int
+    runner2: int
+    name1: str
+    name2: str
+    prob_pct: float  # Harvillen todennäköisyys P(i, j) prosentteina
+    odds_limit: float  # 1 / P(i, j)
+    market_odds: Optional[float] = None
+    expected_value: Optional[float] = None  # market_odds / odds_limit
+    edge_pct: Optional[float] = None  # (EV - 1) * 100
+
+
+@dataclass
 class Race:
     """Yksittäinen ravilähtö."""
 
@@ -93,6 +108,8 @@ class Race:
     runners: List[HorseEntry] = field(default_factory=list)
     race_id: Optional[int] = None
     win_pool_id: Optional[int] = None
+    kaksari_pool_id: Optional[int] = None
+    kaksari_odds: Dict[str, float] = field(default_factory=dict)  # "r1-r2" -> kerroin
     toto_pool_name: Optional[str] = None
     toto_pool_id: Optional[int] = None
 
@@ -171,6 +188,7 @@ class RaceAnalysis:
 
     race: Race
     analyses: List[HorseAnalysis] = field(default_factory=list)
+    kaksari_value_picks: List[KaksariPairAnalysis] = field(default_factory=list)
 
 
 @dataclass
