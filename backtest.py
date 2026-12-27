@@ -505,15 +505,22 @@ def reconstruct_and_analyze_chronologically(
                         runner.prev_equipment = list(merged[0].equipment)
 
             ra = analyze_race(race, card, trainer_records=trainer_records)
-            picks = compute_kaksari_value_picks(
-                ra.analyses,
-                race.kaksari_odds,
-                min_prob_pct=min_prob_pct,
-                max_odds_limit=10.0 if min_prob_pct >= 10.0 else 20.0,
-                min_ev=min_ev,
-                max_picks=max_picks,
-                anchor_min_pct=anchor_min_pct,
-            )
+            if ra.is_novice_race:
+                picks = compute_kaksari_value_picks(
+                    ra.analyses,
+                    race.kaksari_odds,
+                    novice_bomb_mode=True,
+                )
+            else:
+                picks = compute_kaksari_value_picks(
+                    ra.analyses,
+                    race.kaksari_odds,
+                    min_prob_pct=min_prob_pct,
+                    max_odds_limit=10.0 if min_prob_pct >= 10.0 else 20.0,
+                    min_ev=min_ev,
+                    max_picks=max_picks,
+                    anchor_min_pct=anchor_min_pct,
+                )
             records.append(
                 BacktestRaceRecord(
                     date_str=card.date_str,

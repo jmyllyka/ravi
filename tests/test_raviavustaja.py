@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
 
 from auto_calibrate import run_monthly_calibration  # noqa: E402
 from analyzer import (  # noqa: E402
+    NOVICE_BOMB_TITLE,
     NOVICE_WARNING_TEXT,
     analyze_race,
     analyze_race_card,
@@ -569,27 +570,77 @@ class TestRaviavustaja(unittest.TestCase):
         h1 = HorseEntry(
             program_number=1,
             name="Aloittelija-Alfa",
-            age=3,
+            age=4,
             home_track="Vermo",
-            driver=DriverStats("Huippukuski", 1000, 220, 500, 300, 75, 160),
+            driver=DriverStats("Teemu Okkolin", 1000, 110, 350, 100, 15, 35),
+            trainer="Matti Meikäläinen",
             post_position=2,
-            betting_share_pct=15.0,
-            win_odds=5.0,
-            past_starts=[],
+            betting_share_pct=5.0,
+            win_odds=15.0,
+            past_starts=[
+                PastStart("2026-12-10", "Vermo", 2100, "auto", 2, 2, False, False, 89.0, "hyvä", "CC"),
+            ],
         )
-        race = Race(1, "Lämminveriset ryhmäajo 2140 m enintään 2000 e.", "18:00", 2140, "auto", 1000, "Vermo", [h1])
-        cmap = {(1, 1): CommentAnalysis(1, 1, "Aloittelija-Alfa", "Valmentaja", "Hyvä treeni", "Hyvä viimeistely", 2, "test")}
+        h2 = HorseEntry(
+            program_number=2,
+            name="Aloittelija-Beeta",
+            age=4,
+            home_track="Teivo",
+            driver=DriverStats("Kuski B", 500, 50, 150, 40, 4, 12),
+            trainer="Teppo Testaaja",
+            post_position=4,
+            betting_share_pct=8.0,
+            win_odds=11.0,
+            past_starts=[
+                PastStart("2026-12-12", "Teivo", 2100, "auto", 4, 4, False, False, 90.0, "hyvä", "CC"),
+            ],
+        )
+        # Molemmat aloittelijoita alle 25 %? Pakotetaan vielä 3. suosikki niin h1+h2 molemmat alle 25 %, tai testataan Yllätys-Kaksari
+        h3 = HorseEntry(
+            program_number=3,
+            name="Suosikki-Gamma",
+            age=5,
+            home_track="Vermo",
+            driver=DriverStats("Huippukuski C", 1200, 260, 600, 300, 80, 170),
+            trainer="Huippukuski C",
+            post_position=1,
+            betting_share_pct=55.0,
+            win_odds=1.7,
+            past_starts=[
+                PastStart("2026-12-15", "Vermo", 2100, "auto", 1, 1, False, False, 85.0, "hyvä", "CC"),
+                PastStart("2026-12-01", "Vermo", 2100, "auto", 3, 1, False, False, 85.5, "hyvä", "CC"),
+            ],
+        )
+        race = Race(
+            1,
+            "Kylmäveriset ryhmäajo 2140 m enintään 2000 e.",
+            "18:00",
+            2140,
+            "auto",
+            1000,
+            "Vermo",
+            [h1, h2, h3],
+            kaksari_odds={"1-2": 65.0},
+        )
+        cmap = {(1, 1): CommentAnalysis(1, 1, "Aloittelija-Alfa", "Matti Meikäläinen", "Hyvä treeni", "Hyvä viimeistely", 2, "test")}
         card = RaceCard("2026-12-27", "Vermo", "H", w, [race])
         ra = analyze_race(race, card, comment_map=cmap)
         self.assertTrue(ra.is_novice_race)
         self.assertEqual(ra.uncertainty_warning, NOVICE_WARNING_TEXT)
-        self.assertEqual(ra.segment_breed, "Lämminveriset")
+        self.assertEqual(ra.segment_breed, "Suomenhevoset")
         self.assertEqual(ra.segment_tier, "Aloittelijat")
+        h1_res = next(a for a in ra.analyses if a.program_number == 1)
+        self.assertIn("SH-aloittelijaspesialisti", h1_res.positive_signals)
+        self.assertIn("puhdas ravaaja", h1_res.positive_signals)
+        # Yllätys-Kaksari poimii alipelatun parin 1-2 ilman >=25 % ankkurivaatimusta
+        self.assertTrue(any(p.runner1 == 1 and p.runner2 == 2 for p in ra.kaksari_value_picks))
 
         with tempfile.TemporaryDirectory() as tmp_dir:
             out = generate_web_report(build_daily_report(card, [ra]), Path(tmp_dir) / "index.html")
             html = out.read_text(encoding="utf-8")
             self.assertIn(NOVICE_WARNING_TEXT, html)
+            self.assertIn(NOVICE_BOMB_TITLE, html)
+            self.assertIn("kaksari_bomb_min_ev", html)
             self.assertIn("badge-novice-warn", html)
 
 

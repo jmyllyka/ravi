@@ -188,6 +188,8 @@ class HorseAnalysis:
     positive_signals: List[str] = field(default_factory=list)
     is_upset: bool = False
     upset_reason: str = ""
+    gallop_rate: float = 0.0
+    has_novice_segment_edge: bool = False
 
 
 @dataclass

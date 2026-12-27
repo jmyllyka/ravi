@@ -154,10 +154,16 @@ def _render_horse_row(h: HorseAnalysis, start_method: str) -> str:
     row_id = f"r{h.race_number}-h{h.program_number}"
     signals_joined = ", ".join(h.positive_signals)
     open_attr = f"{h.opening_win_odds:.2f}" if h.opening_win_odds else ""
+    mkt_pct_val = h.toto_pool_pct if (h.toto_pool_pct is not None and h.toto_pool_pct > 0) else (
+        h.betting_share_pct if h.betting_share_pct > 0 else (100.0 / h.win_odds if h.win_odds and h.win_odds > 0 else 50.0)
+    )
     base_attrs = (
         f'data-race="{h.race_number}" '
         f'data-runner="{h.program_number}" '
         f'data-forecast="{h.forecast_pct:.1f}" '
+        f'data-market-pct="{mkt_pct_val:.1f}" '
+        f'data-gallop-rate="{h.gallop_rate:.3f}" '
+        f'data-novice-edge="{"1" if h.has_novice_segment_edge else "0"}" '
         f'data-raw-score="{h.raw_score:.4f}" '
         f'data-post="{h.post_position}" '
         f'data-handicap="{h.handicap_m}" '
@@ -232,14 +238,26 @@ def _render_kaksari_box(ra: RaceAnalysis) -> str:
     else:
         body = '<p class="kaksari-empty">Ei selviä Kaksari-ylikertoimia tällä hetkellä</p>'
 
+    if ra.is_novice_race:
+        box_cls = "kaksari-box novice-bomb"
+        title_html = '💣 Yllätys-Kaksari (pieni panos, iso kerroin) <span class="kaksari-names">(Alipelattu &lt; 12 %, ravivarma, Tod.näk ≥ 2.0 %, EV ≥ 1.60, max 2)</span>'
+        empty_msg = "Ei selviä Yllätys-Kaksari-hakuja tällä hetkellä"
+    else:
+        box_cls = "kaksari-box"
+        title_html = 'Kaksari-ylikertoimet <span class="kaksari-names">(Ankkuri ≥ 25 %, Tod.näk ≥ 10 %, EV ≥ 1.10, max 2)</span>'
+        empty_msg = "Ei selviä Kaksari-ylikertoimia tällä hetkellä"
+
+    if not picks:
+        body = f'<p class="kaksari-empty">{empty_msg}</p>'
+
     warn_banner = (
-        f'<div class="novice-warning">⚠ {_esc(ra.uncertainty_warning)} (painotettu ohjastajaa ja tallikommentteja)</div>'
+        f'<div class="novice-warning">⚠ {_esc(ra.uncertainty_warning)} (painotettu ohjastajaa, laukattomuutta ja tallikommentteja)</div>'
         if ra.is_novice_race and ra.uncertainty_warning
         else ""
     )
     return f"""
-      <div class="kaksari-box" id="kaksari-panel-{ra.race.race_number}">
-        <div class="kaksari-title">Kaksari-ylikertoimet <span class="kaksari-names">(Ankkuri ≥ 25 %, Tod.näk ≥ 10 %, EV ≥ 1.10, max 2)</span></div>
+      <div class="{box_cls}" id="kaksari-panel-{ra.race.race_number}">
+        <div class="kaksari-title">{title_html}</div>
         {warn_banner}
         <div class="kaksari-content">{body}</div>
       </div>
@@ -343,6 +361,7 @@ def _build_live_config(report: DailyReport) -> Dict[str, Any]:
             "toto_pool_name": r.toto_pool_name,
             "status": r.race_status,
             "start_ms": r.start_timestamp_ms,
+            "is_novice": ra.is_novice_race,
         }
         if r.toto_pool_id and r.toto_pool_name:
             pid = str(r.toto_pool_id)
@@ -374,6 +393,11 @@ def _build_live_config(report: DailyReport) -> Dict[str, Any]:
         "kaksari_max_odds_limit": 10.0,
         "kaksari_min_ev": 1.10,
         "kaksari_max_picks": 2,
+        "kaksari_bomb_min_prob_pct": 2.0,
+        "kaksari_bomb_max_odds_limit": 200.0,
+        "kaksari_bomb_min_ev": 1.60,
+        "kaksari_bomb_max_picks": 2,
+        "kaksari_bomb_max_bet_pct": 12.0,
     }
 
 
@@ -1006,6 +1030,9 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       const hasMultiPool = Boolean(poolLabel && poolLabel !== "Voittaja" && marketPct !== null && !Number.isNaN(marketPct));
       const impliedPct = (winOdds && winOdds > 0) ? (100.0 / Number(winOdds)) : null;
       const effectiveMarketPct = hasMultiPool ? Number(marketPct) : impliedPct;
+      if (effectiveMarketPct !== null && !Number.isNaN(effectiveMarketPct)) {{
+        cardEl.dataset.marketPct = effectiveMarketPct.toFixed(1);
+      }}
 
       if (pctEl) {{
         if (hasMultiPool) {{
@@ -1173,6 +1200,12 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       const contentEl = panel.querySelector(".kaksari-content");
       if (!contentEl) return;
 
+      const raceMeta = (RAVI_CONFIG.races_meta || {{}})[String(raceNum)] || {{}};
+      const isNoviceBomb = Boolean(raceMeta.is_novice);
+      const emptyMsg = isNoviceBomb
+        ? "Ei selviä Yllätys-Kaksari-hakuja tällä hetkellä"
+        : "Ei selviä Kaksari-ylikertoimia tällä hetkellä";
+
       const cards = Array.from(document.querySelectorAll(`.horse-card[data-race="${{raceNum}}"][data-runner]`));
       const active = [];
       cards.forEach(c => {{
@@ -1183,34 +1216,45 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           active.push({{
             num: parseInt(c.dataset.runner, 10),
             name: nameEl ? nameEl.textContent.trim() : `#${{c.dataset.runner}}`,
-            pct
+            pct,
+            marketPct: parseFloat(c.dataset.marketPct || "50"),
+            gallopRate: parseFloat(c.dataset.gallopRate || "0"),
+            noviceEdge: c.dataset.noviceEdge === "1"
           }});
         }}
       }});
 
       const totalPct = active.reduce((s, h) => s + h.pct, 0);
       if (active.length < 2 || totalPct <= 0) {{
-        contentEl.innerHTML = '<p class="kaksari-empty">Ei selviä Kaksari-ylikertoimia tällä hetkellä</p>';
+        contentEl.innerHTML = `<p class="kaksari-empty">${{emptyMsg}}</p>`;
         return;
       }}
 
       const anchorMin = RAVI_CONFIG.kaksari_anchor_min_pct ?? 25.0;
-      const minProb = RAVI_CONFIG.kaksari_min_prob_pct ?? 10.0;
-      const maxLimit = RAVI_CONFIG.kaksari_max_odds_limit ?? 10.0;
-      const minEv = RAVI_CONFIG.kaksari_min_ev ?? 1.10;
-      const maxPicks = RAVI_CONFIG.kaksari_max_picks ?? 2;
+      const minProb = isNoviceBomb ? (RAVI_CONFIG.kaksari_bomb_min_prob_pct ?? 2.0) : (RAVI_CONFIG.kaksari_min_prob_pct ?? 10.0);
+      const maxLimit = isNoviceBomb ? (RAVI_CONFIG.kaksari_bomb_max_odds_limit ?? 200.0) : (RAVI_CONFIG.kaksari_max_odds_limit ?? 10.0);
+      const minEv = isNoviceBomb ? (RAVI_CONFIG.kaksari_bomb_min_ev ?? 1.60) : (RAVI_CONFIG.kaksari_min_ev ?? 1.10);
+      const maxPicks = isNoviceBomb ? (RAVI_CONFIG.kaksari_bomb_max_picks ?? 2) : (RAVI_CONFIG.kaksari_max_picks ?? 2);
+      const bombMaxBet = RAVI_CONFIG.kaksari_bomb_max_bet_pct ?? 12.0;
       const picks = [];
 
       for (let i = 0; i < active.length; i++) {{
         const a = active[i];
+        if (isNoviceBomb && a.gallopRate > 0.25) continue;
         const pa = a.pct / totalPct;
         if (pa <= 0 || pa >= 1) continue;
         for (let j = i + 1; j < active.length; j++) {{
           const b = active[j];
+          if (isNoviceBomb && b.gallopRate > 0.25) continue;
           const pb = b.pct / totalPct;
           if (pb <= 0 || pb >= 1) continue;
 
-          if (Math.max(pa * 100.0, pb * 100.0) < anchorMin) continue;
+          if (isNoviceBomb) {{
+            if (a.marketPct >= bombMaxBet && b.marketPct >= bombMaxBet) continue;
+            if (!a.noviceEdge && !b.noviceEdge) continue;
+          }} else {{
+            if (Math.max(pa * 100.0, pb * 100.0) < anchorMin) continue;
+          }}
 
           // Harvillen kaava: P(i, j) = P(i)*(P(j)/(1-P(i))) + P(j)*(P(i)/(1-P(j)))
           const pIJ = pa * (pb / (1 - pa)) + pb * (pa / (1 - pb));
@@ -1248,7 +1292,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       picks.sort((x, y) => y.ev - x.ev);
       const top = picks.slice(0, maxPicks);
       if (top.length === 0) {{
-        contentEl.innerHTML = '<p class="kaksari-empty">Ei selviä Kaksari-ylikertoimia tällä hetkellä</p>';
+        contentEl.innerHTML = `<p class="kaksari-empty">${{emptyMsg}}</p>`;
         return;
       }}
 

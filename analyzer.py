@@ -48,6 +48,23 @@ TIER_LABELS: Dict[str, str] = {
 }
 
 NOVICE_WARNING_TEXT = "Aloittelijoiden lähtö – korkea epävarmuus"
+NOVICE_BOMB_TITLE = "💣 Yllätys-Kaksari (pieni panos, iso kerroin)"
+
+# 365 pv segmenttianalyysin kärki aloittelevilla suomenhevosilla (min 10 starttia, Top-2 >= 27 % & voittoetu)
+NOVICE_COLDBLOOD_SPECIALIST_DRIVERS: Dict[str, float] = {
+    "teemu okkolin": 0.18,       # 50.0 % Top-2, 31.8 % Voitto (+21.9 %-yks. vs yleinen)
+    "jani ruotsalainen": 0.16,   # 45.0 % Top-2, 30.0 % Voitto (+17.5 %-yks.)
+    "hannu torvinen": 0.16,      # 46.9 % Top-2, 21.9 % Voitto (+7.8 %-yks.)
+    "niko riekkinen": 0.16,      # 44.4 % Top-2, 22.2 % Voitto (+16.4 %-yks.)
+    "ville koivisto": 0.15,      # 41.9 % Top-2, 19.4 % Voitto (+9.7 %-yks.)
+    "henri bollström": 0.15,     # 40.0 % Top-2, 23.3 % Voitto (+12.8 %-yks.)
+    "santtu raitala": 0.12,      # 37.5 % Top-2, 18.8 % Voitto
+    "olli koivunen": 0.12,       # 38.9 % Top-2, 16.7 % Voitto
+    "jere kiveinen": 0.12,       # 30.8 % Top-2, 15.4 % Voitto
+    "tapio perttunen": 0.10,     # 35.5 % Top-2
+    "ari moilanen": 0.10,        # 33.3 % Top-2, 19.4 % Voitto
+    "tino keväänranta": 0.10,    # 26.9 % Top-2, 19.2 % Voitto
+}
 
 
 def classify_race_segment(race_name: str) -> Tuple[str, str]:
@@ -645,6 +662,16 @@ def _softmax_percentages(scores: List[float], temperature: float = 0.98) -> List
     return rounded
 
 
+def _runner_market_pct(h: HorseAnalysis) -> float:
+    if h.toto_pool_pct is not None and h.toto_pool_pct > 0:
+        return h.toto_pool_pct
+    if h.betting_share_pct > 0:
+        return h.betting_share_pct
+    if h.win_odds and h.win_odds > 0:
+        return 100.0 / h.win_odds
+    return 50.0
+
+
 def compute_kaksari_value_picks(
     analyses: List[HorseAnalysis],
     market_odds_map: Optional[Dict[str, float]] = None,
@@ -653,32 +680,54 @@ def compute_kaksari_value_picks(
     min_ev: float = 1.10,
     max_picks: int = 2,
     anchor_min_pct: float = 25.0,
+    novice_bomb_mode: bool = False,
+    bomb_max_bet_pct: float = 12.0,
 ) -> List[KaksariPairAnalysis]:
     """
     Laske Harvillen kaavalla Kaksari-parien (i, j) todennäköisyydet ja kerroinrajat
-    vain mukana oleville hevosille, ja suodata parhaat Ankkuri + Haastaja -parit.
+    vain mukana oleville hevosille, ja suodata parhaat parit:
+    - Vakiosarjoissa: Ankkuri + Haastaja (ankkuri >= 25 %, P >= 10 %, EV >= 1.10, max 2)
+    - Aloittelijalähdöissä (novice_bomb_mode): Yllätys-Kaksari Y1
+      (ei ankkurivaatimusta, väh. toinen alipelattu < 12 %, ravivarma <= 25 % laukka,
+      segmenttietu mukana, P >= 2.0 %, EV >= 1.60, max 2).
     """
     active = [h for h in analyses if not h.scratched and h.forecast_pct > 0]
     total_pct = sum(h.forecast_pct for h in active)
     if len(active) < 2 or total_pct <= 0:
         return []
 
+    eff_min_prob = 2.0 if (novice_bomb_mode and min_prob_pct == 10.0) else min_prob_pct
+    eff_max_limit = 200.0 if (novice_bomb_mode and max_odds_limit == 10.0) else max_odds_limit
+    eff_min_ev = 1.60 if (novice_bomb_mode and min_ev == 1.10) else min_ev
+
     odds_map = market_odds_map or {}
     picks: List[KaksariPairAnalysis] = []
 
     for idx_a in range(len(active)):
         ha = active[idx_a]
+        if novice_bomb_mode and ha.gallop_rate > 0.25:
+            continue
         pa = ha.forecast_pct / total_pct
         if pa <= 0 or pa >= 1.0:
             continue
+        mkt_a = _runner_market_pct(ha)
         for idx_b in range(idx_a + 1, len(active)):
             hb = active[idx_b]
+            if novice_bomb_mode and hb.gallop_rate > 0.25:
+                continue
             pb = hb.forecast_pct / total_pct
             if pb <= 0 or pb >= 1.0:
                 continue
 
-            if max(pa * 100.0, pb * 100.0) < anchor_min_pct:
-                continue
+            if novice_bomb_mode:
+                mkt_b = _runner_market_pct(hb)
+                if mkt_a >= bomb_max_bet_pct and mkt_b >= bomb_max_bet_pct:
+                    continue
+                if not (ha.has_novice_segment_edge or hb.has_novice_segment_edge):
+                    continue
+            else:
+                if max(pa * 100.0, pb * 100.0) < anchor_min_pct:
+                    continue
 
             # Harvillen kaava: P(i, j) = P(i)*(P(j)/(1-P(i))) + P(j)*(P(i)/(1-P(j)))
             p_ij = pa * (pb / (1.0 - pa)) + pb * (pa / (1.0 - pb))
@@ -687,7 +736,7 @@ def compute_kaksari_value_picks(
 
             prob_pct = p_ij * 100.0
             odds_limit = 1.0 / p_ij
-            if prob_pct < min_prob_pct or odds_limit > max_odds_limit:
+            if prob_pct < eff_min_prob or odds_limit > eff_max_limit:
                 continue
 
             r1, r2 = sorted((ha.program_number, hb.program_number))
@@ -697,7 +746,7 @@ def compute_kaksari_value_picks(
                 continue
 
             ev = market_odds / odds_limit
-            if ev < min_ev:
+            if ev < eff_min_ev:
                 continue
 
             edge_pct = (ev - 1.0) * 100.0
@@ -823,6 +872,40 @@ def analyze_race(
             if combined_mult != 1.0:
                 f_obj.score = round(f_obj.score * combined_mult, 3)
 
+        # Aloittelevien suomenhevosten & aloittelijalähtöjen lisäsäädöt (365 pv syväanalyysi)
+        recent_starts = horse.past_starts[:5]
+        gallop_cnt = sum(1 for ps in recent_starts if ps.is_gallop)
+        gallop_rate = (gallop_cnt / len(recent_starts)) if recent_starts else 0.0
+        drv_norm = re.sub(r"\s+", " ", (horse.driver.name or "").strip().lower())
+        sh_spec_bonus = NOVICE_COLDBLOOD_SPECIALIST_DRIVERS.get(drv_norm, 0.0) if (tier_code == "novice" and breed_code == "coldblood") else 0.0
+
+        if tier_code == "novice":
+            if sh_spec_bonus > 0:
+                f_home_drv.score = round(f_home_drv.score + sh_spec_bonus, 3)
+                f_home_drv.summary += f" SH-aloittelijaspesialisti ({sh_spec_bonus:+.2f})."
+                signals.append("SH-aloittelijaspesialisti")
+            elif f_home_drv.score >= 0.12:
+                f_home_drv.score = round(f_home_drv.score + 0.05, 3)
+
+            has_api_km = any(ps.km_time_sec is not None for ps in recent_starts)
+            if breed_code == "coldblood":
+                if recent_starts and gallop_cnt == 0 and has_api_km:
+                    f_form.score = round(f_form.score + 0.14, 3)
+                    f_form.summary += " Puhdas ravaaja (0 % laukka API-historiassa, +0.14)."
+                    signals.append("puhdas ravaaja")
+                elif not horse.past_starts:
+                    f_form.score = round(f_form.score + 0.14, 3)
+                    f_form.summary += " Debyytti/koelähtö: SH-debytanttien voittotaso korkea (+0.14)."
+
+            if horse.trainer.strip() and re.sub(r"\s+", " ", horse.trainer.strip().lower()) != drv_norm:
+                f_home_drv.score = round(f_home_drv.score + 0.04, 3)
+                f_home_drv.summary += " Lainakuskietu aloittelijassa (+0.04)."
+
+        has_novice_edge = (
+            f_home_drv.score > 0.05
+            or sh_spec_bonus > 0
+            or (comment_score is not None and comment_score >= 1)
+        )
         raw_score = sum(f.score for f in factors.values())
 
         active_analyses.append(
@@ -848,6 +931,8 @@ def analyze_race(
                 trainer_is_reliable=rel.is_reliable,
                 factors=factors,
                 positive_signals=signals,
+                gallop_rate=round(gallop_rate, 3),
+                has_novice_segment_edge=has_novice_edge,
             )
         )
 
@@ -856,8 +941,8 @@ def analyze_race(
         analysis.forecast_pct = pct
 
     combined = sorted(active_analyses + scratched_analyses, key=lambda a: a.program_number)
-    kaksari_picks = compute_kaksari_value_picks(combined, race.kaksari_odds)
     is_novice = tier_code == "novice"
+    kaksari_picks = compute_kaksari_value_picks(combined, race.kaksari_odds, novice_bomb_mode=is_novice)
     return RaceAnalysis(
         race=race,
         analyses=combined,
