@@ -6,15 +6,31 @@ import argparse
 import json
 import logging
 import math
+import re
 import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from analyzer import analyze_race, compute_kaksari_value_picks
+from comment_analyzer import (
+    CommentAnalysis,
+    _call_gemini_batch,
+    _fetch_feed_articles,
+    _heuristic_comment_analysis,
+    _strip_html,
+)
 from data_fetcher import VeikkausTotoClient
 from models import HorseAnalysis, Race, RaceCard
+from tracks import is_major_track
+from trainer_tracker import (
+    compute_trainer_reliability,
+    load_trainer_comments,
+    save_trainer_comments,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -31,16 +47,25 @@ FACTOR_LABELS: Dict[str, str] = {
     "weather_season": "Sää ja vuodenaika",
 }
 
+SEASONS: Dict[str, set[int]] = {
+    "Talvi (joulu–helmi)": {12, 1, 2},
+    "Kevät (maalis–touko)": {3, 4, 5},
+    "Kesä (kesä–elo)": {6, 7, 8},
+    "Syksy (syys–marras)": {9, 10, 11},
+}
+
 
 @dataclass
 class RaceOutcome:
-    """Ajetun lähdön virallinen lopputulos (1. ja 2. sija sekä Kaksari-kerroin)."""
+    """Ajetun lähdön virallinen lopputulos (1. ja 2./3. sija sekä Kaksari-kerroin)."""
 
     race_number: int
     race_id: int
-    top2_pair: Optional[Tuple[int, int]] = None  # järjestetty pari (a, b)
+    top2_pair: Optional[Tuple[int, int]] = None
     top2_set: set[int] = field(default_factory=set)
     kaksari_payout: Optional[float] = None
+    top3_set: set[int] = field(default_factory=set)
+    placements: Dict[int, int] = field(default_factory=dict)
 
 
 @dataclass
@@ -75,39 +100,51 @@ def fetch_race_outcome(
     race: Race,
     tote_result_string: str = "",
 ) -> RaceOutcome:
-    """Hae lähdön virallinen 1. ja 2. sija sekä toteutunut Kaksari-kerroin."""
+    """Hae lähdön virallinen 1.–3. sija sekä toteutunut Kaksari-kerroin."""
     outcome = RaceOutcome(race_number=race.race_number, race_id=race.race_id or 0)
     if not race.race_id:
         return outcome
 
-    # 1. Virallinen järjestys /race/{raceId}/results -rajapinnasta
     p1: Optional[int] = None
     p2: Optional[int] = None
+    p3: Optional[int] = None
+    placements: Dict[int, int] = {}
+
     try:
         res_raw = client._get_json(f"/race/{race.race_id}/results")
         for item in res_raw.get("results", []) or []:
             pos = item.get("position")
             sn = item.get("startNumber")
-            if pos == 1 and sn and p1 is None:
-                p1 = int(sn)
-            elif pos == 2 and sn and p2 is None:
-                p2 = int(sn)
+            if pos and sn:
+                pos_i, sn_i = int(pos), int(sn)
+                if sn_i not in placements:
+                    placements[sn_i] = pos_i
+                if pos_i == 1 and p1 is None:
+                    p1 = sn_i
+                elif pos_i == 2 and p2 is None:
+                    p2 = sn_i
+                elif pos_i == 3 and p3 is None:
+                    p3 = sn_i
     except Exception:
         pass
 
-    # Varalla toteResultString (esim. "6-9-10")
     if (p1 is None or p2 is None) and tote_result_string:
         parts = [p.strip() for p in tote_result_string.split("-") if p.strip().isdigit()]
         if len(parts) >= 2:
-            p1 = int(parts[0])
-            p2 = int(parts[1])
+            p1, p2 = int(parts[0]), int(parts[1])
+            placements.setdefault(p1, 1)
+            placements.setdefault(p2, 2)
+        if len(parts) >= 3:
+            p3 = int(parts[2])
+            placements.setdefault(p3, 3)
 
     if p1 is not None and p2 is not None:
         a, b = min(p1, p2), max(p1, p2)
         outcome.top2_pair = (a, b)
         outcome.top2_set = {a, b}
+    outcome.top3_set = {sn for sn, pos in placements.items() if pos <= 3}
+    outcome.placements = placements
 
-    # 2. Toteutunut Kaksari-kerroin /pool/{kakPoolId}/results -rajapinnasta
     if race.kaksari_pool_id:
         try:
             kres = client._get_json(f"/pool/{race.kaksari_pool_id}/results")
@@ -126,6 +163,7 @@ def fetch_race_outcome(
                         a, b = sorted((int(cparts[0]), int(cparts[1])))
                         outcome.top2_pair = (a, b)
                         outcome.top2_set = {a, b}
+                        outcome.top3_set |= {a, b}
                 break
         except Exception:
             pass
@@ -153,23 +191,63 @@ def fetch_historical_records(
     max_picks: int = 3,
     use_cache: bool = True,
     cache_dir: str = ".backtest_cache",
+    major_tracks_only: bool = True,
+    delay_sec: float = 0.12,
+    trainer_records: Optional[List[Dict[str, Any]]] = None,
 ) -> List[BacktestRaceRecord]:
     """Hae ja analysoi viimeisten `days` päivän aikana ajetut suomalaiset ravilähdöt."""
     client = VeikkausTotoClient(timeout_sec=15.0)
     end_dt = datetime.strptime(end_date_str, "%Y-%m-%d").date() if end_date_str else date.today()
     cache_root = Path(__file__).resolve().parent / cache_dir
+    empty_dates_file = cache_root / "_empty_dates.json"
+    empty_dates: set[str] = set()
+
     if use_cache:
         cache_root.mkdir(parents=True, exist_ok=True)
+        if empty_dates_file.is_file():
+            try:
+                empty_dates = set(json.loads(empty_dates_file.read_text(encoding="utf-8")))
+            except Exception:
+                empty_dates = set()
 
     records: List[BacktestRaceRecord] = []
     finished_statuses = {"OFFICIAL", "FINISHED", "RESULTS"}
+    skipped_small_tracks: set[str] = set()
 
     for offset in range(days):
         d_str = (end_dt - timedelta(days=offset)).isoformat()
+
+        # Tarkistetaan löytyykö päivältä jo välimuistitettuja kortteja ennen verkko-ohitusta
+        cached_day_files = sorted(cache_root.glob(f"{d_str}_*.json")) if use_cache else []
+        if cached_day_files:
+            loaded_any = False
+            for cf in cached_day_files:
+                try:
+                    cached = json.loads(cf.read_text(encoding="utf-8"))
+                    t_name = str(cached.get("track_name") or "")
+                    has_t = any(r.get("race", {}).get("toto_pool_name") for r in cached.get("races", []))
+                    if major_tracks_only and not is_major_track(t_name, has_t_pools=has_t):
+                        skipped_small_tracks.add(t_name)
+                        continue
+                    records.extend(
+                        _deserialize_card_records(
+                            cached, min_prob_pct, min_ev, max_picks, trainer_records=trainer_records
+                        )
+                    )
+                    loaded_any = True
+                except Exception:
+                    pass
+            if loaded_any:
+                continue
+
+        if use_cache and offset > 0 and d_str in empty_dates:
+            continue
+
         try:
             cards = client.fetch_cards_for_date(d_str)
         except Exception as exc:
             logger.debug("Päivän %s korttien haku epäonnistui: %s", d_str, exc)
+            time.sleep(delay_sec)
             continue
 
         fi_cards = [
@@ -179,24 +257,41 @@ def fetch_historical_records(
             and str(c.get("country", "")).upper() in {"FI", "FIN", ""}
             and str(c.get("raceType", "TROTTING")).upper() != "GALLOP"
         ]
-        if not fi_cards:
+
+        major_fi_cards = []
+        for c_meta in fi_cards:
+            t_name = str(c_meta.get("trackName") or c_meta.get("name") or "")
+            has_t = bool(c_meta.get("totoPools"))
+            if major_tracks_only and not is_major_track(t_name, has_t_pools=has_t):
+                skipped_small_tracks.add(t_name)
+                continue
+            major_fi_cards.append(c_meta)
+
+        if not major_fi_cards:
+            if use_cache and offset > 0:
+                empty_dates.add(d_str)
+                empty_dates_file.write_text(json.dumps(sorted(empty_dates)), encoding="utf-8")
+            time.sleep(delay_sec)
             continue
 
-        for c_meta in fi_cards:
+        for c_meta in major_fi_cards:
             card_id = c_meta.get("cardId") or c_meta.get("id")
             track_name = str(c_meta.get("trackName") or c_meta.get("name") or "")
             cache_file = cache_root / f"{d_str}_{card_id}.json"
 
-            # Tarkistetaan ensin välimuisti
             if use_cache and cache_file.is_file():
                 try:
                     cached = json.loads(cache_file.read_text(encoding="utf-8"))
-                    records.extend(_deserialize_card_records(cached, min_prob_pct, min_ev, max_picks))
+                    records.extend(
+                        _deserialize_card_records(
+                            cached, min_prob_pct, min_ev, max_picks, trainer_records=trainer_records
+                        )
+                    )
                     continue
                 except Exception:
                     pass
 
-            logger.info("Haetaan historiadata: %s %s (cardId %s)...", d_str, track_name, card_id)
+            logger.info("[%d/%d] Haetaan historiadata: %s %s (cardId %s)...", offset + 1, days, d_str, track_name, card_id)
             try:
                 races_raw = client._get_json(f"/card/{card_id}/races").get("collection", [])
                 tote_res_by_race = {
@@ -212,22 +307,31 @@ def fetch_historical_records(
                     continue
             except Exception as exc:
                 logger.warning("Kortin %s (%s) haku epäonnistui: %s", track_name, d_str, exc)
+                time.sleep(delay_sec)
                 continue
 
-            card_records: List[BacktestRaceRecord] = []
-            for race in race_card.races:
-                if str(race.race_status or "").upper() not in finished_statuses:
-                    continue
-                outcome = fetch_race_outcome(
-                    client,
-                    race,
-                    tote_result_string=tote_res_by_race.get(race.race_number, ""),
+            finished_races = [
+                race
+                for race in race_card.races
+                if str(race.race_status or "").upper() in finished_statuses
+            ]
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                outcomes = list(
+                    pool.map(
+                        lambda rc: fetch_race_outcome(
+                            client, rc, tote_result_string=tote_res_by_race.get(rc.race_number, "")
+                        ),
+                        finished_races,
+                    )
                 )
+
+            card_records: List[BacktestRaceRecord] = []
+            for race, outcome in zip(finished_races, outcomes):
                 if not outcome.top2_pair:
                     continue
 
                 _strip_future_starts(race, d_str)
-                ra = analyze_race(race, race_card)
+                ra = analyze_race(race, race_card, trainer_records=trainer_records)
                 picks = compute_kaksari_value_picks(
                     ra.analyses,
                     race.kaksari_odds,
@@ -250,8 +354,10 @@ def fetch_historical_records(
             if use_cache and card_records:
                 _save_card_cache(cache_file, race_card, card_records)
             records.extend(card_records)
-            time.sleep(0.15)
+            time.sleep(delay_sec)
 
+    if skipped_small_tracks:
+        logger.info("Ohitetut pienet kesä-/paikallisradat: %s", ", ".join(sorted(skipped_small_tracks)))
     return records
 
 
@@ -296,6 +402,7 @@ def _save_card_cache(cache_file: Path, race_card: RaceCard, records: List[Backte
                 ],
                 "outcome": {
                     "top2_pair": list(rec.outcome.top2_pair) if rec.outcome.top2_pair else None,
+                    "placements": {str(k): v for k, v in rec.outcome.placements.items()},
                     "kaksari_payout": rec.outcome.kaksari_payout,
                 },
             }
@@ -310,6 +417,7 @@ def _deserialize_card_records(
     min_prob_pct: float,
     min_ev: float,
     max_picks: int,
+    trainer_records: Optional[List[Dict[str, Any]]] = None,
 ) -> List[BacktestRaceRecord]:
     from models import DriverStats, HorseEntry, PastStart, WeatherInfo
 
@@ -330,12 +438,18 @@ def _deserialize_card_records(
 
         o_raw = item["outcome"]
         t2 = tuple(o_raw["top2_pair"]) if o_raw.get("top2_pair") else None
+        placements = {int(k): int(v) for k, v in (o_raw.get("placements") or {}).items()}
+        if not placements and t2:
+            placements = {t2[0]: 1, t2[1]: 2}
+        top3 = {sn for sn, pos in placements.items() if pos <= 3} | (set(t2) if t2 else set())
         outcomes.append(
             RaceOutcome(
                 race_number=r_obj.race_number,
                 race_id=r_obj.race_id or 0,
                 top2_pair=t2,
                 top2_set=set(t2) if t2 else set(),
+                top3_set=top3,
+                placements=placements,
                 kaksari_payout=o_raw.get("kaksari_payout"),
             )
         )
@@ -353,7 +467,7 @@ def _deserialize_card_records(
     records: List[BacktestRaceRecord] = []
     for race, outcome in zip(race_objs, outcomes):
         _strip_future_starts(race, card.date_str)
-        ra = analyze_race(race, card)
+        ra = analyze_race(race, card, trainer_records=trainer_records)
         picks = compute_kaksari_value_picks(
             ra.analyses,
             race.kaksari_odds,
@@ -375,8 +489,199 @@ def _deserialize_card_records(
     return records
 
 
-def evaluate_backtest(records: List[BacktestRaceRecord]) -> Dict[str, Any]:
-    """Laske Kaksari-osumat, ROI %, sekä attribuuttien teho kaikissa lähdöissä ja yllättäjissä."""
+def _fetch_historical_preview_articles() -> List[Dict[str, str]]:
+    """Hae julkisia ennakko- ja uutisartikkeleita RSS-syötteistä ja raviratojen WP-rajapinnoista."""
+    articles = _fetch_feed_articles(timeout_sec=5.0)
+    wp_sites = (
+        "https://www.teivo.fi",
+        "https://www.jokimaanravit.fi",
+        "https://www.mikkelinravirata.fi",
+        "https://www.turunhippos.fi",
+    )
+    for site in wp_sites:
+        try:
+            req = urllib.request.Request(
+                f"{site}/wp-json/wp/v2/posts?per_page=30",
+                headers={"User-Agent": "Raviavustaja/1.0"},
+            )
+            with urllib.request.urlopen(req, timeout=6.0) as resp:
+                posts = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            for p in posts or []:
+                title = _strip_html(p.get("title", {}).get("rendered", ""))
+                content = _strip_html(p.get("content", {}).get("rendered", ""))
+                pub_date = str(p.get("date") or "")[:10]
+                if content:
+                    articles.append(
+                        {"title": title, "text": f"{title}. {content}"[:4500], "date": pub_date, "url": site}
+                    )
+        except Exception:
+            continue
+    return articles
+
+
+def harvest_historical_trainer_comments(
+    records: List[BacktestRaceRecord],
+    trainer_comments_path: Path,
+) -> Tuple[List[Dict[str, Any]], int]:
+    """
+    Kerää ja analysoi historiallisista raveista saatavilla olevat valmentajakommentit
+    erissä (Gemini API:lla jos GEMINI_API_KEY asetettu, muuten varamallilla) ja
+    päivitä toteutuneet sijoitukset tiedostoon trainer_comments.json.
+    """
+    import os
+
+    existing = load_trainer_comments(trainer_comments_path)
+    existing_keys = {
+        (r.get("date"), r.get("track"), r.get("race_number"), r.get("program_number"))
+        for r in existing
+    }
+
+    articles = _fetch_historical_preview_articles()
+    # Kartoitetaan artikkeleista hevosmaininnat lähellä artikkelin julkaisupäivää
+    pending_items: List[Dict[str, Any]] = []
+    rec_by_key: Dict[Tuple[str, str, int, int], BacktestRaceRecord] = {}
+
+    for rec in records:
+        rec_dt = datetime.strptime(rec.date_str, "%Y-%m-%d").date()
+        matching_arts = []
+        for art in articles:
+            art_date = art.get("date")
+            if art_date:
+                try:
+                    ad = datetime.strptime(art_date, "%Y-%m-%d").date()
+                    if abs((rec_dt - ad).days) > 4:
+                        continue
+                except ValueError:
+                    pass
+            matching_arts.append(art)
+
+        for horse in rec.race.runners:
+            if horse.scratched:
+                continue
+            key = (rec.date_str, rec.track_name, rec.race.race_number, horse.program_number)
+            if key in existing_keys:
+                continue
+
+            snippet = horse.raw_comment.strip()
+            if not snippet and matching_arts:
+                base_name = re.sub(r"\s*\([A-Z]{2,3}\)\s*$", "", horse.name).strip()
+                if len(base_name) >= 5:
+                    pat = re.compile(re.escape(base_name), re.IGNORECASE)
+                    for art in matching_arts:
+                        txt = art.get("text", "")
+                        if pat.search(txt):
+                            sents = re.split(r"(?<=[.!?])\s+", txt)
+                            for idx, s in enumerate(sents):
+                                if pat.search(s):
+                                    snippet = " ".join(sents[max(0, idx - 1) : min(len(sents), idx + 2)])[:500]
+                                    break
+                            if snippet:
+                                break
+            if snippet:
+                trainer = horse.trainer or horse.driver.name
+                pending_items.append(
+                    {
+                        "key": key,
+                        "race_number": rec.race.race_number,
+                        "program_number": horse.program_number,
+                        "horse_name": horse.name,
+                        "trainer_name": trainer,
+                        "comment": snippet,
+                    }
+                )
+                rec_by_key[key] = rec
+
+    added = 0
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    analyzed_map: Dict[Tuple[str, str, int, int], CommentAnalysis] = {}
+
+    if pending_items and api_key:
+        # Eräajo Gemini API:lle (25 kpl/erä ja 1 s viive API-rajojen kunnioittamiseksi)
+        for i in range(0, len(pending_items), 25):
+            chunk = pending_items[i : i + 25]
+            payload_chunk = [
+                {
+                    "race_number": idx,
+                    "program_number": it["program_number"],
+                    "horse_name": it["horse_name"],
+                    "trainer_name": it["trainer_name"],
+                    "comment": it["comment"],
+                }
+                for idx, it in enumerate(chunk)
+            ]
+            try:
+                rows = _call_gemini_batch(payload_chunk, api_key)
+                for r in rows:
+                    idx = int(r["race_number"])
+                    if 0 <= idx < len(chunk):
+                        it = chunk[idx]
+                        analyzed_map[it["key"]] = CommentAnalysis(
+                            race_number=it["key"][2],
+                            program_number=it["program_number"],
+                            horse_name=it["horse_name"],
+                            trainer_name=it["trainer_name"],
+                            raw_comment=it["comment"],
+                            summary=str(r["summary"]).strip(),
+                            score=max(-2, min(2, int(r["score"]))),
+                            source="gemini",
+                        )
+            except Exception as exc:
+                logger.warning("Gemini-eräanalyysi epäonnistui (%s), käytetään varamallia.", exc)
+            time.sleep(1.0)
+
+    for it in pending_items:
+        key = it["key"]
+        ca = analyzed_map.get(key) or _heuristic_comment_analysis(
+            it["race_number"],
+            it["program_number"],
+            it["horse_name"],
+            it["trainer_name"],
+            it["comment"],
+        )
+        rec = rec_by_key[key]
+        place = rec.outcome.placements.get(ca.program_number)
+        if place is None and ca.program_number in rec.outcome.top2_set:
+            place = 2
+        existing.append(
+            {
+                "date": rec.date_str,
+                "track": rec.track_name,
+                "race_number": rec.race.race_number,
+                "race_id": rec.race.race_id,
+                "program_number": ca.program_number,
+                "horse": ca.horse_name,
+                "trainer": ca.trainer_name,
+                "score": ca.score,
+                "summary": ca.summary,
+                "source": ca.source,
+                "evaluated": True,
+                "placement": place,
+                "top2_hit": bool(ca.program_number in rec.outcome.top2_set),
+                "top3_hit": bool(ca.program_number in rec.outcome.top3_set),
+            }
+        )
+        added += 1
+
+    save_trainer_comments(trainer_comments_path, existing)
+    return existing, added
+
+
+def _month_to_season(date_str: str) -> str:
+    try:
+        m = int(date_str.split("-")[1])
+    except Exception:
+        return "Tuntematon"
+    for label, months in SEASONS.items():
+        if m in months:
+            return label
+    return "Tuntematon"
+
+
+def evaluate_backtest(
+    records: List[BacktestRaceRecord],
+    trainer_records: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
+    """Laske Kaksari-osumat, ROI %, kausittainen attribuuttien teho sekä luotettavimmat valmentajat."""
     total_races = len(records)
     races_with_picks = 0
     races_hit = 0
@@ -384,28 +689,40 @@ def evaluate_backtest(records: List[BacktestRaceRecord]) -> Dict[str, Any]:
     winning_bets = 0
     total_return = 0.0
 
-    # Suodatusherkkyys eri EV- ja tod.näk.-rajoilla
     filter_grid = [
-        ("EV >= 1.50, P >= 5% (uusi oletus, top 3)", 5.0, 1.50, 3),
+        ("EV >= 1.50, P >= 5% (oletus, top 3)", 5.0, 1.50, 3),
+        ("EV >= 1.60, P >= 6% (top 3)", 6.0, 1.60, 3),
         ("EV >= 1.40, P >= 5% (top 3)", 5.0, 1.40, 3),
         ("EV >= 1.25, P >= 5%", 5.0, 1.25, 5),
-        ("EV >= 1.10, P >= 4% (vanha)", 4.0, 1.10, 5),
-        ("EV >= 1.30, P >= 6% (top 3)", 6.0, 1.30, 3),
+        ("EV >= 1.10, P >= 4%", 4.0, 1.10, 5),
     ]
     filter_stats: Dict[str, Dict[str, float]] = {
         label: {"bets": 0, "wins": 0, "ret": 0.0, "races_with_bets": 0, "races_hit": 0}
         for label, _, _, _ in filter_grid
     }
 
-    # Attribuuttiseuranta kaikille aktiivisille hevosille
     factor_xs: Dict[str, List[float]] = {k: [] for k in FACTOR_LABELS}
     top2_ys: List[float] = []
     factor_pos_total: Dict[str, int] = {k: 0 for k in FACTOR_LABELS}
     factor_pos_top2: Dict[str, int] = {k: 0 for k in FACTOR_LABELS}
 
-    # Alipelattujen Kaksari-yllättäjien seuranta (pelattu < 10 % tai kerroin > 10)
+    # Kausittainen erittely
+    season_data: Dict[str, Dict[str, Any]] = {
+        s: {
+            "races": 0,
+            "bets": 0,
+            "wins": 0,
+            "ret": 0.0,
+            "top2_ys": [],
+            "factor_xs": {k: [] for k in FACTOR_LABELS},
+        }
+        for s in SEASONS
+    }
+
+    # Empiirinen valmentajatilasto kaikista 365 pv lähdöistä (kuka tuo hevoset useimmin Top-2/Top-3)
+    emp_trainer: Dict[str, Dict[str, int]] = {}
+
     surprise_total = 0
-    surprise_factor_sum: Dict[str, float] = {k: 0.0 for k in FACTOR_LABELS}
     surprise_factor_pos: Dict[str, int] = {k: 0 for k in FACTOR_LABELS}
     signal_top2_counts: Dict[str, int] = {}
     signal_total_counts: Dict[str, int] = {}
@@ -413,20 +730,27 @@ def evaluate_backtest(records: List[BacktestRaceRecord]) -> Dict[str, Any]:
     for rec in records:
         win_pair = rec.outcome.top2_pair
         payout = rec.outcome.kaksari_payout or 0.0
+        season = _month_to_season(rec.date_str)
+        if season in season_data:
+            season_data[season]["races"] += 1
 
         if rec.kaksari_picks:
             races_with_picks += 1
             race_got_hit = False
             for p in rec.kaksari_picks:
                 total_bets += 1
+                if season in season_data:
+                    season_data[season]["bets"] += 1
                 if win_pair and (p.runner1, p.runner2) == win_pair:
                     winning_bets += 1
                     total_return += payout
                     race_got_hit = True
+                    if season in season_data:
+                        season_data[season]["wins"] += 1
+                        season_data[season]["ret"] += payout
             if race_got_hit:
                 races_hit += 1
 
-        # Herkkyysanalyysi muille suodatuskynnyksille
         for label, m_prob, m_ev, m_max in filter_grid:
             alt_picks = compute_kaksari_value_picks(
                 rec.analyses,
@@ -449,16 +773,28 @@ def evaluate_backtest(records: List[BacktestRaceRecord]) -> Dict[str, Any]:
                 if hit_here:
                     st["races_hit"] += 1
 
-        # Hevoskohtaiset attribuutit
+        runner_trainer_map = {h.program_number: (h.trainer or h.driver.name) for h in rec.race.runners}
         for h in rec.analyses:
             if h.scratched:
                 continue
             in_top2 = 1.0 if h.program_number in rec.outcome.top2_set else 0.0
+            in_top3 = 1.0 if h.program_number in rec.outcome.top3_set else 0.0
             top2_ys.append(in_top2)
+            if season in season_data:
+                season_data[season]["top2_ys"].append(in_top2)
+
+            t_name = runner_trainer_map.get(h.program_number, h.trainer_name or h.driver_name)
+            if t_name:
+                et = emp_trainer.setdefault(t_name, {"starts": 0, "top2": 0, "top3": 0})
+                et["starts"] += 1
+                et["top2"] += int(in_top2)
+                et["top3"] += int(in_top3)
 
             for k in FACTOR_LABELS:
                 sc = h.factors[k].score if k in h.factors else 0.0
                 factor_xs[k].append(sc)
+                if season in season_data:
+                    season_data[season]["factor_xs"][k].append(sc)
                 if sc > 0.05:
                     factor_pos_total[k] += 1
                     if in_top2 == 1.0:
@@ -469,14 +805,12 @@ def evaluate_backtest(records: List[BacktestRaceRecord]) -> Dict[str, Any]:
                 if in_top2 == 1.0:
                     signal_top2_counts[sig] = signal_top2_counts.get(sig, 0) + 1
 
-            # Alipelattu Kaksari-yllättäjä (pelattu < 10 % tai voittajakerroin > 10)
             market_pct = h.toto_pool_pct if h.toto_pool_pct is not None else h.betting_share_pct
             is_underbet = (0 < market_pct < 10.0) or (h.win_odds is not None and h.win_odds > 10.0)
             if in_top2 == 1.0 and is_underbet:
                 surprise_total += 1
                 for k in FACTOR_LABELS:
                     sc = h.factors[k].score if k in h.factors else 0.0
-                    surprise_factor_sum[k] += sc
                     if sc > 0.05:
                         surprise_factor_pos[k] += 1
 
@@ -486,9 +820,6 @@ def evaluate_backtest(records: List[BacktestRaceRecord]) -> Dict[str, Any]:
         corr = _pearson_corr(factor_xs[k], top2_ys)
         pos_n = factor_pos_total[k]
         pos_rate = (factor_pos_top2[k] / pos_n * 100.0) if pos_n > 0 else 0.0
-        lift = pos_rate - base_top2_rate
-        surp_pct = (surprise_factor_pos[k] / surprise_total * 100.0) if surprise_total > 0 else 0.0
-        surp_avg = (surprise_factor_sum[k] / surprise_total) if surprise_total > 0 else 0.0
         factor_metrics.append(
             {
                 "key": k,
@@ -496,29 +827,73 @@ def evaluate_backtest(records: List[BacktestRaceRecord]) -> Dict[str, Any]:
                 "corr": corr,
                 "pos_count": pos_n,
                 "pos_top2_rate": pos_rate,
-                "lift_pp": lift,
-                "surprise_pos_pct": surp_pct,
-                "surprise_avg_score": surp_avg,
+                "lift_pp": pos_rate - base_top2_rate,
+                "surprise_pos_pct": (surprise_factor_pos[k] / surprise_total * 100.0) if surprise_total > 0 else 0.0,
             }
         )
     factor_metrics.sort(key=lambda m: m["corr"], reverse=True)
 
+    seasonal_metrics: Dict[str, Dict[str, Any]] = {}
+    for s_label, sd in season_data.items():
+        if sd["races"] == 0:
+            continue
+        b = sd["bets"]
+        r_sum = sd["ret"]
+        roi = ((r_sum - b) / b * 100.0) if b > 0 else 0.0
+        f_corrs = {
+            k: _pearson_corr(sd["factor_xs"][k], sd["top2_ys"])
+            for k in FACTOR_LABELS
+        }
+        seasonal_metrics[s_label] = {
+            "races": sd["races"],
+            "bets": b,
+            "wins": sd["wins"],
+            "roi_pct": roi,
+            "factor_corrs": f_corrs,
+        }
+
     signal_metrics: List[Dict[str, Any]] = []
     for sig, cnt in signal_total_counts.items():
-        if cnt < 5:
+        if cnt < 10:
             continue
         hits = signal_top2_counts.get(sig, 0)
         rate = hits / cnt * 100.0
         signal_metrics.append(
-            {
-                "signal": sig,
-                "count": cnt,
-                "top2_hits": hits,
-                "top2_rate": rate,
-                "lift_pp": rate - base_top2_rate,
-            }
+            {"signal": sig, "count": cnt, "top2_hits": hits, "top2_rate": rate, "lift_pp": rate - base_top2_rate}
         )
     signal_metrics.sort(key=lambda s: s["top2_rate"], reverse=True)
+
+    # Luotettavimmat valmentajat kommenttihistoriasta
+    comment_trainers: List[Dict[str, Any]] = []
+    if trainer_records:
+        unique_t = {str(r.get("trainer", "")).strip() for r in trainer_records if r.get("trainer")}
+        for tn in unique_t:
+            rel = compute_trainer_reliability(trainer_records, tn)
+            if rel.positive_calls >= 1:
+                comment_trainers.append(
+                    {
+                        "trainer": rel.trainer_name,
+                        "calls": rel.positive_calls,
+                        "top3_pct": rel.top3_pct,
+                        "top2_pct": rel.top2_pct,
+                        "multiplier": rel.reliability_multiplier,
+                    }
+                )
+        comment_trainers.sort(key=lambda x: (x["top3_pct"], x["calls"]), reverse=True)
+
+    # Empiirisesti menestyneimmät valmentajat (min 20 starttia 365 pv otoksessa)
+    empirical_top_trainers: List[Dict[str, Any]] = []
+    for tn, st in emp_trainer.items():
+        if st["starts"] >= 20:
+            empirical_top_trainers.append(
+                {
+                    "trainer": tn,
+                    "starts": st["starts"],
+                    "top2_pct": st["top2"] / st["starts"] * 100.0,
+                    "top3_pct": st["top3"] / st["starts"] * 100.0,
+                }
+            )
+    empirical_top_trainers.sort(key=lambda x: (x["top3_pct"], x["starts"]), reverse=True)
 
     roi_pct = ((total_return - total_bets) / total_bets * 100.0) if total_bets > 0 else 0.0
     return_pct = (total_return / total_bets * 100.0) if total_bets > 0 else 0.0
@@ -540,23 +915,26 @@ def evaluate_backtest(records: List[BacktestRaceRecord]) -> Dict[str, Any]:
         "roi_pct": roi_pct,
         "surprise_total": surprise_total,
         "factor_metrics": factor_metrics,
+        "seasonal_metrics": seasonal_metrics,
         "signal_metrics": signal_metrics,
         "filter_stats": filter_stats,
+        "comment_trainers": comment_trainers[:10],
+        "empirical_top_trainers": empirical_top_trainers[:10],
     }
 
 
 def print_backtest_report(summary: Dict[str, Any], days: int) -> None:
     """Tulosta selkeä yhteenveto terminaaliin."""
-    print("\n" + "=" * 78)
-    print(f"RAVIAVUSTAJA – HISTORIALLINEN KAKSARI-BACKTEST (viimeiset {days} pv)")
-    print("=" * 78)
+    print("\n" + "=" * 82)
+    print(f"RAVIAVUSTAJA – LAAJA {days} PÄIVÄN BACKTEST (VAIN VAKITUISET MAAKUNTARADAT)")
+    print("=" * 82)
     print(
         f"Aineisto: {summary['total_races']} ajettua lähtöä | "
         f"{summary['total_runners']} aktiivista hevosta | "
         f"Perustaso Top-2: {summary['base_top2_rate']:.1f} %"
     )
-    print("-" * 78)
-    print("1. KAKSARI-YLIKERTOIMIEN OSUMATARKKUUS JA TEOREETTINEN PALAUTUS (ROI)")
+    print("-" * 82)
+    print("1. KAKSARI-YLIKERTOIMIEN OSUMATARKKUUS JA PALAUTUS (ROI)")
     print(
         f"  Suosituksia: {summary['total_bets']} paria ({summary['races_with_picks']} lähdössä) | "
         f"Osumat: {summary['winning_bets']} kpl ({summary['bet_hit_rate']:.2f} % / pari, "
@@ -568,20 +946,18 @@ def print_backtest_report(summary: Dict[str, Any], days: int) -> None:
     )
     print("\n  Kynnysarvojen herkkyysvertailu:")
     for label, st in summary["filter_stats"].items():
-        b = int(st["bets"])
-        w = int(st["wins"])
-        r = st["ret"]
+        b, w, r = int(st["bets"]), int(st["wins"]), st["ret"]
         roi = ((r - b) / b * 100.0) if b > 0 else 0.0
         hr = (w / b * 100.0) if b > 0 else 0.0
-        print(f"    - {label:<30} | Parit: {b:>4} | Osumat: {w:>2} ({hr:>5.1f} %) | ROI: {roi:+6.1f} %")
+        print(f"    - {label:<36} | Parit: {b:>5} | Osumat: {w:>3} ({hr:>5.1f} %) | ROI: {roi:+6.1f} %")
 
-    print("-" * 78)
-    print(f"2. ATTRIBUUTTIEN TEHO JA KORRELAATIO TOP-2 SIJOITUKSIIN (yllättäjiä {summary['surprise_total']} kpl)")
+    print("-" * 82)
+    print(f"2. ATTRIBUUTTIEN TEHO KOKO VUODEN OTANNASSA (yllättäjiä {summary['surprise_total']} kpl)")
     print(
         f"  {'Attribuutti':<26} | {'Korr. r':>7} | {'Top-2 (>0.05)':>13} | "
         f"{'Etu vs ka':>9} | {'Yllättäjissä':>12}"
     )
-    print("  " + "-" * 74)
+    print("  " + "-" * 76)
     for m in summary["factor_metrics"]:
         print(
             f"  {m['label']:<26} | {m['corr']:>+7.3f} | "
@@ -589,48 +965,72 @@ def print_backtest_report(summary: Dict[str, Any], days: int) -> None:
             f"{m['surprise_pos_pct']:>10.1f} %"
         )
 
+    if summary["seasonal_metrics"]:
+        print("\n3. VUODENAIKOJEN VÄLINEN VERTAILU (Kaksari-ROI ja vahvin/heikoin attribuutti)")
+        for s_label, sm in summary["seasonal_metrics"].items():
+            sorted_fc = sorted(sm["factor_corrs"].items(), key=lambda kv: kv[1], reverse=True)
+            best_k, best_r = sorted_fc[0]
+            worst_k, worst_r = sorted_fc[-1]
+            print(
+                f"  - {s_label:<22} | Lähdöt: {sm['races']:>4} | Parit: {sm['bets']:>3} "
+                f"(osumat {sm['wins']:>2}) | ROI: {sm['roi_pct']:+6.1f} % | "
+                f"Vahvin: {FACTOR_LABELS[best_k]} ({best_r:+.3f}), Heikoin: {FACTOR_LABELS[worst_k]} ({worst_r:+.3f})"
+            )
+
     if summary["signal_metrics"]:
-        print("\n  Yksittäisten positiivisten signaalien Top-2 osumatarkkuus (min. 5 esiintymää):")
+        print("\n4. YKSITTÄISTEN SIGNAALIEN TOP-2 OSUMATARKKUUS (min. 10 esiintymää)")
         for s in summary["signal_metrics"]:
             print(
-                f"    - {s['signal']:<30} | {s['top2_hits']:>3}/{s['count']:<3} "
+                f"  - {s['signal']:<30} | {s['top2_hits']:>4}/{s['count']:<4} "
                 f"({s['top2_rate']:>5.1f} %, {s['lift_pp']:>+5.1f} %-yks.)"
             )
 
-    print("-" * 78)
-    print("3. KONKREETTISET SÄÄTÖEHDOTUKSET:")
-    strongest = [m for m in summary["factor_metrics"] if m["corr"] >= 0.05]
-    weakest = [m for m in summary["factor_metrics"] if m["corr"] <= 0.01]
-    if strongest:
-        top_names = ", ".join(f"{m['label']} (r={m['corr']:+.3f})" for m in strongest[:3])
-        print(f"  + Vahvimmat ennustajat: {top_names} → nosta painoa analyzer.py:ssä (+15–25 %).")
-    if weakest:
-        weak_names = ", ".join(f"{m['label']} (r={m['corr']:+.3f})" for m in weakest)
-        print(f"  - Heikoimmat / kohinaiset muuttujat: {weak_names} → laske painoa tai tiukenna kynnystä.")
+    print("\n5. LUOTETTAVIMMAT VALMENTAJAT")
+    if summary["comment_trainers"]:
+        print("  Kommenttihistorian (+1/+2) osumatarkkuus:")
+        for ct in summary["comment_trainers"]:
+            print(
+                f"    - {ct['trainer']:<24} | Top-3: {ct['top3_pct']:>5.1f} % | "
+                f"Top-2: {ct['top2_pct']:>5.1f} % ({ct['calls']} arviota, kerroin {ct['multiplier']:.2f}x)"
+            )
+    else:
+        print("  Kommenttihistoriassa ei vielä arvioituja julkisia kommentteja; näytetään 365 pv tallien kärki (min. 20 starttia):")
+    for et in summary["empirical_top_trainers"][:8]:
+        print(
+            f"    - {et['trainer']:<24} | Startit: {et['starts']:>3} | "
+            f"Top-3: {et['top3_pct']:>5.1f} % | Top-2: {et['top2_pct']:>5.1f} %"
+        )
 
-    best_filter = max(
-        summary["filter_stats"].items(),
-        key=lambda kv: (((kv[1]["ret"] - kv[1]["bets"]) / kv[1]["bets"] * 100.0) if kv[1]["bets"] >= 10 else -999.0),
-    )
-    bf_b = int(best_filter[1]["bets"])
-    bf_roi = ((best_filter[1]["ret"] - bf_b) / bf_b * 100.0) if bf_b > 0 else 0.0
-    print(f"  * Paras Kaksari-suodatus tässä otoksessa: '{best_filter[0]}' (ROI {bf_roi:+.1f} %, {bf_b} paria).")
-    print("=" * 78 + "\n")
+    print("-" * 82)
+    print("6. LOPULLINEN PAINOEHDOTUS analyzer.py-TIEDOSTOON:")
+    strongest = [m for m in summary["factor_metrics"] if m["corr"] >= 0.08]
+    weakest = [m for m in summary["factor_metrics"] if m["corr"] <= 0.04]
+    if strongest:
+        print("  + Vahvimmat koko vuoden muuttujat: " + ", ".join(f"{m['label']} (r={m['corr']:+.3f})" for m in strongest))
+    if weakest:
+        print("  - Matalimman korrelaation muuttujat: " + ", ".join(f"{m['label']} (r={m['corr']:+.3f})" for m in weakest))
+    print("=" * 82 + "\n")
 
 
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Raviavustajan historiallinen Kaksari-backtest")
-    parser.add_argument("--days", type=int, default=21, help="Montako päivää taaksepäin haetaan (oletus 21)")
+    parser.add_argument("--days", type=int, default=21, help="Montako päivää taaksepäin haetaan (esim. 365)")
     parser.add_argument("--end-date", help="Päättymispäivä YYYY-MM-DD (oletus: tänään)")
     parser.add_argument("--min-prob", type=float, default=5.0, help="Kaksarin minimi osumistodennäköisyys %% (oletus 5.0)")
     parser.add_argument("--min-ev", type=float, default=1.50, help="Kaksarin minimi odotusarvo EV (oletus 1.50)")
     parser.add_argument("--max-picks", type=int, default=3, help="Maksimiparit per lähtö (oletus 3)")
+    parser.add_argument("--delay", type=float, default=0.12, help="Polite-viive sekunneissa ravikorttien välillä")
+    parser.add_argument("--include-all-tracks", action="store_true", help="Sisällytä myös pienet kesäradat")
+    parser.add_argument("--skip-comments", action="store_true", help="Ohita tallikommenttien eräanalyysi")
     parser.add_argument("--no-cache", action="store_true", help="Älä käytä paikallista .backtest_cache-välimuistia")
     return parser.parse_args(argv)
 
 
 if __name__ == "__main__":
     args = parse_args()
+    trainer_path = Path(__file__).resolve().parent / "trainer_comments.json"
+    trainer_records = load_trainer_comments(trainer_path)
+
     records = fetch_historical_records(
         days=args.days,
         end_date_str=args.end_date,
@@ -638,6 +1038,15 @@ if __name__ == "__main__":
         min_ev=args.min_ev,
         max_picks=args.max_picks,
         use_cache=not args.no_cache,
+        major_tracks_only=not args.include_all_tracks,
+        delay_sec=args.delay,
+        trainer_records=trainer_records,
     )
-    summary = evaluate_backtest(records)
+
+    if not args.skip_comments and records:
+        trainer_records, added_comments = harvest_historical_trainer_comments(records, trainer_path)
+        if added_comments > 0:
+            logger.info("Tallennettiin %d historiallista kommenttiarviota tiedostoon %s.", added_comments, trainer_path)
+
+    summary = evaluate_backtest(records, trainer_records=trainer_records)
     print_backtest_report(summary, days=args.days)

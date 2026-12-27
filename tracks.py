@@ -236,7 +236,61 @@ TRACKS: Dict[str, TrackProfile] = {
         auto_post_weights=DEFAULT_AUTO_WEIGHTS,
         volt_post_weights=DEFAULT_VOLT_WEIGHTS,
     ),
+    "tornio": TrackProfile(
+        name="Tornio",
+        code="TO",
+        city="Tornio",
+        latitude=65.8481,
+        longitude=24.1467,
+        aliases=("tornio", "laivakangas", "to"),
+        auto_post_weights=DEFAULT_AUTO_WEIGHTS,
+        volt_post_weights=DEFAULT_VOLT_WEIGHTS,
+    ),
+    "hankasalmi": TrackProfile(
+        name="Hankasalmi",
+        code="HK",
+        city="Hankasalmi",
+        latitude=62.3878,
+        longitude=26.4358,
+        aliases=("hankasalmi", "hk"),
+        auto_post_weights=DEFAULT_AUTO_WEIGHTS,
+        volt_post_weights=DEFAULT_VOLT_WEIGHTS,
+    ),
 }
+
+# Vakituiset suomalaiset pää- ja maakuntaraviradat
+MAJOR_TRACK_NAMES = {
+    "Vermo",
+    "Teivo",
+    "Jokimaa",
+    "Metsämäki",
+    "Kuopio",
+    "Killeri",
+    "Oulu",
+    "Seinäjoki",
+    "Forssa",
+    "Kouvola",
+    "Mikkeli",
+    "Pori",
+    "Joensuu",
+    "Lappeenranta",
+    "Kaustinen",
+    "Rovaniemi",
+    "Ylivieska",
+    "Tornio",
+}
+
+CONDITIONAL_T_TRACKS = {"Kajaani", "Hankasalmi"}
+
+
+def is_major_track(track_name_or_code: str, has_t_pools: bool = False) -> bool:
+    """Tarkista kuuluuko ravirata vakituisiin pää- ja maakuntaratoihin (ohittaa pienet kesäradat)."""
+    profile = resolve_track(track_name_or_code)
+    if profile.name in MAJOR_TRACK_NAMES:
+        return True
+    if profile.name in CONDITIONAL_T_TRACKS and has_t_pools:
+        return True
+    return False
 
 
 def resolve_track(name_or_code: str) -> TrackProfile:

@@ -7,6 +7,7 @@ import logging
 import re
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -30,6 +31,7 @@ logger = logging.getLogger(__name__)
 
 VEIKKAUS_BASE = "https://www.veikkaus.fi/api/toto-info/v1"
 OPEN_METEO_BASE = "https://api.open-meteo.com/v1/forecast"
+OPEN_METEO_ARCHIVE_BASE = "https://archive-api.open-meteo.com/v1/archive"
 
 DEFAULT_HEADERS = {
     "Accept": "application/json",
@@ -86,31 +88,55 @@ def fetch_weather(
     target_date: Optional[str] = None,
     timeout_sec: float = 10.0,
 ) -> WeatherInfo:
-    """Hae raviradan ajantasainen sääennuste ja viimeisen 24 h sademäärä Open-Meteo API:sta."""
+    """Hae raviradan ajantasainen tai historiallinen sääennuste ja edellisen 24 h sademäärä Open-Meteo API:sta."""
     track: TrackProfile = resolve_track(track_name)
-    params = {
-        "latitude": track.latitude,
-        "longitude": track.longitude,
-        "hourly": "temperature_2m,precipitation,rain,snowfall,wind_speed_10m,weather_code",
-        "wind_speed_unit": "ms",
-        "past_days": 1,
-        "forecast_days": 2,
-        "timezone": "Europe/Helsinki",
-    }
+    ref_day_str = target_date or date.today().isoformat()
+    try:
+        ref_day = datetime.strptime(ref_day_str, "%Y-%m-%d").date()
+    except ValueError:
+        ref_day = date.today()
+
+    days_ago = (date.today() - ref_day).days
+    if days_ago > 2:
+        # Käytetään historiallisille päiville Open-Meteo Archive API:a
+        start_d = (ref_day - timedelta(days=1)).isoformat()
+        end_d = ref_day.isoformat()
+        endpoint = OPEN_METEO_ARCHIVE_BASE
+        params = {
+            "latitude": track.latitude,
+            "longitude": track.longitude,
+            "start_date": start_d,
+            "end_date": end_d,
+            "hourly": "temperature_2m,precipitation,rain,snowfall,wind_speed_10m,weather_code",
+            "wind_speed_unit": "ms",
+            "timezone": "Europe/Helsinki",
+        }
+    else:
+        endpoint = OPEN_METEO_BASE
+        params = {
+            "latitude": track.latitude,
+            "longitude": track.longitude,
+            "hourly": "temperature_2m,precipitation,rain,snowfall,wind_speed_10m,weather_code",
+            "wind_speed_unit": "ms",
+            "past_days": 1,
+            "forecast_days": 2,
+            "timezone": "Europe/Helsinki",
+        }
+
     try:
         if requests is not None:
-            resp = requests.get(OPEN_METEO_BASE, params=params, timeout=timeout_sec)
+            resp = requests.get(endpoint, params=params, timeout=timeout_sec)
             resp.raise_for_status()
             payload = resp.json()
         else:
             qs = urllib.parse.urlencode(params)
-            req = urllib.request.Request(f"{OPEN_METEO_BASE}?{qs}", headers={"Accept": "application/json"})
+            req = urllib.request.Request(f"{endpoint}?{qs}", headers={"Accept": "application/json"})
             with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
                 payload = json.loads(resp.read().decode("utf-8"))
-        return _parse_open_meteo(track, payload, target_date)
+        return _parse_open_meteo(track, payload, ref_day_str)
     except Exception as exc:
         logger.warning("Säähaun virhe radalle %s (%s). Käytetään oletusarviota.", track.name, exc)
-        return _fallback_weather(track, target_date)
+        return _fallback_weather(track, ref_day_str)
 
 
 def _parse_open_meteo(
@@ -374,11 +400,11 @@ class VeikkausTotoClient:
         toto_by_race, win_pools_by_race, kak_pools_by_race = self._fetch_card_pools(card_id)
         races_raw = self._get_json(f"/card/{card_id}/races")
         race_items = races_raw.get("collection", races_raw) if isinstance(races_raw, dict) else races_raw
-        races: List[Race] = []
 
-        for r_raw in race_items or []:
+        def _build_single_race(idx_and_raw: tuple[int, Dict[str, Any]]) -> Race:
+            idx, r_raw = idx_and_raw
             race_id = r_raw.get("raceId") or r_raw.get("id")
-            race_num = int(r_raw.get("number") or r_raw.get("raceNumber") or len(races) + 1)
+            race_num = int(r_raw.get("number") or r_raw.get("raceNumber") or idx + 1)
             start_method_raw = str(r_raw.get("startType") or r_raw.get("startMethod") or "AUTO").upper()
             start_method = (
                 "auto"
@@ -514,26 +540,29 @@ class VeikkausTotoClient:
                 or (r_raw.get("seriesSpecification", "").split(" P.")[0] if r_raw.get("seriesSpecification") else "")
                 or f"Lähtö {race_num}"
             )
-            races.append(
-                Race(
-                    race_number=race_num,
-                    name=race_title,
-                    start_time=start_time,
-                    distance_m=distance_m,
-                    start_method=start_method,
-                    prize_eur=prize_eur,
-                    track_name=track_profile.name,
-                    race_id=int(race_id) if race_id is not None else None,
-                    win_pool_id=win_pool_id,
-                    kaksari_pool_id=kak_pool_id,
-                    kaksari_odds=kaksari_odds,
-                    toto_pool_name=toto_pool_name,
-                    toto_pool_id=toto_pool_id,
-                    race_status=race_status,
-                    start_timestamp_ms=start_timestamp_ms,
-                    runners=runners,
-                )
+            return Race(
+                race_number=race_num,
+                name=race_title,
+                start_time=start_time,
+                distance_m=distance_m,
+                start_method=start_method,
+                prize_eur=prize_eur,
+                track_name=track_profile.name,
+                race_id=int(race_id) if race_id is not None else None,
+                win_pool_id=win_pool_id,
+                kaksari_pool_id=kak_pool_id,
+                kaksari_odds=kaksari_odds,
+                toto_pool_name=toto_pool_name,
+                toto_pool_id=toto_pool_id,
+                race_status=race_status,
+                start_timestamp_ms=start_timestamp_ms,
+                runners=runners,
             )
+
+        items_list = list(enumerate(race_items or []))
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            races = list(pool.map(_build_single_race, items_list))
+        races.sort(key=lambda r: r.race_number)
 
         return RaceCard(
             date_str=date_str,

@@ -22,6 +22,7 @@ from trainer_tracker import (  # noqa: E402
     record_card_comments,
     update_historical_outcomes,
 )
+from tracks import is_major_track  # noqa: E402
 from data_fetcher import (  # noqa: E402
     VeikkausTotoClient,
     _is_runner_scratched,
@@ -302,6 +303,14 @@ class TestRaviavustaja(unittest.TestCase):
         self.assertEqual(updated, 1)
         self.assertTrue(pending[0]["evaluated"])
         self.assertTrue(pending[0]["top2_hit"])
+
+    def test_major_track_filtering(self) -> None:
+        for name in ("Vermo", "Teivo", "Turku", "Jyväskylä", "Tornio", "Ylivieska"):
+            self.assertTrue(is_major_track(name))
+        self.assertFalse(is_major_track("Kajaani", has_t_pools=False))
+        self.assertTrue(is_major_track("Kajaani", has_t_pools=True))
+        for small in ("Riihimäki", "Loviisa", "Vieremä", "Kokemäki", "Härmä", "Kauhava", "Kausala", "Suonenjoki"):
+            self.assertFalse(is_major_track(small))
 
     def test_scratch_detection_renormalization_and_inner_lane_shift(self) -> None:
         self.assertTrue(_is_runner_scratched({"scratched": True}))
