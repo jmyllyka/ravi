@@ -140,6 +140,8 @@ class TestRaviavustaja(unittest.TestCase):
         report.race_analyses[0].analyses[0].win_odds = 8.5
         report.race_analyses[0].analyses[0].odds_drop_pct = 29.2
         report.race_analyses[0].analyses[0].is_odds_dropping = True
+        # Lähtö 2 ei kuulu monilähtöpeliin -> näytetään kerroin ja 100/kerroin (impl. 25.0 %)
+        report.race_analyses[1].analyses[0].win_odds = 4.0
         with tempfile.TemporaryDirectory() as tmp_dir:
             out = generate_web_report(report, Path(tmp_dir) / "index.html")
             content = out.read_text(encoding="utf-8")
@@ -147,6 +149,7 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertIn("YLLÄTTÄJÄ", content)
             self.assertIn("KERROIN LASKUSSA", content)
             self.assertIn("Kerroin: 8.50", content)
+            self.assertIn("Kerroin: 4.00 (impl. 25.0 %)", content)
             self.assertIn("toggleAccordion", content)
             self.assertIn("Taukoanalyysi", content)
             self.assertIn("Kengitys &amp; varusteet", content)

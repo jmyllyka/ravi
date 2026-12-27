@@ -22,7 +22,7 @@ def _esc(val: object) -> str:
 
 
 def _format_share_text(h: HorseAnalysis) -> str:
-    """Muotoile rivillä näkyvä Ennuste-%, Toto-peliprosentti ja voittajakerroin rinnakkain."""
+    """Muotoile rivillä näkyvä Ennuste-%, Toto-peliprosentti (tai 100/kerroin) ja voittajakerroin."""
     odds_txt = f"{h.win_odds:.2f}" if h.win_odds else "–"
     if h.toto_pool_name and h.toto_pool_pct is not None:
         return (
@@ -30,13 +30,10 @@ def _format_share_text(h: HorseAnalysis) -> str:
             f"Pelattu: {h.toto_pool_pct:.1f} % ({h.toto_pool_name}) | "
             f"Kerroin: {odds_txt}"
         )
-    if h.betting_share_pct > 0:
-        return (
-            f"Ennuste: {h.forecast_pct:.1f} % | "
-            f"Pelattu: {h.betting_share_pct:.1f} % (Voittaja) | "
-            f"Kerroin: {odds_txt}"
-        )
-    return f"Ennuste: {h.forecast_pct:.1f} % | Pelattu: – | Kerroin: {odds_txt}"
+    if h.win_odds and h.win_odds > 0:
+        implied_pct = 100.0 / h.win_odds
+        return f"Ennuste: {h.forecast_pct:.1f} % | Kerroin: {odds_txt} (impl. {implied_pct:.1f} %)"
+    return f"Ennuste: {h.forecast_pct:.1f} % | Kerroin: {odds_txt}"
 
 
 def _render_badges_html(h: HorseAnalysis) -> str:
@@ -79,8 +76,15 @@ def _render_factor_rows(h: HorseAnalysis) -> str:
     odds_str = f"{h.win_odds:.2f}" if h.win_odds else "–"
     open_str = f"{h.opening_win_odds:.2f}" if h.opening_win_odds else "–"
     drop_str = f" ({-h.odds_drop_pct:+.1f} %)" if h.odds_drop_pct is not None else ""
-    active_share = h.toto_pool_pct if (h.toto_pool_name and h.toto_pool_pct is not None) else h.betting_share_pct
-    share_label = h.toto_pool_name or "Voittaja"
+    if h.toto_pool_name and h.toto_pool_pct is not None:
+        active_share = h.toto_pool_pct
+        share_desc = f"Pelijakauma ({_esc(h.toto_pool_name)})"
+    elif h.win_odds and h.win_odds > 0:
+        active_share = 100.0 / h.win_odds
+        share_desc = "Implisiittinen tn (100/kerroin)"
+    else:
+        active_share = h.betting_share_pct
+        share_desc = "Voittaja-osuus"
     market_edge = h.forecast_pct - active_share
 
     upset_box = (
@@ -99,7 +103,7 @@ def _render_factor_rows(h: HorseAnalysis) -> str:
       {drop_box}
       <div class="meta-strip">
         <span>Lähtörata: <strong>{h.post_position}</strong> ({h.distance_m} m{f', +{h.handicap_m}m' if h.handicap_m else ''})</span>
-        <span class="meta-share">Pelijakauma ({_esc(share_label)}): <strong>{active_share:.1f} %</strong></span>
+        <span class="meta-share">{share_desc}: <strong>{active_share:.1f} %</strong></span>
         <span class="meta-odds">Kerroin: <strong>{odds_str}</strong> (avaus {open_str}{drop_str})</span>
         <span class="meta-edge">Arvoero: <strong>{market_edge:+.1f} %-yks.</strong></span>
       </div>
@@ -741,11 +745,18 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
 
       const oddsTxt = winOdds ? Number(winOdds).toFixed(2) : "–";
       const pctEl = cardEl.querySelector(".col-pct");
+      const hasMultiPool = Boolean(poolLabel && poolLabel !== "Voittaja" && marketPct !== null && !Number.isNaN(marketPct));
+      const impliedPct = (winOdds && winOdds > 0) ? (100.0 / Number(winOdds)) : null;
+      const effectiveMarketPct = hasMultiPool ? Number(marketPct) : impliedPct;
+
       if (pctEl) {{
-        const shareStr = (marketPct !== null && !Number.isNaN(marketPct))
-          ? `${{marketPct.toFixed(1)}} % (${{poolLabel}})`
-          : "–";
-        pctEl.textContent = `Ennuste: ${{forecast.toFixed(1)}} % | Pelattu: ${{shareStr}} | Kerroin: ${{oddsTxt}}`;
+        if (hasMultiPool) {{
+          pctEl.textContent = `Ennuste: ${{forecast.toFixed(1)}} % | Pelattu: ${{Number(marketPct).toFixed(1)}} % (${{poolLabel}}) | Kerroin: ${{oddsTxt}}`;
+        }} else if (impliedPct !== null) {{
+          pctEl.textContent = `Ennuste: ${{forecast.toFixed(1)}} % | Kerroin: ${{oddsTxt}} (impl. ${{impliedPct.toFixed(1)}} %)`;
+        }} else {{
+          pctEl.textContent = `Ennuste: ${{forecast.toFixed(1)}} % | Kerroin: ${{oddsTxt}}`;
+        }}
       }}
 
       let dropPct = null;
@@ -756,8 +767,9 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       }}
 
       const metaShare = cardEl.querySelector(".meta-share");
-      if (metaShare && marketPct !== null && !Number.isNaN(marketPct)) {{
-        metaShare.innerHTML = `Pelijakauma (${{poolLabel}}): <strong>${{marketPct.toFixed(1)}} %</strong>`;
+      if (metaShare && effectiveMarketPct !== null && !Number.isNaN(effectiveMarketPct)) {{
+        const lbl = hasMultiPool ? `Pelijakauma (${{poolLabel}})` : "Implisiittinen tn (100/kerroin)";
+        metaShare.innerHTML = `${{lbl}}: <strong>${{effectiveMarketPct.toFixed(1)}} %</strong>`;
       }}
       const metaOdds = cardEl.querySelector(".meta-odds");
       if (metaOdds) {{
@@ -766,15 +778,15 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         metaOdds.innerHTML = `Kerroin: <strong>${{oddsTxt}}</strong> (avaus ${{openTxt}}${{deltaTxt}})`;
       }}
       const metaEdge = cardEl.querySelector(".meta-edge");
-      if (metaEdge && marketPct !== null && !Number.isNaN(marketPct)) {{
-        const edge = forecast - marketPct;
+      if (metaEdge && effectiveMarketPct !== null && !Number.isNaN(effectiveMarketPct)) {{
+        const edge = forecast - effectiveMarketPct;
         metaEdge.innerHTML = `Arvoero: <strong>${{edge >= 0 ? "+" : ""}}${{edge.toFixed(1)}} %-yks.</strong>`;
       }}
 
       const isUpset = (
-        marketPct !== null &&
+        effectiveMarketPct !== null &&
         forecast > RAVI_CONFIG.upset_min_forecast &&
-        marketPct < RAVI_CONFIG.upset_max_betting &&
+        effectiveMarketPct < RAVI_CONFIG.upset_max_betting &&
         signalsCount >= RAVI_CONFIG.upset_min_signals
       );
 
@@ -784,9 +796,10 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         cardEl.classList.add("is-upset");
         badgeParts.push('<span class="badge-upset">YLLÄTTÄJÄ</span>');
         if (calloutEl) {{
-          const edge = forecast - marketPct;
+          const edge = forecast - effectiveMarketPct;
+          const mLabel = hasMultiPool ? `${{poolLabel}} pelattu` : "impl. tn";
           calloutEl.hidden = false;
-          calloutEl.innerHTML = `<strong>YLLÄTTÄJÄ:</strong> Ennuste ${{forecast.toFixed(1)}} % vs. ${{poolLabel}} pelattu ${{marketPct.toFixed(1)}} % (+${{edge.toFixed(1)}} %-yks. arvoetu). Positiiviset signaalit: ${{signalsText}}.`;
+          calloutEl.innerHTML = `<strong>YLLÄTTÄJÄ:</strong> Ennuste ${{forecast.toFixed(1)}} % vs. ${{mLabel}} ${{effectiveMarketPct.toFixed(1)}} % (+${{edge.toFixed(1)}} %-yks. arvoetu). Positiiviset signaalit: ${{signalsText}}.`;
         }}
       }} else {{
         cardEl.classList.remove("is-upset");
@@ -909,58 +922,88 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       }} catch (_) {{}}
 
       try {{
-        // 1. Haetaan tuoreet Toto4/5/65/75/76-prosentit Veikkauksen rajapinnasta (CORS-varalla)
-        for (const tp of RAVI_CONFIG.toto_pools || []) {{
-          const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${{tp.pool_id}}/odds`;
-          const data = await fetchJsonWithCorsFallback(apiUrl);
-          for (const item of data.odds || []) {{
-            const key = `${{item.raceNumber}}-${{item.runnerNumber}}`;
-            const pct = item.percentage !== undefined ? Number(item.percentage) / 100.0 : null;
-            const winOdds = item.winProbable ? Number(item.winProbable) / 100.0 : null;
-            const openVal = openingMap[String(item.raceNumber)]?.[String(item.runnerNumber)] || null;
-            raceRunnerData[key] = {{
-              pct,
-              label: tp.pool_name,
-              odds: winOdds,
-              openingOdds: openVal,
-              scratched: Boolean(item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER")
-            }};
-          }}
-          sourceLabel = "Veikkaus Live";
-        }}
-
-        // 2. Haetaan Voittaja-kertoimet, poisjäännit ja jakaumat kaikille lähdöille
-        for (const [raceNum, winPoolId] of Object.entries(RAVI_CONFIG.win_pools || {{}})) {{
-          const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${{winPoolId}}/odds`;
+        // 0. Varmistetaan kaikkien lähtöjen (1-12) WIN/VOI ja monilähtöpelien poolId:t kortin poolilistasta
+        const winPoolsMap = {{ ...(RAVI_CONFIG.win_pools || {{}}) }};
+        const totoPoolsList = [...(RAVI_CONFIG.toto_pools || [])];
+        if (RAVI_CONFIG.card_id && Object.keys(winPoolsMap).length === 0) {{
           try {{
-            const data = await fetchJsonWithCorsFallback(apiUrl);
-            const items = data.odds || [];
-            const totalAmt = items.reduce((acc, x) => acc + (Number(x.amount) || 0), 0);
-            for (const item of items) {{
-              const key = `${{raceNum}}-${{item.runnerNumber}}`;
-              const odds = item.probable ? Number(item.probable) / 100.0 : null;
-              const openVal = openingMap[String(raceNum)]?.[String(item.runnerNumber)] || null;
-              const isScr = Boolean(item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER");
-              if (raceRunnerData[key]) {{
-                if (odds) raceRunnerData[key].odds = odds;
-                if (openVal) raceRunnerData[key].openingOdds = openVal;
-                if (isScr) raceRunnerData[key].scratched = true;
-              }} else {{
-                const pct = totalAmt > 0
-                  ? (Number(item.amount) || 0) / totalAmt * 100.0
-                  : (odds ? (100.0 / odds) : null);
-                raceRunnerData[key] = {{
-                  pct,
-                  label: "Voittaja",
-                  odds,
-                  openingOdds: openVal,
-                  scratched: isScr
-                }};
+            const cardPools = await fetchJsonWithCorsFallback(
+              `https://www.veikkaus.fi/api/toto-info/v1/card/${{RAVI_CONFIG.card_id}}/pools`
+            );
+            const tLabel = {{ T76: "Toto76", T75: "Toto75", T65: "Toto65", T5: "Toto5", T4: "Toto4" }};
+            for (const p of cardPools.collection || []) {{
+              const pt = String(p.poolType || "").toUpperCase();
+              const bts = (p.betTypes || []).map(x => String(x).toUpperCase());
+              if (pt === "VOI" || pt === "WIN" || bts.includes("WIN") || bts.includes("VOI")) {{
+                for (const rr of p.races || []) {{
+                  if (rr.raceNumber && p.poolId) winPoolsMap[String(rr.raceNumber)] = p.poolId;
+                }}
+              }}
+              if (tLabel[pt] && p.poolId && !totoPoolsList.some(tp => tp.pool_id === p.poolId)) {{
+                totoPoolsList.push({{ pool_id: p.poolId, pool_name: tLabel[pt] }});
               }}
             }}
-            sourceLabel = sourceLabel || "Veikkaus Live";
           }} catch (_) {{}}
         }}
+
+        // 1. Haetaan monilähtöpelien (Toto4/5/65/75/76) peliprosentit rinnakkain
+        await Promise.all(
+          totoPoolsList.map(async tp => {{
+            const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${{tp.pool_id}}/odds`;
+            try {{
+              const data = await fetchJsonWithCorsFallback(apiUrl);
+              for (const item of data.odds || []) {{
+                const key = `${{item.raceNumber}}-${{item.runnerNumber}}`;
+                const pct = item.percentage !== undefined ? Number(item.percentage) / 100.0 : null;
+                const rawWin = item.winProbable ?? item.probableOdds ?? item.probable;
+                const winOdds = rawWin ? (Number(rawWin) >= 100 ? Number(rawWin) / 100.0 : Number(rawWin)) : null;
+                const openVal = openingMap[String(item.raceNumber)]?.[String(item.runnerNumber)] || null;
+                raceRunnerData[key] = {{
+                  pct,
+                  label: tp.pool_name,
+                  odds: winOdds,
+                  openingOdds: openVal,
+                  scratched: Boolean(item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER")
+                }};
+              }}
+              sourceLabel = "Veikkaus Live";
+            }} catch (_) {{}}
+          }})
+        );
+
+        // 2. Haetaan Voittaja-pelin (WIN/VOI) kertoimet KAIKKIIN ravipäivän lähtöihin (Lähdöt 1-12) rinnakkain
+        await Promise.all(
+          Object.entries(winPoolsMap).map(async ([raceNum, winPoolId]) => {{
+            const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${{winPoolId}}/odds`;
+            try {{
+              const data = await fetchJsonWithCorsFallback(apiUrl);
+              for (const item of data.odds || []) {{
+                const key = `${{raceNum}}-${{item.runnerNumber}}`;
+                const rawOdd = item.probableOdds ?? item.probable ?? item.odds;
+                const odds = rawOdd && Number(rawOdd) > 0
+                  ? (Number(rawOdd) >= 100 ? Number(rawOdd) / 100.0 : Number(rawOdd))
+                  : null;
+                const openVal = openingMap[String(raceNum)]?.[String(item.runnerNumber)] || null;
+                const isScr = Boolean(item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER");
+                if (raceRunnerData[key]) {{
+                  if (odds) raceRunnerData[key].odds = odds;
+                  if (openVal) raceRunnerData[key].openingOdds = openVal;
+                  if (isScr) raceRunnerData[key].scratched = true;
+                }} else {{
+                  const impliedPct = odds && odds > 0 ? (100.0 / odds) : null;
+                  raceRunnerData[key] = {{
+                    pct: impliedPct,
+                    label: "Voittaja",
+                    odds,
+                    openingOdds: openVal,
+                    scratched: isScr
+                  }};
+                }}
+              }}
+              sourceLabel = sourceLabel || "Veikkaus Live";
+            }} catch (_) {{}}
+          }})
+        );
       }} catch (_) {{}}
 
       // 3. Varalla paikallinen/GitHub Pagesin toto_odds.json
@@ -973,10 +1016,12 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
               for (const [runnerNum, runner] of Object.entries(rObj.runners || {{}})) {{
                 const key = `${{raceNum}}-${{runnerNum}}`;
                 const hasToto = runner.toto_pool_name && runner.toto_pool_pct !== null && runner.toto_pool_pct !== undefined;
+                const winOdds = runner.win_odds || null;
+                const impliedPct = winOdds && winOdds > 0 ? (100.0 / Number(winOdds)) : Number(runner.betting_share_pct || 0);
                 raceRunnerData[key] = {{
-                  pct: hasToto ? Number(runner.toto_pool_pct) : Number(runner.betting_share_pct || 0),
+                  pct: hasToto ? Number(runner.toto_pool_pct) : impliedPct,
                   label: hasToto ? runner.toto_pool_name : "Voittaja",
-                  odds: runner.win_odds || null,
+                  odds: winOdds,
                   openingOdds: runner.opening_win_odds || null,
                   scratched: Boolean(runner.scratched)
                 }};
