@@ -221,6 +221,8 @@ class VGameSystem:
     best_banker: Optional[HorseAnalysis] = None
     best_idea: Optional[HorseAnalysis] = None
     top_overbet: Optional[HorseAnalysis] = None
+    t75_only7_mode: Optional[bool] = None
+    t75_tip: str = ""
 
 
 @dataclass

@@ -28,20 +28,94 @@ class EmailSummaryResult:
     message: str
 
 
+def _extract_vip_kaksari_picks(report: DailyReport) -> list[dict]:
+    """Poimi päivän huippukohteet: ⭐ Vahva pelikohde tai 💣 Yllätys-Kaksari spesialistikuskilla (EV >= 1.80)."""
+    vip_items: list[dict] = []
+    for ra in report.race_analyses:
+        tier_key = ra.kaksari_tier_key
+        if not ra.kaksari_value_picks:
+            continue
+        sig_by_runner = {h.program_number: h.positive_signals for h in ra.analyses if not h.scratched}
+        for p in ra.kaksari_value_picks:
+            if tier_key == "strong":
+                vip_items.append(
+                    {
+                        "badge": "⭐ Vahva pelikohde",
+                        "race_number": ra.race.race_number,
+                        "pair": f"{p.runner1}–{p.runner2}",
+                        "names": f"{p.name1} – {p.name2}",
+                        "odds": p.market_odds or 0.0,
+                        "limit": p.odds_limit,
+                        "edge_pct": p.edge_pct or 0.0,
+                    }
+                )
+            elif tier_key == "bomb" and (p.expected_value or 0.0) >= 1.80:
+                sigs1 = sig_by_runner.get(p.runner1, [])
+                sigs2 = sig_by_runner.get(p.runner2, [])
+                has_spec = any("spesialisti" in s.lower() for s in (sigs1 + sigs2))
+                if has_spec:
+                    vip_items.append(
+                        {
+                            "badge": "💣 Yllätys-Kaksari (spesialistikuski)",
+                            "race_number": ra.race.race_number,
+                            "pair": f"{p.runner1}–{p.runner2}",
+                            "names": f"{p.name1} – {p.name2}",
+                            "odds": p.market_odds or 0.0,
+                            "limit": p.odds_limit,
+                            "edge_pct": p.edge_pct or 0.0,
+                        }
+                    )
+    return vip_items
+
+
 def build_email_bodies(report: DailyReport, report_url: Optional[str] = None) -> tuple[str, str, str]:
     """Muodosta sähköpostin otsikko, tekstiversio ja HTML-versio."""
     card = report.race_card
     w = card.weather
     link = (report_url or os.getenv("REPORT_URL") or DEFAULT_REPORT_URL).strip()
+    vip_picks = _extract_vip_kaksari_picks(report)
+    v_sys = report.v_game_system
 
-    subject = f"Raviavustaja: {card.track_name} ({card.date_str}) – {len(report.upsets)} yllättäjää"
+    if vip_picks:
+        subject = f"🔥 HUIPPUKOHTEET ({card.track_name} {card.date_str}): {len(vip_picks)} vahvaa pelikohdetta + V-peli-ideat"
+    else:
+        subject = f"Raviraportti ({card.track_name} {card.date_str}): Ei huippukohteita tänään"
 
     lines = [
         f"RAVIAVUSTAJA – {card.track_name.upper()} ({card.date_str})",
+        "",
+        "HUIPPUKOHTEET & V-PELIN KÄRKI:",
+    ]
+    if vip_picks:
+        for vp in vip_picks:
+            lines.append(
+                f"• {vp['badge']} L{vp['race_number']} Pari {vp['pair']} ({vp['names']}) — "
+                f"Kerroin {vp['odds']:.2f} (Raja {vp['limit']:.2f}, Etu +{vp['edge_pct']:.0f} %)"
+            )
+    else:
+        lines.append("• Ei huippukohteita (⭐ Vahva pelikohde tai 💣 spesialisti EV>=1.80) tällä kortilla.")
+
+    if v_sys:
+        v_top_parts = []
+        if v_sys.best_banker:
+            bh = v_sys.best_banker
+            bv = bh.toto_pool_pct if bh.toto_pool_pct is not None else bh.betting_share_pct
+            v_top_parts.append(f"🔒 Varma: L{bh.race_number} #{bh.program_number} {bh.horse_name} ({bh.forecast_pct:.0f}% vs {bv:.0f}%)")
+        if v_sys.best_idea:
+            ih = v_sys.best_idea
+            iv = ih.toto_pool_pct if ih.toto_pool_pct is not None else ih.betting_share_pct
+            v_top_parts.append(f"💎 Ideamerkki: L{ih.race_number} #{ih.program_number} {ih.horse_name} ({ih.forecast_pct:.0f}% vs {iv:.0f}%)")
+        if v_top_parts:
+            lines.append(f"• {v_sys.pool_name}: " + " | ".join(v_top_parts))
+        if v_sys.t75_tip:
+            lines.append(f"• {v_sys.t75_tip}")
+
+    lines.extend([
+        "",
         f"Sää ja rata: {w.summary}",
         "",
         "PÄIVÄN PARHAAT TILASTOPOIKKEAMAT:",
-    ]
+    ])
     if report.statistical_highlights:
         lines.extend(f"• {hl}" for hl in report.statistical_highlights)
     else:
@@ -105,6 +179,9 @@ def build_email_bodies(report: DailyReport, report_url: Optional[str] = None) ->
                 f"<li><strong>⚠️ Ylipelattu suosikki: L{oh.race_number} #{oh.program_number} {html.escape(oh.horse_name)}</strong> "
                 f"(Pelattu {ov:.1f} % vs. ennuste {oh.forecast_pct:.1f} %)</li>"
             )
+        if v_sys.t75_tip:
+            lines.append(f"• {v_sys.t75_tip}")
+            v_items_html.append(f"<li><strong>{html.escape(v_sys.t75_tip)}</strong></li>")
         if v_items_html:
             v_html_block = (
                 f'<h3 style="color:#0369a1;border-bottom:1px solid #e5e7eb;padding-bottom:4px;">'
@@ -161,10 +238,45 @@ def build_email_bodies(report: DailyReport, report_url: Optional[str] = None) ->
         else ""
     )
 
+    vip_top_items = "".join(
+        f'<li style="margin-bottom:4px;"><strong>{html.escape(vp["badge"])} L{vp["race_number"]} Pari {html.escape(vp["pair"])}</strong> '
+        f'({html.escape(vp["names"])}) — Kerroin {vp["odds"]:.2f} (Raja {vp["limit"]:.2f}, Etu +{vp["edge_pct"]:.0f} %)</li>'
+        for vp in vip_picks
+    ) or "<li>Ei huippukohteita tällä kortilla (käytä päivän kortti V-peli-ideoiden seurantaan).</li>"
+
+    v_top_html_lines = []
+    if v_sys:
+        if v_sys.best_banker:
+            bh = v_sys.best_banker
+            bv = bh.toto_pool_pct if bh.toto_pool_pct is not None else bh.betting_share_pct
+            v_top_html_lines.append(
+                f"<div><strong>🔒 Varma ({html.escape(v_sys.pool_name)}):</strong> L{bh.race_number} #{bh.program_number} {html.escape(bh.horse_name)} ({bh.forecast_pct:.0f}% vs {bv:.0f}%)</div>"
+            )
+        if v_sys.best_idea:
+            ih = v_sys.best_idea
+            iv = ih.toto_pool_pct if ih.toto_pool_pct is not None else ih.betting_share_pct
+            v_top_html_lines.append(
+                f"<div><strong>💎 Ideamerkki ({html.escape(v_sys.pool_name)}):</strong> L{ih.race_number} #{ih.program_number} {html.escape(ih.horse_name)} ({ih.forecast_pct:.0f}% vs {iv:.0f}%)</div>"
+            )
+        if v_sys.t75_tip:
+            v_top_html_lines.append(
+                f'<div style="margin-top:4px;font-weight:700;color:#0f766e;">{html.escape(v_sys.t75_tip)}</div>'
+            )
+    vip_bg = "#fff7ed" if vip_picks else "#f8fafc"
+    vip_border = "#fb923c" if vip_picks else "#cbd5e1"
+    vip_summary_box = f"""
+  <div style="background:{vip_bg};border:1px solid {vip_border};border-radius:10px;padding:12px 14px;margin:10px 0 14px;">
+    <div style="font-size:14px;font-weight:700;color:#0f172a;margin-bottom:6px;">🎯 Päivän huippukohteet &amp; V-pelin kärki</div>
+    <ul style="margin:0 0 8px 18px;padding:0;font-size:13px;">{vip_top_items}</ul>
+    <div style="font-size:13px;color:#111827;">{"".join(v_top_html_lines)}</div>
+  </div>
+    """
+
     html_body = f"""<!DOCTYPE html>
 <html lang="fi">
 <body style="font-family:Segoe UI,Arial,sans-serif;color:#111827;line-height:1.5;max-width:640px;margin:0 auto;">
   <h2 style="margin-bottom:4px;color:#0f172a;">Raviavustaja – {html.escape(card.track_name)} ({html.escape(card.date_str)})</h2>
+  {vip_summary_box}
   <p style="margin-top:0;color:#475569;font-size:14px;">{html.escape(w.summary)}</p>
 
   <h3 style="color:#0f766e;border-bottom:1px solid #e5e7eb;padding-bottom:4px;">Päivän parhaat tilastopoikkeamat</h3>

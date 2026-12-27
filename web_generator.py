@@ -267,6 +267,13 @@ def _render_v_system_box(report: DailyReport) -> str:
         for leg in v_sys.legs
     )
 
+    t75_tip_html = ""
+    if v_sys.t75_tip:
+        tip_cls = "t75-only7" if v_sys.t75_only7_mode else "t75-all"
+        t75_tip_html = f'<div id="v-system-t75-tip" class="t75-tip-banner {tip_cls}">{_esc(v_sys.t75_tip)}</div>'
+    else:
+        t75_tip_html = '<div id="v-system-t75-tip" class="t75-tip-banner" hidden></div>'
+
     return f"""
     <section class="v-system-box" id="v-system-panel">
       <div class="v-system-head">
@@ -276,6 +283,7 @@ def _render_v_system_box(report: DailyReport) -> str:
         </div>
         <span id="v-system-rows" class="v-rows-pill">Kokonaisrivimäärä: {v_sys.total_rows} riviä</span>
       </div>
+      {t75_tip_html}
       <div id="v-system-highlights" class="v-hl-strip">{"".join(highlights)}</div>
       <div id="v-system-legs" class="v-legs-grid">{legs_html}</div>
     </section>
@@ -1199,6 +1207,15 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     .v-hl-banker {{ background: #ccfbf1; color: #115e59; }}
     .v-hl-idea {{ background: #e0e7ff; color: #3730a3; }}
     .v-hl-over {{ background: #fef3c7; color: #92400e; }}
+    .t75-tip-banner {{
+      border-radius: 8px;
+      padding: 0.42rem 0.7rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 0.55rem;
+    }}
+    .t75-only7 {{ background: #ecfdf5; border: 1px solid #10b981; color: #065f46; }}
+    .t75-all {{ background: #eff6ff; border: 1px solid #3b82f6; color: #1e40af; }}
     .v-legs-grid {{
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -2171,8 +2188,27 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       const rowsEl = document.getElementById("v-system-rows");
       const hlEl = document.getElementById("v-system-highlights");
       const legsEl = document.getElementById("v-system-legs");
+      const t75El = document.getElementById("v-system-t75-tip");
       if (rowsEl) rowsEl.textContent = `Kokonaisrivimäärä: ${{totalRows}} riviä`;
       if (legsEl) legsEl.innerHTML = legsHtml;
+      if (t75El) {{
+        const pUpper = String(primaryPool.pool_name || "").toUpperCase();
+        if ((pUpper === "TOTO75" || pUpper === "T75") && legRaces.length) {{
+          const top1Pcts = legRaces.map(rn => Math.max(0, ...(activeByRace[rn] || []).map(h => h.forecast)));
+          const avgTop1 = top1Pcts.reduce((s, v) => s + v, 0) / top1Pcts.length;
+          const bankerLegCnt = legRaces.filter(rn => (activeByRace[rn] || []).some(h => h.isBanker)).length;
+          t75El.hidden = false;
+          if (bankerLegCnt >= 2 || avgTop1 >= 34.0) {{
+            t75El.className = "t75-tip-banner t75-only7";
+            t75El.textContent = "💡 T75-vinkki: Valitse VAIN 7 OIKEIN (2,5x voitto) – suosikkipainotteinen kierros";
+          }} else {{
+            t75El.className = "t75-tip-banner t75-all";
+            t75El.textContent = "💡 T75-vinkki: Pelaa KAIKKI VOITTOLUOKAT (7, 6 ja 5 oikein) – alavoitot suojaavat yllätyskierroksella";
+          }}
+        }} else {{
+          t75El.hidden = true;
+        }}
+      }}
       if (hlEl) {{
         ideaCandidates.sort((a, b) => b.score - a.score);
         overbetCandidates.sort((a, b) => b.score - a.score);

@@ -765,6 +765,66 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertIn("Vie valinnat (JSON)", html_txt)
             self.assertIn("+320.0 %", html_txt)
 
+    def test_t75_winning_class_tip_and_vip_email_subject(self) -> None:
+        from models import KaksariPairAnalysis
+
+        w = WeatherInfo("Vermo", 60.2, 24.8, 12.0, 0.0, 12.0, 12.0, 0.0, 2.0, "Pouta", "hyvä", "Hyvä")
+        # 1) Suosikkipainotteinen Toto75 (vähintään 2 varmaa >= 35 %) -> 2,5x VAIN 7 OIKEIN
+        fav_races = []
+        fav_analyses = []
+        for idx in range(1, 8):
+            r = Race(idx, "Lämminveriset Avoin", "15:00", 2100, "auto", 5000, "Vermo", [], toto_pool_name="Toto75", toto_pool_id=751)
+            if idx <= 2:
+                ha = [
+                    HorseAnalysis(idx, 1, f"Varma {idx}", "Kuski A", 1, 2100, 0, 36.0, 2.4, 1.2, 44.0, toto_pool_name="Toto75", toto_pool_pct=36.0),
+                    HorseAnalysis(idx, 2, f"Haastaja {idx}", "Kuski B", 2, 2100, 0, 24.0, 4.0, 0.5, 28.0, toto_pool_name="Toto75", toto_pool_pct=24.0),
+                    HorseAnalysis(idx, 3, f"Ulkopuolinen {idx}", "Kuski C", 3, 2100, 0, 40.0, 3.0, 0.3, 28.0, toto_pool_name="Toto75", toto_pool_pct=40.0),
+                ]
+            else:
+                ha = [
+                    HorseAnalysis(idx, 1, f"Tasainen A {idx}", "Kuski D", 1, 2100, 0, 25.0, 4.0, 0.5, 26.0, toto_pool_name="Toto75", toto_pool_pct=25.0),
+                    HorseAnalysis(idx, 2, f"Tasainen B {idx}", "Kuski E", 2, 2100, 0, 25.0, 4.0, 0.5, 25.0, toto_pool_name="Toto75", toto_pool_pct=25.0),
+                    HorseAnalysis(idx, 3, f"Tasainen C {idx}", "Kuski F", 3, 2100, 0, 50.0, 2.5, 0.4, 49.0, toto_pool_name="Toto75", toto_pool_pct=50.0),
+                ]
+            ra = RaceAnalysis(r, ha, kaksari_tier_label="⭐ Vahva pelikohde", kaksari_tier_key="strong")
+            if idx == 1:
+                ra.kaksari_value_picks = [KaksariPairAnalysis(1, 2, "Varma 1", "Haastaja 1", 25.0, 4.0, 5.2, 1.30, 30.0)]
+            fav_races.append(r)
+            fav_analyses.append(ra)
+
+        rep_fav = build_daily_report(RaceCard("2026-12-27", "Vermo", "H", w, fav_races), fav_analyses)
+        assert rep_fav.v_game_system is not None
+        self.assertTrue(rep_fav.v_game_system.t75_only7_mode)
+        self.assertIn("VAIN 7 OIKEIN (2,5x voitto)", rep_fav.v_game_system.t75_tip)
+
+        mail_vip = send_summary_email(rep_fav, dry_run=True)
+        self.assertTrue(mail_vip.subject.startswith("🔥 HUIPPUKOHTEET (Vermo 2026-12-27): 1 vahvaa pelikohdetta + V-peli-ideat"))
+        self.assertLess(mail_vip.text_body.index("HUIPPUKOHTEET & V-PELIN KÄRKI"), mail_vip.text_body.index("Sää ja rata:"))
+        self.assertIn("VAIN 7 OIKEIN (2,5x voitto)", mail_vip.text_body)
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            html_t75 = generate_web_report(rep_fav, Path(tmp_dir) / "t75.html").read_text(encoding="utf-8")
+            self.assertIn("VAIN 7 OIKEIN (2,5x voitto)", html_t75)
+
+        # 2) Hajotuskierros (ei varmoja, tasainen T75, ei VIP-kohteita) -> KAIKKI VOITTOLUOKAT & neutraali otsikko
+        hard_races = []
+        hard_analyses = []
+        for idx in range(1, 8):
+            r = Race(idx, "Lämminveriset ryhmäajo 2100 m enintään 10 000 e.", "15:00", 2100, "auto", 3000, "Teivo", [], toto_pool_name="Toto75", toto_pool_id=752)
+            ha = [
+                HorseAnalysis(idx, i, f"Tasainen {i}", "Kuski", i, 2100, 0, 20.0, 5.0, 0.3, 20.0, toto_pool_name="Toto75", toto_pool_pct=20.0)
+                for i in range(1, 6)
+            ]
+            hard_races.append(r)
+            hard_analyses.append(RaceAnalysis(r, ha, kaksari_tier_label="⚖️ Harkiten / Neutraali", kaksari_tier_key="neutral"))
+
+        rep_hard = build_daily_report(RaceCard("2026-12-27", "Teivo", "T", w, hard_races), hard_analyses)
+        assert rep_hard.v_game_system is not None
+        self.assertFalse(rep_hard.v_game_system.t75_only7_mode)
+        self.assertIn("KAIKKI VOITTOLUOKAT (7, 6 ja 5 oikein)", rep_hard.v_game_system.t75_tip)
+        mail_neutral = send_summary_email(rep_hard, dry_run=True)
+        self.assertEqual(mail_neutral.subject, "Raviraportti (Teivo 2026-12-27): Ei huippukohteita tänään")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -166,6 +166,24 @@ def build_v_game_system(race_analyses: List[RaceAnalysis]) -> Optional[VGameSyst
     idea_candidates.sort(key=lambda x: x[0], reverse=True)
     overbet_candidates.sort(key=lambda x: x[0], reverse=True)
 
+    t75_only7_mode: Optional[bool] = None
+    t75_tip = ""
+    if primary_pool.upper() in {"TOTO75", "T75"} and pool_races:
+        top1_pcts = [
+            max((h.forecast_pct for h in ra.analyses if not h.scratched), default=0.0)
+            for ra in pool_races
+        ]
+        avg_top1_pct = sum(top1_pcts) / len(top1_pcts) if top1_pcts else 0.0
+        banker_leg_count = sum(
+            1 for ra in pool_races if any(h.is_v_banker for h in ra.analyses if not h.scratched)
+        )
+        if banker_leg_count >= 2 or avg_top1_pct >= 34.0:
+            t75_only7_mode = True
+            t75_tip = "💡 T75-vinkki: Valitse VAIN 7 OIKEIN (2,5x voitto) – suosikkipainotteinen kierros"
+        else:
+            t75_only7_mode = False
+            t75_tip = "💡 T75-vinkki: Pelaa KAIKKI VOITTOLUOKAT (7, 6 ja 5 oikein) – alavoitot suojaavat yllätyskierroksella"
+
     return VGameSystem(
         pool_name=primary_pool,
         legs=legs,
@@ -173,6 +191,8 @@ def build_v_game_system(race_analyses: List[RaceAnalysis]) -> Optional[VGameSyst
         best_banker=banker_candidates[0][2] if banker_candidates else None,
         best_idea=idea_candidates[0][1] if idea_candidates else None,
         top_overbet=overbet_candidates[0][1] if overbet_candidates else None,
+        t75_only7_mode=t75_only7_mode,
+        t75_tip=t75_tip,
     )
 
 
