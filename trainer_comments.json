@@ -7836,10 +7836,10 @@
       "score": 0,
       "summary": "Teivo Grand Prix’n osallistujat selvillä. Uudistunut Teivo Grand Prix -kilpailu keräsi 47 ennakkomaksun maksanutta Aikaisemmin enintään 30 000 euroa tienanneille lämminversille rajattu Teivo Grand Pri",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 2,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-28",
