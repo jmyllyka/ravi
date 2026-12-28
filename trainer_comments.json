@@ -7852,10 +7852,10 @@
       "score": 1,
       "summary": "[Tallikommentti] Mika Rantala (21.12.) ”Teki Teivossa ok suorituksen siihen nähden, että välillä rokotettiin eikä oltu terävästi ajettu.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 2,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-28",
@@ -7868,10 +7868,10 @@
       "score": 0,
       "summary": "avasi Turussa 27. päivä marraskuuta ensin keulaan, jatkoi 400 juostuna 2.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-28",
@@ -7884,10 +7884,10 @@
       "score": 0,
       "summary": "oli keskiviikkona Teivossa 5. ulkoa hyväksyttävä seitsemäs riittämättä lainkaan terävimpään kärkeen.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-28",
@@ -7900,10 +7900,10 @@
       "score": 1,
       "summary": "[Tallikommentti] Johanna Sianoja (22.12.) ”Oli tauolla eikä mitään ihmeitä ollut. On treenattu ja koitettu saada siihen massaa päälle.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-28",
@@ -7916,10 +7916,10 @@
       "score": 0,
       "summary": "[Tallikommentti] Kari Lehtonen (21.12.) ”Laukkasi Seinäjoella, kun oli voltin viitosrata.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-28",
@@ -7932,10 +7932,10 @@
       "score": 0,
       "summary": "on tähän lähtöön kiinnostava pelihevonen, sillä neljävuotias ruuna on suorittanut viime kilpailuissaan paremmin kuin tulosrivi antaa ymmärtää.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 1,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-28",
@@ -7948,10 +7948,10 @@
       "score": 0,
       "summary": "voitti viimeksi Turussa johtopaikalta hallitusti. Seven Times Seven jäi tuossa lähdössä selvänä suosikkina viidenneksi.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-28",
@@ -7964,10 +7964,10 @@
       "score": 0,
       "summary": "[Tallikommentti] Jyrki Filatoff (22.12.) ”Oli yhden kerran täällä Turussa huono, mutta se meni varmaan liukkaan kelin piikkiin, koska viimeksi Vermossa se oli oikein hyvä ja tuli hyvin loppua.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-28",
@@ -7980,10 +7980,10 @@
       "score": 0,
       "summary": "jäi Teivossa 24. päivä marraskuuta 3.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 3,
+      "top2_hit": false,
+      "top3_hit": true
     },
     {
       "date": "2026-12-28",
@@ -7996,10 +7996,10 @@
       "score": 0,
       "summary": "oli Itsenäisyyspäivänä Turussa montélähdössä johtavan rinnalta sen verran positiivinen neljäs, että on mielenkiintoista nähdä, mihin tamma pystyy nyt kärrylähdössä hyvältä lähtöpaikalta.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-28",
@@ -8012,10 +8012,10 @@
       "score": -1,
       "summary": "tykitti komeasti Vermon Kuuma Cupin karsintavoittoon 21. päivä lokakuuta.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-28",
@@ -8028,10 +8028,10 @@
       "score": 0,
       "summary": "ei ole voittanut hetkeen, mutta näistä lähtöasetelmista jopa voittokantaan palaaminen on mahdollista, mikäli ruuna pääsee iskemään nappireissulla kärjen tuntumasta lyhyellä kirillä.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-28",
@@ -8044,10 +8044,10 @@
       "score": 0,
       "summary": "on suorittanut taukonsa jälkeen sijoituksiaan lupaavammin. Toissakerralla Seinäjoella Dragon’s Fire siirtyi 3.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-28",
@@ -8060,10 +8060,10 @@
       "score": 0,
       "summary": "on napannut jo neljä peräkkäistä totosijaa, ja suoritukset ovat olleet hyviä. Arvio juoksunkulusta on sellainen, että Fair Dream Bi on lähdön todennäköisin keulahevonen, ja tällä psyykillä Anssi Nurmi",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-28",
@@ -8076,10 +8076,10 @@
       "score": 0,
       "summary": "eteni Teivossa 3.11. keulapaikalle hieman ennen avauspuolikkaan täyttymistä ja oli ihan hyvä kakkonen vain Carusolle häviten.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-28",
@@ -8092,10 +8092,10 @@
       "score": 1,
       "summary": "oli viimeksi Tammasarjassa 3. sisältä kelpo neljäs, ja sai samalla kuukauden paussilta startin kroppaansa.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 1,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-28",
@@ -8108,10 +8108,10 @@
       "score": 0,
       "summary": "kilpailee huomattavasti tulosriviään paremmassa iskussa. Jo Turun toissakertainen loppukiri 3.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 2,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-28",
@@ -8124,10 +8124,10 @@
       "score": 0,
       "summary": "oli viimeksi Turussa 4. sisältä seitsemän hevosen lähdössä hyväksyttävä kolmas.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-28",
@@ -8140,10 +8140,10 @@
       "score": 0,
       "summary": "nappasi tiistaina Jyväskylässä uransa ensimmäisen ykkössijan. Ori hyökkäsi 3.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 3,
+      "top2_hit": false,
+      "top3_hit": true
     },
     {
       "date": "2026-12-28",
@@ -8156,10 +8156,10 @@
       "score": 0,
       "summary": "on suorittanut urallaan vielä vaihtelevasti, mutta hyvä kapasiteetti on jo käynyt selväksi.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 1,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-28",
@@ -8172,10 +8172,10 @@
       "score": 0,
       "summary": "on napannut jo kolme peräkkäistä totosijaa, ja kyseessä on ihan kehityskelpoinen kolmevuotias.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-28",
@@ -8188,10 +8188,10 @@
       "score": 0,
       "summary": "oli viimeksi Kaustisella johtavan rinnalta ihan hyvä neljäs ja teki kyllä sen lähdön kovimman suorituksen.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-28",
