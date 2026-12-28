@@ -1007,6 +1007,19 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertIn("💬 Vihje/Juoksu:", html_out)
             self.assertIn("jäi pussiin", html_out.lower())
 
+    def test_per_race_error_isolation_allsettled_and_timestamps(self) -> None:
+        card = build_demo_race_card(target_date="2026-12-28", track_name="Vermo")
+        analyses = analyze_race_card(card)
+        rep = build_daily_report(card, analyses)
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            html_out = generate_web_report(rep, Path(tmp_dir) / "resilient.html").read_text(encoding="utf-8")
+            self.assertIn("Promise.allSettled", html_out)
+            self.assertIn("setRaceUpdatedTimestamp", html_out)
+            self.assertIn("Kertoimet päivitetty", html_out)
+            for ra in analyses:
+                self.assertIn(f'id="race-ts-{ra.race.race_number}"', html_out)
+                self.assertIn(f'id="kaksari-ts-{ra.race.race_number}"', html_out)
+
 
 if __name__ == "__main__":
     unittest.main()

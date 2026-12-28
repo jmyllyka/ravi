@@ -470,7 +470,7 @@ def _render_kaksari_box(ra: RaceAnalysis, date_str: str = "", track_name: str = 
     )
     return f"""
       <div class="{box_cls}" id="kaksari-panel-{ra.race.race_number}">
-        <div class="kaksari-title">{title_html} {tier_badge}</div>
+        <div class="kaksari-title">{title_html} {tier_badge} <span class="kaksari-ts" id="kaksari-ts-{ra.race.race_number}"></span></div>
         {warn_banner}
         <div class="kaksari-content">{body}</div>
       </div>
@@ -525,6 +525,7 @@ def _render_race_section(ra: RaceAnalysis, date_str: str = "", track_name: str =
         </div>
         <div class="race-meta">
           <span class="race-start-time" data-initial-time="{_esc(race.start_time)}">klo {_esc(race.start_time)}</span>
+          <span class="race-odds-ts" id="race-ts-{race.race_number}"></span>
           <span>{race.distance_m} m</span>
           <span>{method_fi}</span>
           {refresh_btn}
@@ -849,6 +850,30 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     }}
     .race-refresh-btn:hover {{ background: var(--accent-soft); }}
     .race-refresh-btn:disabled {{ opacity: 0.5; cursor: wait; }}
+    .race-odds-ts, .kaksari-ts {{
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+      display: none;
+    }}
+    .race-odds-ts.is-fresh, .kaksari-ts.is-fresh {{
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+    }}
+    .race-odds-ts.is-warn, .kaksari-ts.is-warn {{
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+    }}
+    .race-odds-ts.is-err, .kaksari-ts.is-err {{
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+    }}
     .list-header {{
       display: grid;
       grid-template-columns: 2.2rem 1.15fr 0.95fr auto minmax(19rem, auto);
@@ -1434,11 +1459,16 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         "https://api.allorigins.win/raw?url=" + encodeURIComponent(freshUrl)
       ];
       for (const url of candidates) {{
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 8000);
         try {{
-          const resp = await fetch(url, {{ cache: "no-store" }});
+          const resp = await fetch(url, {{ cache: "no-store", signal: ctrl.signal }});
           if (!resp.ok) continue;
           return await resp.json();
-        }} catch (_) {{}}
+        }} catch (_) {{
+        }} finally {{
+          clearTimeout(tid);
+        }}
       }}
       throw new Error("Rajapintahaku epäonnistui: " + targetUrl);
     }}
@@ -2346,127 +2376,186 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       if (pill) pill.textContent = `Yllättäjiä: ${{upsetCount}}`;
     }}
 
+    function setRaceUpdatedTimestamp(raceNum, state = "live", labelOverride = "") {{
+      const timeStr = new Date().toLocaleTimeString("fi-FI", {{ hour: "2-digit", minute: "2-digit" }});
+      const text = labelOverride || (
+        state === "error"
+          ? `Päivitysvirhe (${{timeStr}})`
+          : state === "cache"
+            ? `Välimuisti (${{timeStr}})`
+            : `Kertoimet päivitetty ${{timeStr}}`
+      );
+      const clsState = state === "error" ? "is-err" : (state === "cache" ? "is-warn" : "is-fresh");
+      for (const id of [`race-ts-${{raceNum}}`, `kaksari-ts-${{raceNum}}`]) {{
+        const el = document.getElementById(id);
+        if (!el) continue;
+        el.classList.remove("is-fresh", "is-warn", "is-err");
+        el.classList.add(clsState);
+        el.textContent = text;
+      }}
+    }}
+
     async function fetchAndRenderRace(raceNum, forceFreshToto = false) {{
       const rkey = String(raceNum);
-      const meta = (RAVI_CONFIG.races_meta || {{}})[rkey] || {{}};
-      const tasks = [];
-      let anyLiveOk = false;
+      try {{
+        const meta = (RAVI_CONFIG.races_meta || {{}})[rkey] || {{}};
+        const tasks = [];
+        let anyLiveOk = false;
 
-      // 1. Monilähtöpeli (Toto4/5/65/75/76) – käytetään muistivälimuistia saman poolin muille lähdöille
-      if (meta.toto_pool_id) {{
-        tasks.push((async () => {{
-          let data = (!forceFreshToto && totoPoolCache[meta.toto_pool_id]) || null;
-          if (!data) {{
-            const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${{meta.toto_pool_id}}/odds`;
-            data = await fetchJsonWithCorsFallback(apiUrl);
-            totoPoolCache[meta.toto_pool_id] = data;
-          }}
-          for (const item of data.odds || []) {{
-            if (String(item.raceNumber) !== rkey) continue;
-            const key = `${{rkey}}-${{item.runnerNumber}}`;
-            const pct = item.percentage !== undefined ? Number(item.percentage) / 100.0 : null;
-            const rawWin = item.winProbable ?? item.probableOdds ?? item.probable;
-            const winOdds = rawWin ? (Number(rawWin) >= 100 ? Number(rawWin) / 100.0 : Number(rawWin)) : null;
-            const openVal = openingMap[rkey]?.[String(item.runnerNumber)] || null;
-            const prev = globalRunnerData[key] || {{}};
-            globalRunnerData[key] = {{
-              pct,
-              label: meta.toto_pool_name || "Toto",
-              odds: prev.odds || winOdds,
-              openingOdds: openVal || prev.openingOdds || null,
-              scratched: Boolean(prev.scratched || item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER")
-            }};
-          }}
-          anyLiveOk = true;
-        }})().catch(() => {{}}));
-      }}
-
-      // 2. Voittaja-pelin (WIN/VOI) tuoreet kertoimet
-      if (meta.win_pool_id) {{
-        tasks.push((async () => {{
-          const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${{meta.win_pool_id}}/odds`;
-          const data = await fetchJsonWithCorsFallback(apiUrl);
-          for (const item of data.odds || []) {{
-            const key = `${{rkey}}-${{item.runnerNumber}}`;
-            const rawOdd = item.probableOdds ?? item.probable ?? item.odds;
-            const odds = rawOdd && Number(rawOdd) > 0
-              ? (Number(rawOdd) >= 100 ? Number(rawOdd) / 100.0 : Number(rawOdd))
-              : null;
-            const openVal = openingMap[rkey]?.[String(item.runnerNumber)] || null;
-            const isScr = Boolean(item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER");
-            if (globalRunnerData[key]) {{
-              if (odds) globalRunnerData[key].odds = odds;
-              if (openVal) globalRunnerData[key].openingOdds = openVal;
-              if (isScr) globalRunnerData[key].scratched = true;
-            }} else {{
-              const impliedPct = odds && odds > 0 ? (100.0 / odds) : null;
-              globalRunnerData[key] = {{
-                pct: impliedPct,
-                label: "Voittaja",
-                odds,
-                openingOdds: openVal,
-                scratched: isScr
-              }};
+        // 1. Monilähtöpeli (Toto4/5/65/75/76) – jaettu promise-välimuisti rinnakkaiskutsuille
+        if (meta.toto_pool_id) {{
+          tasks.push((async () => {{
+            try {{
+              if (forceFreshToto || !totoPoolCache[meta.toto_pool_id]) {{
+                const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${{meta.toto_pool_id}}/odds`;
+                totoPoolCache[meta.toto_pool_id] = fetchJsonWithCorsFallback(apiUrl).catch(err => {{
+                  delete totoPoolCache[meta.toto_pool_id];
+                  throw err;
+                }});
+              }}
+              const data = await totoPoolCache[meta.toto_pool_id];
+              for (const item of data.odds || []) {{
+                if (String(item.raceNumber) !== rkey) continue;
+                const key = `${{rkey}}-${{item.runnerNumber}}`;
+                const pct = item.percentage !== undefined ? Number(item.percentage) / 100.0 : null;
+                const rawWin = item.winProbable ?? item.probableOdds ?? item.probable;
+                const winOdds = rawWin ? (Number(rawWin) >= 100 ? Number(rawWin) / 100.0 : Number(rawWin)) : null;
+                const openVal = openingMap[rkey]?.[String(item.runnerNumber)] || null;
+                const prev = globalRunnerData[key] || {{}};
+                globalRunnerData[key] = {{
+                  pct,
+                  label: meta.toto_pool_name || "Toto",
+                  odds: prev.odds || winOdds,
+                  openingOdds: openVal || prev.openingOdds || null,
+                  scratched: Boolean(prev.scratched || item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER")
+                }};
+              }}
+              anyLiveOk = true;
+            }} catch (err) {{
+              console.error(`Lähdön L${{rkey}} monilähtöpelin haku epäonnistui:`, err);
             }}
-          }}
-          anyLiveOk = true;
-        }})().catch(() => {{}}));
-      }}
+          }})());
+        }}
 
-      // 3. Kaksari-pelin (KAK / QUINELLA) tarkat yhdistelmäkertoimet
-      if (meta.kaksari_pool_id) {{
-        tasks.push((async () => {{
-          const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${{meta.kaksari_pool_id}}/odds`;
-          const data = await fetchJsonWithCorsFallback(apiUrl);
-          const pairMap = {{}};
-          for (const item of data.odds || []) {{
-            if (item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER") continue;
-            if (item.amount !== undefined && Number(item.amount) <= 0) continue;
-            let r1 = parseInt(item.runnerNumber1 || 0, 10);
-            let r2 = parseInt(item.runnerNumber2 || 0, 10);
-            if ((!r1 || !r2) && typeof item.combination === "string" && item.combination.includes("-")) {{
-              const parts = item.combination.split("-");
-              r1 = parseInt(parts[0], 10) || 0;
-              r2 = parseInt(parts[1], 10) || 0;
+        // 2. Voittaja-pelin (WIN/VOI) tuoreet kertoimet
+        if (meta.win_pool_id) {{
+          tasks.push((async () => {{
+            try {{
+              const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${{meta.win_pool_id}}/odds`;
+              const data = await fetchJsonWithCorsFallback(apiUrl);
+              for (const item of data.odds || []) {{
+                const key = `${{rkey}}-${{item.runnerNumber}}`;
+                const rawOdd = item.probableOdds ?? item.probable ?? item.odds;
+                const odds = rawOdd && Number(rawOdd) > 0
+                  ? (Number(rawOdd) >= 100 ? Number(rawOdd) / 100.0 : Number(rawOdd))
+                  : null;
+                const openVal = openingMap[rkey]?.[String(item.runnerNumber)] || null;
+                const isScr = Boolean(item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER");
+                if (globalRunnerData[key]) {{
+                  if (odds) globalRunnerData[key].odds = odds;
+                  if (openVal) globalRunnerData[key].openingOdds = openVal;
+                  if (isScr) globalRunnerData[key].scratched = true;
+                }} else {{
+                  const impliedPct = odds && odds > 0 ? (100.0 / odds) : null;
+                  globalRunnerData[key] = {{
+                    pct: impliedPct,
+                    label: "Voittaja",
+                    odds,
+                    openingOdds: openVal,
+                    scratched: isScr
+                  }};
+                }}
+              }}
+              anyLiveOk = true;
+            }} catch (err) {{
+              console.error(`Lähdön L${{rkey}} voittajakertoimien haku epäonnistui:`, err);
             }}
-            const rawOdd = item.probableOdds ?? item.probable ?? item.odds;
-            if (r1 > 0 && r2 > 0 && rawOdd && Number(rawOdd) > 0) {{
-              const a = Math.min(r1, r2);
-              const b = Math.max(r1, r2);
-              pairMap[`${{a}}-${{b}}`] = Number(rawOdd) >= 100 ? Number(rawOdd) / 100.0 : Number(rawOdd);
+          }})());
+        }}
+
+        // 3. Kaksari-pelin (KAK / QUINELLA) tarkat yhdistelmäkertoimet
+        if (meta.kaksari_pool_id) {{
+          tasks.push((async () => {{
+            try {{
+              const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${{meta.kaksari_pool_id}}/odds`;
+              const data = await fetchJsonWithCorsFallback(apiUrl);
+              const pairMap = {{}};
+              for (const item of data.odds || []) {{
+                if (item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER") continue;
+                if (item.amount !== undefined && Number(item.amount) <= 0) continue;
+                let r1 = parseInt(item.runnerNumber1 || 0, 10);
+                let r2 = parseInt(item.runnerNumber2 || 0, 10);
+                if ((!r1 || !r2) && typeof item.combination === "string" && item.combination.includes("-")) {{
+                  const parts = item.combination.split("-");
+                  r1 = parseInt(parts[0], 10) || 0;
+                  r2 = parseInt(parts[1], 10) || 0;
+                }}
+                const rawOdd = item.probableOdds ?? item.probable ?? item.odds;
+                if (r1 > 0 && r2 > 0 && rawOdd && Number(rawOdd) > 0) {{
+                  const a = Math.min(r1, r2);
+                  const b = Math.max(r1, r2);
+                  pairMap[`${{a}}-${{b}}`] = Number(rawOdd) >= 100 ? Number(rawOdd) / 100.0 : Number(rawOdd);
+                }}
+              }}
+              globalKaksariByRace[rkey] = pairMap;
+              anyLiveOk = true;
+            }} catch (err) {{
+              console.error(`Lähdön L${{rkey}} kaksarikertoimien haku epäonnistui:`, err);
             }}
-          }}
-          globalKaksariByRace[rkey] = pairMap;
-          anyLiveOk = true;
-        }})().catch(() => {{}}));
-      }}
+          }})());
+        }}
 
-      await Promise.all(tasks);
+        await Promise.allSettled(tasks);
 
-      // Päivitetään heti kyseisen lähdön DOM (poisjäännit, kertoimet, Harville Kaksari)
-      const hasRaceData = Object.keys(globalRunnerData).some(k => k.startsWith(`${{rkey}}-`));
-      if (hasRaceData) {{
-        rescaleRaceForecasts(rkey, globalRunnerData);
-        document.querySelectorAll(`.horse-card[data-race="${{rkey}}"][data-runner]`).forEach(cardEl => {{
-          const upd = globalRunnerData[`${{rkey}}-${{cardEl.dataset.runner}}`];
-          if (upd) {{
-            applyRunnerUpdate(cardEl, upd.pct, upd.label, upd.odds, upd.openingOdds, upd.scratched);
+        // Päivitetään kyseisen lähdön DOM omassa try/catch-lohkossa, ettei yksittäinen virhe pysäytä muita lähtöjä
+        const hasRaceData = Object.keys(globalRunnerData).some(k => k.startsWith(`${{rkey}}-`));
+        if (hasRaceData) {{
+          try {{
+            rescaleRaceForecasts(rkey, globalRunnerData);
+            document.querySelectorAll(`.horse-card[data-race="${{rkey}}"][data-runner]`).forEach(cardEl => {{
+              try {{
+                const upd = globalRunnerData[`${{rkey}}-${{cardEl.dataset.runner}}`];
+                if (upd) {{
+                  applyRunnerUpdate(cardEl, upd.pct, upd.label, upd.odds, upd.openingOdds, upd.scratched);
+                }}
+              }} catch (runnerErr) {{
+                console.error(`Virhe lähdön L${{rkey}} hevosen #${{cardEl.dataset.runner}} päivityksessä:`, runnerErr);
+              }}
+            }});
+            updateRaceKaksari(rkey, globalKaksariByRace[rkey] || {{}});
+            updateUpsetCounter();
+            updateVGameSystem();
+          }} catch (domErr) {{
+            console.error(`Virhe lähdön L${{rkey}} laskennassa/näkymässä:`, domErr);
           }}
-        }});
-        updateRaceKaksari(rkey, globalKaksariByRace[rkey] || {{}});
-        updateUpsetCounter();
-        updateVGameSystem();
+        }}
+        if (anyLiveOk) {{
+          setRaceUpdatedTimestamp(rkey, "live");
+        }} else {{
+          setRaceUpdatedTimestamp(rkey, "error");
+        }}
+        return anyLiveOk;
+      }} catch (raceErr) {{
+        console.error(`Lähdön L${{rkey}} päivitys keskeytyi virheeseen:`, raceErr);
+        setRaceUpdatedTimestamp(rkey, "error");
+        return false;
       }}
-      return anyLiveOk;
     }}
 
     async function refreshSingleRace(raceNum, btnEl) {{
       const statusEl = document.getElementById("refresh-status");
       if (btnEl) btnEl.disabled = true;
-      await ensureOpeningOddsLoaded();
-      await ensurePoolIdsDiscovered();
-      const ok = await fetchAndRenderRace(raceNum, true);
-      if (btnEl) btnEl.disabled = false;
+      let ok = false;
+      try {{
+        await ensureOpeningOddsLoaded();
+        await ensurePoolIdsDiscovered();
+        ok = await fetchAndRenderRace(raceNum, true);
+      }} catch (err) {{
+        console.error(`Lähdön L${{raceNum}} yksittäispäivitys epäonnistui:`, err);
+        setRaceUpdatedTimestamp(raceNum, "error");
+      }} finally {{
+        if (btnEl) btnEl.disabled = false;
+      }}
       if (statusEl) {{
         const nowStr = new Date().toLocaleTimeString("fi-FI", {{ hour: "2-digit", minute: "2-digit" }});
         if (ok) {{
@@ -2485,140 +2574,164 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       if (btn) btn.disabled = true;
       if (statusEl) {{
         statusEl.className = "refresh-status";
-        statusEl.textContent = "Tarkistetaan lähtöjen tila ja seuraava lähtö...";
+        statusEl.textContent = "Tarkistetaan lähtöjen tila ja haetaan kertoimet...";
       }}
 
-      Object.keys(totoPoolCache).forEach(k => delete totoPoolCache[k]);
-      await ensureOpeningOddsLoaded();
+      try {{
+        Object.keys(totoPoolCache).forEach(k => delete totoPoolCache[k]);
+        await ensureOpeningOddsLoaded();
 
-      // 0. Haetaan lähtöjen tuoreet tilat (OPEN / OFFICIAL / FINISHED / CLOSED) ja päivittynyt startTime
-      const racesMeta = RAVI_CONFIG.races_meta || {{}};
-      if (RAVI_CONFIG.card_id) {{
-        try {{
-          const racesResp = await fetchJsonWithCorsFallback(
-            `https://www.veikkaus.fi/api/toto-info/v1/card/${{RAVI_CONFIG.card_id}}/races`
-          );
-          for (const r of racesResp.collection || []) {{
-            const rkey = String(r.number || r.raceNumber || "");
-            if (rkey && racesMeta[rkey]) {{
-              const liveStatus = String(r.raceStatus || r.status || racesMeta[rkey].status || "OPEN").toUpperCase();
-              racesMeta[rkey].status = liveStatus;
-              const sec = document.getElementById(`race-${{rkey}}`);
-              if (sec) sec.dataset.status = liveStatus;
-              if (r.startTime) {{
-                racesMeta[rkey].start_ms = Number(r.startTime);
-                if (sec) sec.dataset.startMs = String(r.startTime);
-                updateRaceStartTimeDisplay(rkey, r.startTime);
+        // 0. Haetaan lähtöjen tuoreet tilat (OPEN / OFFICIAL / FINISHED / CLOSED) ja päivittynyt startTime
+        const racesMeta = RAVI_CONFIG.races_meta || {{}};
+        if (RAVI_CONFIG.card_id) {{
+          try {{
+            const racesResp = await fetchJsonWithCorsFallback(
+              `https://www.veikkaus.fi/api/toto-info/v1/card/${{RAVI_CONFIG.card_id}}/races`
+            );
+            for (const r of racesResp.collection || []) {{
+              const rkey = String(r.number || r.raceNumber || "");
+              if (rkey && racesMeta[rkey]) {{
+                const liveStatus = String(r.raceStatus || r.status || racesMeta[rkey].status || "OPEN").toUpperCase();
+                racesMeta[rkey].status = liveStatus;
+                const sec = document.getElementById(`race-${{rkey}}`);
+                if (sec) sec.dataset.status = liveStatus;
+                if (r.startTime) {{
+                  racesMeta[rkey].start_ms = Number(r.startTime);
+                  if (sec) sec.dataset.startMs = String(r.startTime);
+                  updateRaceStartTimeDisplay(rkey, r.startTime);
+                }}
               }}
             }}
+          }} catch (err) {{
+            console.error("Lähtötilojen tarkistus epäonnistui:", err);
           }}
-        }} catch (_) {{}}
-      }}
-
-      const allRaceNums = Object.keys(racesMeta).map(n => parseInt(n, 10)).sort((a, b) => a - b);
-      const openRaces = [];
-      for (const rn of allRaceNums) {{
-        if (isRaceFinished(rn)) {{
-          markRaceFinished(rn); // Ei API-kutsuja ajetuille lähdöille!
-        }} else {{
-          openRaces.push(rn);
         }}
-      }}
 
-      if (openRaces.length === 0) {{
-        if (statusEl) {{
-          statusEl.className = "refresh-status warn";
-          statusEl.textContent = "Kaikki päivän lähdöt on jo ajettu.";
+        const allRaceNums = Object.keys(racesMeta).map(n => parseInt(n, 10)).sort((a, b) => a - b);
+        const openRaces = [];
+        for (const rn of allRaceNums) {{
+          if (isRaceFinished(rn)) {{
+            markRaceFinished(rn); // Ei API-kutsuja ajetuille lähdöille!
+          }} else {{
+            openRaces.push(rn);
+          }}
         }}
-        if (btn) btn.disabled = false;
-        return;
-      }}
 
-      await ensurePoolIdsDiscovered();
+        if (openRaces.length === 0) {{
+          if (statusEl) {{
+            statusEl.className = "refresh-status warn";
+            statusEl.textContent = "Kaikki päivän lähdöt on jo ajettu.";
+          }}
+          return;
+        }}
 
-      // Järjestetään avoimet lähdöt lähtöajan mukaan: ensimmäinen on seuraavaksi starttaava lähtö
-      openRaces.sort((a, b) => {{
-        const ma = (racesMeta[String(a)]?.start_ms) || 0;
-        const mb = (racesMeta[String(b)]?.start_ms) || 0;
-        return (ma - mb) || (a - b);
-      }});
+        await ensurePoolIdsDiscovered();
 
-      const nextRace = openRaces[0];
-      const remainingRaces = openRaces.slice(1);
+        // Järjestetään avoimet lähdöt lähtöajan mukaan: ensimmäinen on seuraavaksi starttaava lähtö
+        openRaces.sort((a, b) => {{
+          const ma = (racesMeta[String(a)]?.start_ms) || 0;
+          const mb = (racesMeta[String(b)]?.start_ms) || 0;
+          return (ma - mb) || (a - b);
+        }});
 
-      // PRIORITEETTI 1: Haetaan VAIN seuraavaksi starttaava lähtö heti
-      const nextOk = await fetchAndRenderRace(nextRace, true);
-      const nowTime = () => new Date().toLocaleTimeString("fi-FI", {{ hour: "2-digit", minute: "2-digit" }});
+        const nextRace = openRaces[0];
+        const remainingRaces = openRaces.slice(1);
+        const nowTime = () => new Date().toLocaleTimeString("fi-FI", {{ hour: "2-digit", minute: "2-digit" }});
 
-      if (nextOk && statusEl) {{
-        statusEl.className = "refresh-status ok";
-        statusEl.textContent = remainingRaces.length > 0
-          ? `Seuraava lähtö (L${{nextRace}}) päivitetty klo ${{nowTime()}} – ladataan loput lähdöt taustalla...`
-          : `Seuraava lähtö (L${{nextRace}}) päivitetty klo ${{nowTime()}} (Veikkaus Live)`;
-      }}
-
-      // PRIORITEETTI 2: Loput tulevat lähdöt taustalla porrastetusti (2 lähtöä kerrallaan)
-      let bgOk = false;
-      for (let i = 0; i < remainingRaces.length; i += 2) {{
-        await new Promise(resolve => setTimeout(resolve, 40));
-        const batch = remainingRaces.slice(i, i + 2);
-        const results = await Promise.all(batch.map(rn => fetchAndRenderRace(rn, false)));
-        if (results.some(Boolean)) bgOk = true;
-      }}
-
-      // Jos suora live-haku epäonnistui, haetaan avoimille lähdöille paikallinen toto_odds.json varalta
-      let cacheTime = "";
-      if (!nextOk && !bgOk) {{
+        // PRIORITEETTI 1: Haetaan seuraavaksi starttaava lähtö heti
+        let nextOk = false;
         try {{
-          const resp = await fetch("./toto_odds.json?t=" + Date.now(), {{ cache: "no-store" }});
-          if (resp.ok) {{
-            const cached = await resp.json();
-            cacheTime = cached.updated_at || "";
-            for (const rn of openRaces) {{
-              const rkey = String(rn);
-              const rObj = (cached.races || {{}})[rkey];
-              if (!rObj) continue;
-              if (rObj.kaksari_odds) globalKaksariByRace[rkey] = rObj.kaksari_odds;
-              for (const [runnerNum, runner] of Object.entries(rObj.runners || {{}})) {{
-                const key = `${{rkey}}-${{runnerNum}}`;
-                const hasToto = runner.toto_pool_name && runner.toto_pool_pct !== null && runner.toto_pool_pct !== undefined;
-                const winOdds = runner.win_odds || null;
-                const impliedPct = winOdds && winOdds > 0 ? (100.0 / Number(winOdds)) : Number(runner.betting_share_pct || 0);
-                globalRunnerData[key] = {{
-                  pct: hasToto ? Number(runner.toto_pool_pct) : impliedPct,
-                  label: hasToto ? runner.toto_pool_name : "Voittaja",
-                  odds: winOdds,
-                  openingOdds: runner.opening_win_odds || null,
-                  scratched: Boolean(runner.scratched)
-                }};
-              }}
-              rescaleRaceForecasts(rkey, globalRunnerData);
-              document.querySelectorAll(`.horse-card[data-race="${{rkey}}"][data-runner]`).forEach(cardEl => {{
-                const upd = globalRunnerData[`${{rkey}}-${{cardEl.dataset.runner}}`];
-                if (upd) applyRunnerUpdate(cardEl, upd.pct, upd.label, upd.odds, upd.openingOdds, upd.scratched);
-              }});
-              updateRaceKaksari(rkey, globalKaksariByRace[rkey] || {{}});
-            }}
-            updateUpsetCounter();
-            updateVGameSystem();
-          }}
-        }} catch (_) {{}}
-      }}
+          nextOk = await fetchAndRenderRace(nextRace, true);
+        }} catch (err) {{
+          console.error(`Seuraavan lähdön L${{nextRace}} päivitys epäonnistui:`, err);
+          setRaceUpdatedTimestamp(nextRace, "error");
+        }}
 
-      if (statusEl) {{
-        if (nextOk || bgOk) {{
+        if (nextOk && statusEl) {{
           statusEl.className = "refresh-status ok";
-          statusEl.textContent = `Kaikki tulevat lähdöt päivitetty klo ${{nowTime()}} (seuraava: L${{nextRace}}, Veikkaus Live)`;
-        }} else if (cacheTime) {{
-          statusEl.className = "refresh-status warn";
-          statusEl.textContent = `Veikkauksen rajapinta ei vastannut – käytetään välimuistia (${{cacheTime}})`;
-        }} else {{
-          statusEl.className = "refresh-status err";
-          statusEl.textContent = "Virhe: Veikkauksen rajapinta ei vastaa juuri nyt. Kokeile hetken kuluttua uudelleen.";
+          statusEl.textContent = remainingRaces.length > 0
+            ? `Seuraava lähtö (L${{nextRace}}) päivitetty klo ${{nowTime()}} – päivitetään loput rinnakkain...`
+            : `Seuraava lähtö (L${{nextRace}}) päivitetty klo ${{nowTime()}} (Veikkaus Live)`;
         }}
-      }}
 
-      if (btn) btn.disabled = false;
+        // PRIORITEETTI 2: Loput tulevat lähdöt rinnakkain Promise.allSettled -kutsuina ja jokainen omassa try/catchissa
+        let bgOk = false;
+        if (remainingRaces.length > 0) {{
+          const settled = await Promise.allSettled(
+            remainingRaces.map(async rn => {{
+              try {{
+                return await fetchAndRenderRace(rn, false);
+              }} catch (err) {{
+                console.error(`Lähdön L${{rn}} rinnakkaispäivitys epäonnistui:`, err);
+                setRaceUpdatedTimestamp(rn, "error");
+                return false;
+              }}
+            }})
+          );
+          bgOk = settled.some(res => res.status === "fulfilled" && Boolean(res.value));
+        }}
+
+        // Jos suora live-haku epäonnistui kokonaan, haetaan avoimille lähdöille paikallinen toto_odds.json varalta
+        let cacheTime = "";
+        if (!nextOk && !bgOk) {{
+          try {{
+            const resp = await fetch("./toto_odds.json?t=" + Date.now(), {{ cache: "no-store" }});
+            if (resp.ok) {{
+              const cached = await resp.json();
+              cacheTime = cached.updated_at || "";
+              for (const rn of openRaces) {{
+                try {{
+                  const rkey = String(rn);
+                  const rObj = (cached.races || {{}})[rkey];
+                  if (!rObj) continue;
+                  if (rObj.kaksari_odds) globalKaksariByRace[rkey] = rObj.kaksari_odds;
+                  for (const [runnerNum, runner] of Object.entries(rObj.runners || {{}})) {{
+                    const key = `${{rkey}}-${{runnerNum}}`;
+                    const hasToto = runner.toto_pool_name && runner.toto_pool_pct !== null && runner.toto_pool_pct !== undefined;
+                    const winOdds = runner.win_odds || null;
+                    const impliedPct = winOdds && winOdds > 0 ? (100.0 / Number(winOdds)) : Number(runner.betting_share_pct || 0);
+                    globalRunnerData[key] = {{
+                      pct: hasToto ? Number(runner.toto_pool_pct) : impliedPct,
+                      label: hasToto ? runner.toto_pool_name : "Voittaja",
+                      odds: winOdds,
+                      openingOdds: runner.opening_win_odds || null,
+                      scratched: Boolean(runner.scratched)
+                    }};
+                  }}
+                  rescaleRaceForecasts(rkey, globalRunnerData);
+                  document.querySelectorAll(`.horse-card[data-race="${{rkey}}"][data-runner]`).forEach(cardEl => {{
+                    const upd = globalRunnerData[`${{rkey}}-${{cardEl.dataset.runner}}`];
+                    if (upd) applyRunnerUpdate(cardEl, upd.pct, upd.label, upd.odds, upd.openingOdds, upd.scratched);
+                  }});
+                  updateRaceKaksari(rkey, globalKaksariByRace[rkey] || {{}});
+                  setRaceUpdatedTimestamp(rkey, "cache", cacheTime ? `Välimuisti (${{cacheTime}})` : "");
+                }} catch (cacheRaceErr) {{
+                  console.error(`Välimuistipäivitys epäonnistui lähdölle L${{rn}}:`, cacheRaceErr);
+                }}
+              }}
+              updateUpsetCounter();
+              updateVGameSystem();
+            }}
+          }} catch (cacheErr) {{
+            console.error("Paikallisen toto_odds.json-välimuistin haku epäonnistui:", cacheErr);
+          }}
+        }}
+
+        if (statusEl) {{
+          if (nextOk || bgOk) {{
+            statusEl.className = "refresh-status ok";
+            statusEl.textContent = `Tulevat lähdöt päivitetty klo ${{nowTime()}} (seuraava: L${{nextRace}}, Veikkaus Live)`;
+          }} else if (cacheTime) {{
+            statusEl.className = "refresh-status warn";
+            statusEl.textContent = `Veikkauksen rajapinta ei vastannut – käytetään välimuistia (${{cacheTime}})`;
+          }} else {{
+            statusEl.className = "refresh-status err";
+            statusEl.textContent = "Virhe: Veikkauksen rajapinta ei vastaa juuri nyt. Kokeile hetken kuluttua uudelleen.";
+          }}
+        }}
+      }} finally {{
+        if (btn) btn.disabled = false;
+      }}
     }}
 
     document.addEventListener("DOMContentLoaded", () => {{
