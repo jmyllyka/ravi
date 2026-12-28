@@ -2,7 +2,7 @@
   "date_str": "2026-12-29",
   "track_name": "Kuopio",
   "card_id": 443846285,
-  "updated_at": "2026-12-28 21:19:50",
+  "updated_at": "2026-12-28 21:42:59",
   "races": {
     "1": {
       "race_id": 3477753025,
@@ -177,8 +177,8 @@
           "betting_share_pct": 16.67,
           "win_odds": 5.22,
           "opening_win_odds": 5.22,
-          "odds_drop_pct": 62.8,
-          "is_odds_dropping": true,
+          "odds_drop_pct": 0.0,
+          "is_odds_dropping": false,
           "toto_pool_name": null,
           "toto_pool_pct": null,
           "scratched": false
@@ -204,10 +204,10 @@
           "scratched": false
         },
         "6": {
-          "betting_share_pct": 5.98,
-          "win_odds": 14.54,
+          "betting_share_pct": 16.67,
+          "win_odds": 5.22,
           "opening_win_odds": 5.22,
-          "odds_drop_pct": -178.5,
+          "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": null,
           "toto_pool_pct": null,
@@ -247,7 +247,7 @@
           "betting_share_pct": 33.33,
           "win_odds": 2.61,
           "opening_win_odds": 2.61,
-          "odds_drop_pct": -981.2,
+          "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": null,
           "toto_pool_pct": null,
@@ -260,20 +260,20 @@
       "win_pool_id": 228818428,
       "kaksari_pool_id": 228818673,
       "kaksari_odds": {
-        "3-7": 3.6,
-        "2-7": 8.4,
-        "4-7": 8.4,
-        "1-7": 12.6,
-        "2-3": 12.6,
-        "3-4": 12.6,
-        "5-7": 12.6,
-        "6-7": 12.6,
-        "7-8": 12.6,
-        "1-3": 25.2,
-        "2-4": 25.2,
-        "3-5": 25.2,
-        "3-6": 25.2,
-        "3-8": 25.2
+        "3-7": 3.25,
+        "2-7": 8.68,
+        "4-7": 8.68,
+        "1-7": 13.02,
+        "2-3": 13.02,
+        "3-4": 13.02,
+        "5-7": 13.02,
+        "6-7": 13.02,
+        "7-8": 13.02,
+        "1-3": 26.04,
+        "2-4": 26.04,
+        "3-5": 26.04,
+        "3-6": 26.04,
+        "3-8": 26.04
       },
       "toto_pool_name": null,
       "toto_pool_id": null,
@@ -281,7 +281,7 @@
       "start_timestamp_ms": 1798562940000,
       "runners": {
         "1": {
-          "betting_share_pct": 5.0,
+          "betting_share_pct": 4.85,
           "win_odds": null,
           "opening_win_odds": null,
           "odds_drop_pct": null,
@@ -291,7 +291,7 @@
           "scratched": false
         },
         "2": {
-          "betting_share_pct": 10.0,
+          "betting_share_pct": 9.69,
           "win_odds": null,
           "opening_win_odds": null,
           "odds_drop_pct": null,
@@ -301,37 +301,37 @@
           "scratched": false
         },
         "3": {
-          "betting_share_pct": 12.5,
-          "win_odds": 6.96,
+          "betting_share_pct": 17.65,
+          "win_odds": 4.93,
           "opening_win_odds": 6.96,
-          "odds_drop_pct": 0.0,
-          "is_odds_dropping": false,
+          "odds_drop_pct": 29.2,
+          "is_odds_dropping": true,
           "toto_pool_name": null,
           "toto_pool_pct": null,
           "scratched": false
         },
         "4": {
-          "betting_share_pct": 18.75,
-          "win_odds": 4.64,
+          "betting_share_pct": 17.65,
+          "win_odds": 4.93,
           "opening_win_odds": 4.64,
-          "odds_drop_pct": 0.0,
+          "odds_drop_pct": -6.3,
           "is_odds_dropping": false,
           "toto_pool_name": null,
           "toto_pool_pct": null,
           "scratched": false
         },
         "5": {
-          "betting_share_pct": 6.25,
-          "win_odds": 13.92,
+          "betting_share_pct": 5.88,
+          "win_odds": 14.79,
           "opening_win_odds": 13.92,
-          "odds_drop_pct": 0.0,
+          "odds_drop_pct": -6.2,
           "is_odds_dropping": false,
           "toto_pool_name": null,
           "toto_pool_pct": null,
           "scratched": false
         },
         "6": {
-          "betting_share_pct": 5.01,
+          "betting_share_pct": 4.85,
           "win_odds": null,
           "opening_win_odds": null,
           "odds_drop_pct": null,
@@ -341,20 +341,20 @@
           "scratched": false
         },
         "7": {
-          "betting_share_pct": 43.75,
-          "win_odds": 1.98,
+          "betting_share_pct": 41.18,
+          "win_odds": 2.11,
           "opening_win_odds": 1.98,
-          "odds_drop_pct": 0.0,
+          "odds_drop_pct": -6.6,
           "is_odds_dropping": false,
           "toto_pool_name": null,
           "toto_pool_pct": null,
           "scratched": false
         },
         "8": {
-          "betting_share_pct": 18.75,
-          "win_odds": 4.64,
+          "betting_share_pct": 17.65,
+          "win_odds": 4.93,
           "opening_win_odds": 4.64,
-          "odds_drop_pct": 0.0,
+          "odds_drop_pct": -6.3,
           "is_odds_dropping": false,
           "toto_pool_name": null,
           "toto_pool_pct": null,
@@ -367,17 +367,13 @@
       "win_pool_id": 228819317,
       "kaksari_pool_id": 228819324,
       "kaksari_odds": {
-        "2-5": 5.88,
-        "2-8": 5.88,
-        "2-11": 5.88,
-        "1-2": 11.76,
-        "1-5": 11.76,
-        "1-8": 11.76,
-        "1-11": 11.76,
-        "2-9": 11.76,
-        "5-8": 11.76,
-        "5-11": 11.76,
-        "8-11": 11.76
+        "2-5": 4.2,
+        "2-8": 4.2,
+        "2-11": 4.2,
+        "2-9": 8.4,
+        "5-8": 8.4,
+        "5-11": 8.4,
+        "8-11": 8.4
       },
       "toto_pool_name": "Toto5",
       "toto_pool_id": 228818939,
@@ -401,24 +397,24 @@
           "odds_drop_pct": null,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 18.4,
+          "toto_pool_pct": 22.99,
           "scratched": false
         },
         "3": {
-          "betting_share_pct": 0.14,
+          "betting_share_pct": 0.13,
           "win_odds": null,
           "opening_win_odds": null,
           "odds_drop_pct": null,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 0.14,
+          "toto_pool_pct": 0.13,
           "scratched": false
         },
         "4": {
           "betting_share_pct": 16.67,
-          "win_odds": 6.09,
+          "win_odds": 5.22,
           "opening_win_odds": 6.09,
-          "odds_drop_pct": 0.0,
+          "odds_drop_pct": 14.3,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
           "toto_pool_pct": 0.0,
@@ -426,32 +422,32 @@
         },
         "5": {
           "betting_share_pct": 16.67,
-          "win_odds": 6.09,
+          "win_odds": 5.22,
           "opening_win_odds": 6.09,
-          "odds_drop_pct": 0.0,
+          "odds_drop_pct": 14.3,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 2.6,
+          "toto_pool_pct": 6.62,
           "scratched": false
         },
         "6": {
-          "betting_share_pct": 0.74,
+          "betting_share_pct": 2.65,
           "win_odds": null,
           "opening_win_odds": null,
           "odds_drop_pct": null,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 0.74,
+          "toto_pool_pct": 2.65,
           "scratched": false
         },
         "7": {
           "betting_share_pct": 16.67,
-          "win_odds": 6.09,
+          "win_odds": 5.22,
           "opening_win_odds": 6.09,
-          "odds_drop_pct": 0.0,
+          "odds_drop_pct": 14.3,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 0.74,
+          "toto_pool_pct": 0.71,
           "scratched": false
         },
         "8": {
@@ -461,37 +457,37 @@
           "odds_drop_pct": null,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 32.72,
+          "toto_pool_pct": 35.79,
           "scratched": false
         },
         "9": {
           "betting_share_pct": 33.33,
-          "win_odds": 3.04,
+          "win_odds": 2.61,
           "opening_win_odds": 3.04,
-          "odds_drop_pct": 0.0,
+          "odds_drop_pct": 14.1,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 2.5,
+          "toto_pool_pct": 2.74,
           "scratched": false
         },
         "10": {
-          "betting_share_pct": 0.0,
+          "betting_share_pct": 1.06,
           "win_odds": null,
           "opening_win_odds": null,
           "odds_drop_pct": null,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 0.0,
+          "toto_pool_pct": 1.06,
           "scratched": false
         },
         "11": {
           "betting_share_pct": 16.67,
-          "win_odds": 6.09,
+          "win_odds": 5.22,
           "opening_win_odds": 6.09,
-          "odds_drop_pct": 0.0,
+          "odds_drop_pct": 14.3,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 20.62,
+          "toto_pool_pct": 27.32,
           "scratched": false
         },
         "12": {
@@ -544,7 +540,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 51.34,
+          "toto_pool_pct": 51.19,
           "scratched": false
         },
         "2": {
@@ -554,17 +550,17 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 16.17,
+          "toto_pool_pct": 15.93,
           "scratched": false
         },
         "3": {
-          "betting_share_pct": 1.88,
-          "win_odds": 46.2,
-          "opening_win_odds": 44.37,
-          "odds_drop_pct": -4.1,
+          "betting_share_pct": 1.72,
+          "win_odds": null,
+          "opening_win_odds": null,
+          "odds_drop_pct": null,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 0.28,
+          "toto_pool_pct": 0.26,
           "scratched": false
         },
         "4": {
@@ -574,7 +570,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 12.51,
+          "toto_pool_pct": 12.44,
           "scratched": false
         },
         "5": {
@@ -584,7 +580,7 @@
           "odds_drop_pct": null,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 1.25,
+          "toto_pool_pct": 1.19,
           "scratched": false
         },
         "6": {
@@ -614,7 +610,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 8.25,
+          "toto_pool_pct": 8.56,
           "scratched": false
         },
         "9": {
@@ -624,7 +620,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 10.01,
+          "toto_pool_pct": 10.24,
           "scratched": false
         },
         "10": {
@@ -634,7 +630,7 @@
           "odds_drop_pct": null,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 0.19,
+          "toto_pool_pct": 0.18,
           "scratched": false
         },
         "11": {
@@ -669,13 +665,13 @@
       "start_timestamp_ms": 1798566720000,
       "runners": {
         "1": {
-          "betting_share_pct": 0.83,
+          "betting_share_pct": 0.79,
           "win_odds": null,
           "opening_win_odds": null,
           "odds_drop_pct": null,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 0.83,
+          "toto_pool_pct": 0.79,
           "scratched": false
         },
         "2": {
@@ -695,7 +691,7 @@
           "odds_drop_pct": null,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 4.82,
+          "toto_pool_pct": 5.25,
           "scratched": false
         },
         "4": {
@@ -705,7 +701,7 @@
           "odds_drop_pct": null,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 46.34,
+          "toto_pool_pct": 45.68,
           "scratched": false
         },
         "5": {
@@ -715,7 +711,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 30.91,
+          "toto_pool_pct": 31.16,
           "scratched": false
         },
         "6": {
@@ -725,17 +721,17 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 1.81,
+          "toto_pool_pct": 1.72,
           "scratched": false
         },
         "7": {
-          "betting_share_pct": 4.31,
+          "betting_share_pct": 4.1,
           "win_odds": null,
           "opening_win_odds": null,
           "odds_drop_pct": null,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 4.31,
+          "toto_pool_pct": 4.1,
           "scratched": false
         },
         "8": {
@@ -745,7 +741,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 0.14,
+          "toto_pool_pct": 0.13,
           "scratched": false
         },
         "9": {
@@ -755,7 +751,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 1.39,
+          "toto_pool_pct": 1.32,
           "scratched": false
         },
         "10": {
@@ -765,7 +761,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 8.34,
+          "toto_pool_pct": 8.78,
           "scratched": false
         },
         "11": {
@@ -775,17 +771,17 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 0.93,
+          "toto_pool_pct": 0.88,
           "scratched": false
         },
         "12": {
-          "betting_share_pct": 0.19,
+          "betting_share_pct": 0.18,
           "win_odds": null,
           "opening_win_odds": null,
           "odds_drop_pct": null,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 0.19,
+          "toto_pool_pct": 0.18,
           "scratched": false
         }
       }
@@ -828,7 +824,7 @@
           "odds_drop_pct": null,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 1.44,
+          "toto_pool_pct": 1.37,
           "scratched": false
         },
         "2": {
@@ -838,7 +834,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 5.24,
+          "toto_pool_pct": 4.99,
           "scratched": false
         },
         "3": {
@@ -858,7 +854,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 0.46,
+          "toto_pool_pct": 0.44,
           "scratched": false
         },
         "5": {
@@ -868,7 +864,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 0.83,
+          "toto_pool_pct": 0.79,
           "scratched": false
         },
         "6": {
@@ -878,7 +874,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 11.54,
+          "toto_pool_pct": 11.87,
           "scratched": false
         },
         "7": {
@@ -888,7 +884,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 0.46,
+          "toto_pool_pct": 0.44,
           "scratched": false
         },
         "8": {
@@ -898,7 +894,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 8.2,
+          "toto_pool_pct": 7.99,
           "scratched": false
         },
         "9": {
@@ -908,7 +904,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 0.74,
+          "toto_pool_pct": 0.71,
           "scratched": false
         },
         "10": {
@@ -918,7 +914,7 @@
           "odds_drop_pct": null,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 4.4,
+          "toto_pool_pct": 4.19,
           "scratched": false
         },
         "11": {
@@ -928,7 +924,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 35.22,
+          "toto_pool_pct": 35.13,
           "scratched": false
         },
         "12": {
@@ -938,7 +934,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 30.54,
+          "toto_pool_pct": 31.2,
           "scratched": false
         },
         "13": {
@@ -948,7 +944,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 0.93,
+          "toto_pool_pct": 0.88,
           "scratched": false
         }
       }
@@ -958,9 +954,10 @@
       "win_pool_id": 228820220,
       "kaksari_pool_id": 228819842,
       "kaksari_odds": {
-        "1-2": 2.52,
-        "1-8": 2.52,
-        "2-8": 2.52
+        "1-2": 2.1,
+        "1-8": 4.2,
+        "2-7": 4.2,
+        "2-8": 4.2
       },
       "toto_pool_name": "Toto5",
       "toto_pool_id": 228818939,
@@ -968,23 +965,23 @@
       "start_timestamp_ms": 1798568880000,
       "runners": {
         "1": {
-          "betting_share_pct": 18.75,
+          "betting_share_pct": 20.0,
           "win_odds": null,
           "opening_win_odds": null,
           "odds_drop_pct": null,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 19.14,
+          "toto_pool_pct": 18.4,
           "scratched": false
         },
         "2": {
-          "betting_share_pct": 31.25,
+          "betting_share_pct": 35.0,
           "win_odds": null,
           "opening_win_odds": null,
           "odds_drop_pct": null,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 56.58,
+          "toto_pool_pct": 57.41,
           "scratched": false
         },
         "3": {
@@ -994,7 +991,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 3.43,
+          "toto_pool_pct": 3.27,
           "scratched": false
         },
         "4": {
@@ -1008,23 +1005,23 @@
           "scratched": true
         },
         "5": {
-          "betting_share_pct": 0.42,
+          "betting_share_pct": 0.4,
           "win_odds": null,
           "opening_win_odds": null,
           "odds_drop_pct": null,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 0.42,
+          "toto_pool_pct": 0.4,
           "scratched": false
         },
         "6": {
-          "betting_share_pct": 0.46,
+          "betting_share_pct": 0.44,
           "win_odds": null,
           "opening_win_odds": null,
           "odds_drop_pct": null,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 0.46,
+          "toto_pool_pct": 0.44,
           "scratched": false
         },
         "7": {
@@ -1034,7 +1031,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 16.03,
+          "toto_pool_pct": 15.45,
           "scratched": false
         },
         "8": {
@@ -1044,7 +1041,7 @@
           "odds_drop_pct": 0.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto5",
-          "toto_pool_pct": 3.94,
+          "toto_pool_pct": 4.63,
           "scratched": false
         }
       }
