@@ -202,7 +202,7 @@ def fetch_historical_records(
     major_tracks_only: bool = True,
     delay_sec: float = 0.12,
     trainer_records: Optional[List[Dict[str, Any]]] = None,
-    anchor_min_pct: float = 25.0,
+    anchor_min_pct: float = 29.0,
 ) -> List[BacktestRaceRecord]:
     """Hae ja analysoi viimeisten `days` päivän aikana ajetut suomalaiset ravilähdöt."""
     client = VeikkausTotoClient(timeout_sec=15.0)
@@ -464,7 +464,7 @@ def reconstruct_and_analyze_chronologically(
     min_ev: float = 1.10,
     max_picks: int = 2,
     trainer_records: Optional[List[Dict[str, Any]]] = None,
-    anchor_min_pct: float = 25.0,
+    anchor_min_pct: float = 29.0,
 ) -> List[BacktestRaceRecord]:
     """
     Rekonstruoi jokaisen hevosen kilpailuhistoria aikajärjestyksessä välimuistikorteista
@@ -774,7 +774,8 @@ def evaluate_backtest(
     total_return = 0.0
 
     filter_grid = [
-        ("B: Ankkuri >= 25%, P >= 10%, EV >= 1.10 (oletus, max 2)", 25.0, 10.0, 1.10, 2),
+        ("D: Ankkuri >= 29%, P >= 10%, EV >= 1.10 (oletus, max 2)", 29.0, 10.0, 1.10, 2),
+        ("B: Ankkuri >= 25%, P >= 10%, EV >= 1.10 (vanha, max 2)", 25.0, 10.0, 1.10, 2),
         ("A: Ankkuri >= 22%, P >= 8%, EV >= 1.15 (max 2)", 22.0, 8.0, 1.15, 2),
         ("C: Ankkuri >= 20%, P >= 7%, EV >= 1.20 (max 2)", 20.0, 7.0, 1.20, 2),
         ("Vanha ilman ankkuria (EV >= 1.50, P >= 5%, max 3)", 0.0, 5.0, 1.50, 3),
@@ -1149,7 +1150,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument("--min-prob", type=float, default=10.0, help="Kaksarin minimi osumistodennäköisyys %% (oletus 10.0)")
     parser.add_argument("--min-ev", type=float, default=1.10, help="Kaksarin minimi odotusarvo EV (oletus 1.10)")
     parser.add_argument("--max-picks", type=int, default=2, help="Maksimiparit per lähtö (oletus 2)")
-    parser.add_argument("--anchor-min", type=float, default=25.0, help="Ankkurihevosen minimi ennuste-%% (oletus 25.0)")
+    parser.add_argument("--anchor-min", type=float, default=29.0, help="Ankkurihevosen minimi ennuste-%% (oletus 29.0)")
     parser.add_argument("--delay", type=float, default=0.12, help="Polite-viive sekunneissa ravikorttien välillä")
     parser.add_argument("--include-all-tracks", action="store_true", help="Sisällytä myös pienet kesäradat")
     parser.add_argument("--skip-comments", action="store_true", help="Ohita tallikommenttien eräanalyysi")

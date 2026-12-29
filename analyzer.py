@@ -786,14 +786,14 @@ def compute_kaksari_value_picks(
     max_odds_limit: float = 10.0,
     min_ev: float = 1.10,
     max_picks: int = 2,
-    anchor_min_pct: float = 25.0,
+    anchor_min_pct: float = 29.0,
     novice_bomb_mode: bool = False,
     bomb_max_bet_pct: float = 12.0,
 ) -> List[KaksariPairAnalysis]:
     """
     Laske Harvillen kaavalla Kaksari-parien (i, j) todennäköisyydet ja kerroinrajat
     vain mukana oleville hevosille, ja suodata parhaat parit:
-    - Vakiosarjoissa: Ankkuri + Haastaja (ankkuri >= 25 %, P >= 10 %, EV >= 1.10, max 2)
+    - Vakiosarjoissa: Ankkuri + Haastaja (ankkuri >= 29 %, P >= 10 %, EV >= 1.10, max 2)
     - Aloittelijalähdöissä (novice_bomb_mode): Yllätys-Kaksari Y1
       (ei ankkurivaatimusta, väh. toinen alipelattu < 12 %, ravivarma <= 25 % laukka,
       segmenttietu mukana, P >= 2.0 %, EV >= 1.60, max 2).

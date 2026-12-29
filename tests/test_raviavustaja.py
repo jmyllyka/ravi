@@ -240,11 +240,20 @@ class TestRaviavustaja(unittest.TestCase):
         self.assertAlmostEqual(p12.odds_limit, 2.23, places=2)
         self.assertGreaterEqual(p12.expected_value or 0.0, 1.40)
 
-        # Vaihtoehto B oletussuodatus: Ankkuri >= 25 %, P >= 10 %, EV >= 1.10, max 2 paria
+        # Vaihtoehto D oletussuodatus: Ankkuri >= 29 %, P >= 10 %, EV >= 1.10, max 2 paria
         strict_picks = compute_kaksari_value_picks(horses, market_odds_map={"1-2": 2.60, "1-3": 8.00, "2-3": 10.00, "3-5": 80.0})
         self.assertLessEqual(len(strict_picks), 2)
         self.assertTrue(all((p.expected_value or 0.0) >= 1.10 and p.prob_pct >= 10.0 for p in strict_picks))
         self.assertFalse(any(p.runner1 == 3 and p.runner2 == 5 for p in strict_picks))
+
+        # 27 % ei enää riitä ankkuriksi uudella 29 % rajalla
+        mid_horses = [
+            HorseAnalysis(1, 1, "Melkein", "Kuski A", 1, 2100, 0, 27.0, 3.5, 0.5, 27.0, scratched=False),
+            HorseAnalysis(1, 2, "Kakkosheppa", "Kuski B", 2, 2100, 0, 26.0, 3.8, 0.4, 26.0, scratched=False),
+            HorseAnalysis(1, 3, "Kolmas", "Kuski C", 3, 2100, 0, 24.0, 4.1, 0.3, 24.0, scratched=False),
+            HorseAnalysis(1, 4, "Neljas", "Kuski D", 4, 2100, 0, 23.0, 4.3, 0.2, 23.0, scratched=False),
+        ]
+        self.assertEqual(compute_kaksari_value_picks(mid_horses, market_odds_map={"1-2": 10.0}), [])
 
     def test_kaksari_odds_parsing_ignores_zero_amount_and_converts_hundredths(self) -> None:
         client = VeikkausTotoClient()
@@ -1220,6 +1229,7 @@ class TestRaviavustaja(unittest.TestCase):
             html_fun = generate_web_report(rep, Path(tmp_dir) / "fun.html").read_text(encoding="utf-8")
             self.assertIn("🎲 Hupipeli / Kokeilukohde (ei tilastoissa)", html_fun)
             self.assertIn('data-official="0"', html_fun)
+            self.assertIn("Ankkuri ≥ 29 %", html_fun)
             self.assertNotIn('data-official="0" data-default-stake="2" checked', html_fun)
 
 

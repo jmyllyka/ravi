@@ -463,7 +463,7 @@ def _render_kaksari_box(ra: RaceAnalysis, date_str: str = "", track_name: str = 
         title_html = '💣 Yllätys-Kaksari (pieni panos, iso kerroin) <span class="kaksari-names">(Alipelattu &lt; 12 %, ravivarma, Tod.näk ≥ 2.0 %, EV ≥ 1.60, max 2)</span>'
     else:
         box_cls = "kaksari-box"
-        title_html = 'Kaksari-ylikertoimet <span class="kaksari-names">(Ankkuri ≥ 25 %, Tod.näk ≥ 10 %, EV ≥ 1.10, max 2)</span>'
+        title_html = 'Kaksari-ylikertoimet <span class="kaksari-names">(Ankkuri ≥ 29 %, Tod.näk ≥ 10 %, EV ≥ 1.10, max 2)</span>'
 
     is_official = tier_key in {"strong", "neutral"}
     tier_badge = f'<span class="kak-tier-pill kak-tier-{_esc(tier_key)}">{_esc(tier_label)}</span>'
@@ -613,7 +613,7 @@ def _build_live_config(report: DailyReport) -> Dict[str, Any]:
         "upset_max_betting": 6.0,
         "upset_min_signals": 2,
         "odds_drop_threshold_pct": 25.0,
-        "kaksari_anchor_min_pct": 25.0,
+        "kaksari_anchor_min_pct": 29.0,
         "kaksari_min_prob_pct": 10.0,
         "kaksari_max_odds_limit": 10.0,
         "kaksari_min_ev": 1.10,
@@ -1749,7 +1749,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         return;
       }}
 
-      const anchorMin = RAVI_CONFIG.kaksari_anchor_min_pct ?? 25.0;
+      const anchorMin = RAVI_CONFIG.kaksari_anchor_min_pct ?? 29.0;
       const minProb = isNoviceBomb ? (RAVI_CONFIG.kaksari_bomb_min_prob_pct ?? 2.0) : (RAVI_CONFIG.kaksari_min_prob_pct ?? 10.0);
       const maxLimit = isNoviceBomb ? (RAVI_CONFIG.kaksari_bomb_max_odds_limit ?? 200.0) : (RAVI_CONFIG.kaksari_max_odds_limit ?? 10.0);
       const minEv = isNoviceBomb ? (RAVI_CONFIG.kaksari_bomb_min_ev ?? 1.60) : (RAVI_CONFIG.kaksari_min_ev ?? 1.10);
