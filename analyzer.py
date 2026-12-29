@@ -118,6 +118,13 @@ def get_kaksari_recommendation_tier(breed_code: str, tier_code: str) -> Tuple[st
         return "⚖️ Harkiten / Neutraali", "neutral"
     return "⚠️ Ohita Kaksari (käytä V-pelissä)", "skip"
 
+
+def get_kaksari_anchor_min_pct(breed_code: str, tier_code: str) -> float:
+    """Palauta segmenttikohtainen Kaksari-ankkuriraja: SH Kokeneet >= 35 %, muut >= 29 %."""
+    if breed_code == "coldblood" and tier_code == "experienced":
+        return 35.0
+    return 29.0
+
 # 365 pv segmenttianalyysin kärki aloittelevilla suomenhevosilla (min 10 starttia, Top-2 >= 27 % & voittoetu)
 NOVICE_COLDBLOOD_SPECIALIST_DRIVERS: Dict[str, float] = {
     "teemu okkolin": 0.18,       # 50.0 % Top-2, 31.8 % Voitto (+21.9 %-yks. vs yleinen)
@@ -1093,7 +1100,13 @@ def analyze_race(
     combined = sorted(active_analyses + scratched_analyses, key=lambda a: a.program_number)
     is_novice = tier_code == "novice"
     kak_tier_label, kak_tier_key = get_kaksari_recommendation_tier(breed_code, tier_code)
-    kaksari_picks = compute_kaksari_value_picks(combined, race.kaksari_odds, novice_bomb_mode=is_novice)
+    eff_anchor_min = get_kaksari_anchor_min_pct(breed_code, tier_code)
+    kaksari_picks = compute_kaksari_value_picks(
+        combined,
+        race.kaksari_odds,
+        anchor_min_pct=eff_anchor_min,
+        novice_bomb_mode=is_novice,
+    )
     return RaceAnalysis(
         race=race,
         analyses=combined,

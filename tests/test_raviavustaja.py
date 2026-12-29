@@ -1229,8 +1229,79 @@ class TestRaviavustaja(unittest.TestCase):
             html_fun = generate_web_report(rep, Path(tmp_dir) / "fun.html").read_text(encoding="utf-8")
             self.assertIn("🎲 Hupipeli / Kokeilukohde (ei tilastoissa)", html_fun)
             self.assertIn('data-official="0"', html_fun)
-            self.assertIn("Ankkuri ≥ 29 %", html_fun)
+            self.assertIn("Ankkuri ≥ 29 % / SH ≥ 35 %", html_fun)
             self.assertNotIn('data-official="0" data-default-stake="2" checked', html_fun)
+
+    def test_sh_experienced_35pct_anchor_and_lv_29pct_anchor(self) -> None:
+        from analyzer import get_kaksari_anchor_min_pct
+
+        self.assertEqual(get_kaksari_anchor_min_pct("coldblood", "experienced"), 35.0)
+        self.assertEqual(get_kaksari_anchor_min_pct("warmblood", "experienced"), 29.0)
+        self.assertEqual(get_kaksari_anchor_min_pct("warmblood", "mid"), 29.0)
+
+        w_ok = WeatherInfo("Kuopio", 62.8, 27.6, 1.0, 2.0, 0.0, 3.0, 2.0, 2.0, "Pilvistä", "hyvä", "Hyvä")
+        drv_good = DriverStats("Kova Kuski", 200, 40, 90, 0, 0, 0)
+        drv_ok = DriverStats("Ok Kuski", 200, 20, 60, 0, 0, 0)
+
+        # Rakennetaan SH Kokeneet ja LV Kokeneet -lähdöt, joissa suosikin ennuste on ~32 % (ei riitä SH:lle, riittää LV:lle)
+        sh_horses = [
+            HorseEntry(1, "SH-Ankkuri32", 6, "Kuopio", drv_good, post_position=1, past_starts=[
+                PastStart("2026-12-15", "Kuopio", 2100, "auto", 1, 1, False, False, 83.0, "hyvä", "CC"),
+                PastStart("2026-12-01", "Kuopio", 2100, "auto", 2, 2, False, False, 83.5, "hyvä", "CC"),
+            ]),
+            HorseEntry(2, "SH-Haastaja", 6, "Vermo", drv_ok, post_position=2, past_starts=[
+                PastStart("2026-12-15", "Kuopio", 2100, "auto", 2, 3, False, False, 83.8, "hyvä", "CC"),
+            ]),
+            HorseEntry(3, "SH-Kolmas", 6, "Vermo", drv_ok, post_position=3, past_starts=[
+                PastStart("2026-12-15", "Kuopio", 2100, "auto", 3, 4, False, False, 84.2, "hyvä", "CC"),
+            ]),
+            HorseEntry(4, "SH-Neljas", 6, "Vermo", drv_ok, post_position=4, past_starts=[
+                PastStart("2026-12-15", "Kuopio", 2100, "auto", 4, 5, False, False, 84.5, "hyvä", "CC"),
+            ]),
+        ]
+        # Käytetään analyze_race:n sijaan myös suoraa luotua Kaksari-kutsutarkistusta
+        sh_race = Race(7, "Suomenhevoset avoin 2100 m p. 30 000e", "19:30", 2100, "auto", 3000, "Kuopio", sh_horses, kaksari_odds={"1-2": 9.5})
+        lv_race = Race(8, "Lämminveriset ryhmäajo 2100 m enint. 50 000e", "19:50", 2100, "auto", 3000, "Kuopio", sh_horses, kaksari_odds={"1-2": 9.5})
+        card = RaceCard("2026-12-29", "Kuopio", "Ku", w_ok, [sh_race, lv_race])
+
+        # Testataan suoraan analyze_race:n sisäistä ankkurirajaa kun prosentit asetetaan välille 31–34 % vs. >= 35 %
+        sh_ha = [
+            HorseAnalysis(7, 1, "SH-A", "K", 1, 2100, 0, 32.0, 3.0, 0.7, 32.0),
+            HorseAnalysis(7, 2, "SH-B", "K", 2, 2100, 0, 24.0, 4.0, 0.4, 24.0),
+            HorseAnalysis(7, 3, "SH-C", "K", 3, 2100, 0, 22.0, 4.5, 0.3, 22.0),
+            HorseAnalysis(7, 4, "SH-D", "K", 4, 2100, 0, 22.0, 4.5, 0.3, 22.0),
+        ]
+        self.assertEqual(
+            compute_kaksari_value_picks(sh_ha, {"1-2": 8.0}, anchor_min_pct=get_kaksari_anchor_min_pct("coldblood", "experienced")),
+            [],
+        )
+        sh_ha_36 = [
+            HorseAnalysis(7, 1, "SH-A", "K", 1, 2100, 0, 36.0, 2.8, 0.9, 36.0),
+            HorseAnalysis(7, 2, "SH-B", "K", 2, 2100, 0, 22.0, 4.5, 0.4, 22.0),
+            HorseAnalysis(7, 3, "SH-C", "K", 3, 2100, 0, 21.0, 4.7, 0.3, 21.0),
+            HorseAnalysis(7, 4, "SH-D", "K", 4, 2100, 0, 21.0, 4.7, 0.3, 21.0),
+        ]
+        picks_sh_36 = compute_kaksari_value_picks(
+            sh_ha_36, {"1-2": 8.0}, anchor_min_pct=get_kaksari_anchor_min_pct("coldblood", "experienced")
+        )
+        self.assertEqual(len(picks_sh_36), 1)
+        picks_lv_32 = compute_kaksari_value_picks(
+            sh_ha, {"1-2": 8.0}, anchor_min_pct=get_kaksari_anchor_min_pct("warmblood", "experienced")
+        )
+        self.assertEqual(len(picks_lv_32), 1)
+
+        rep = build_daily_report(
+            card,
+            [
+                RaceAnalysis(sh_race, sh_ha_36, kaksari_value_picks=picks_sh_36, segment_breed="Suomenhevoset", segment_tier="Kokeneet / Avoin", kaksari_tier_label="⭐ Vahva pelikohde", kaksari_tier_key="strong"),
+                RaceAnalysis(lv_race, sh_ha, kaksari_value_picks=picks_lv_32, segment_breed="Lämminveriset", segment_tier="Kokeneet / Avoin", kaksari_tier_label="⭐ Vahva pelikohde", kaksari_tier_key="strong"),
+            ],
+        )
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            html_out = generate_web_report(rep, Path(tmp_dir) / "sh_lv.html").read_text(encoding="utf-8")
+            self.assertIn('"anchor_min_pct": 35.0', html_out)
+            self.assertIn('"anchor_min_pct": 29.0', html_out)
+            self.assertIn("SH ≥ 35 % / LV ≥ 29 %", html_out)
 
 
 if __name__ == "__main__":

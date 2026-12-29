@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List
 
+from analyzer import classify_race_segment, get_kaksari_anchor_min_pct
 from models import DailyReport, HorseAnalysis, RaceAnalysis
 
 TRACK_COND_BADGES = {
@@ -458,12 +459,16 @@ def _render_kaksari_box(ra: RaceAnalysis, date_str: str = "", track_name: str = 
         )
         body = f'<p class="kaksari-empty">{empty_msg}</p>'
 
+    is_sh_exp = (ra.segment_breed == "Suomenhevoset" and ra.segment_tier == "Kokeneet / Avoin")
     if ra.is_novice_race:
         box_cls = "kaksari-box novice-bomb"
         title_html = '💣 Yllätys-Kaksari (pieni panos, iso kerroin) <span class="kaksari-names">(Alipelattu &lt; 12 %, ravivarma, Tod.näk ≥ 2.0 %, EV ≥ 1.60, max 2)</span>'
+    elif is_sh_exp:
+        box_cls = "kaksari-box"
+        title_html = 'Kaksari-ylikertoimet <span class="kaksari-names">(Ankkuri ≥ 35 % [SH ≥ 35 % / LV ≥ 29 %], Tod.näk ≥ 10 %, EV ≥ 1.10, max 2)</span>'
     else:
         box_cls = "kaksari-box"
-        title_html = 'Kaksari-ylikertoimet <span class="kaksari-names">(Ankkuri ≥ 29 %, Tod.näk ≥ 10 %, EV ≥ 1.10, max 2)</span>'
+        title_html = 'Kaksari-ylikertoimet <span class="kaksari-names">(Ankkuri ≥ 29 % / SH ≥ 35 %, Tod.näk ≥ 10 %, EV ≥ 1.10, max 2)</span>'
 
     is_official = tier_key in {"strong", "neutral"}
     tier_badge = f'<span class="kak-tier-pill kak-tier-{_esc(tier_key)}">{_esc(tier_label)}</span>'
@@ -575,6 +580,7 @@ def _build_live_config(report: DailyReport) -> Dict[str, Any]:
             win_pools[rkey] = r.win_pool_id
         if r.kaksari_pool_id:
             kaksari_pools[rkey] = r.kaksari_pool_id
+        breed_code, tier_code = classify_race_segment(r.name)
         races_meta[rkey] = {
             "race_number": r.race_number,
             "race_id": r.race_id,
@@ -585,6 +591,7 @@ def _build_live_config(report: DailyReport) -> Dict[str, Any]:
             "status": r.race_status,
             "start_ms": r.start_timestamp_ms,
             "is_novice": ra.is_novice_race,
+            "anchor_min_pct": get_kaksari_anchor_min_pct(breed_code, tier_code),
             "kaksari_tier_key": ra.kaksari_tier_key,
             "kaksari_tier_label": ra.kaksari_tier_label,
         }
@@ -614,6 +621,7 @@ def _build_live_config(report: DailyReport) -> Dict[str, Any]:
         "upset_min_signals": 2,
         "odds_drop_threshold_pct": 25.0,
         "kaksari_anchor_min_pct": 29.0,
+        "kaksari_sh_exp_anchor_min_pct": 35.0,
         "kaksari_min_prob_pct": 10.0,
         "kaksari_max_odds_limit": 10.0,
         "kaksari_min_ev": 1.10,
@@ -1749,7 +1757,9 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         return;
       }}
 
-      const anchorMin = RAVI_CONFIG.kaksari_anchor_min_pct ?? 29.0;
+      const anchorMin = (raceMeta.anchor_min_pct != null)
+        ? Number(raceMeta.anchor_min_pct)
+        : (RAVI_CONFIG.kaksari_anchor_min_pct ?? 29.0);
       const minProb = isNoviceBomb ? (RAVI_CONFIG.kaksari_bomb_min_prob_pct ?? 2.0) : (RAVI_CONFIG.kaksari_min_prob_pct ?? 10.0);
       const maxLimit = isNoviceBomb ? (RAVI_CONFIG.kaksari_bomb_max_odds_limit ?? 200.0) : (RAVI_CONFIG.kaksari_max_odds_limit ?? 10.0);
       const minEv = isNoviceBomb ? (RAVI_CONFIG.kaksari_bomb_min_ev ?? 1.60) : (RAVI_CONFIG.kaksari_min_ev ?? 1.10);

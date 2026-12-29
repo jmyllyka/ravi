@@ -15,7 +15,12 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from analyzer import analyze_race, classify_race_segment, compute_kaksari_value_picks
+from analyzer import (
+    analyze_race,
+    classify_race_segment,
+    compute_kaksari_value_picks,
+    get_kaksari_anchor_min_pct,
+)
 from comment_analyzer import (
     CommentAnalysis,
     _call_gemini_batch,
@@ -202,7 +207,7 @@ def fetch_historical_records(
     major_tracks_only: bool = True,
     delay_sec: float = 0.12,
     trainer_records: Optional[List[Dict[str, Any]]] = None,
-    anchor_min_pct: float = 29.0,
+    anchor_min_pct: Optional[float] = None,
 ) -> List[BacktestRaceRecord]:
     """Hae ja analysoi viimeisten `days` päivän aikana ajetut suomalaiset ravilähdöt."""
     client = VeikkausTotoClient(timeout_sec=15.0)
@@ -464,7 +469,7 @@ def reconstruct_and_analyze_chronologically(
     min_ev: float = 1.10,
     max_picks: int = 2,
     trainer_records: Optional[List[Dict[str, Any]]] = None,
-    anchor_min_pct: float = 29.0,
+    anchor_min_pct: Optional[float] = None,
 ) -> List[BacktestRaceRecord]:
     """
     Rekonstruoi jokaisen hevosen kilpailuhistoria aikajärjestyksessä välimuistikorteista
@@ -505,6 +510,8 @@ def reconstruct_and_analyze_chronologically(
                         runner.prev_equipment = list(merged[0].equipment)
 
             ra = analyze_race(race, card, trainer_records=trainer_records)
+            breed_c, tier_c = classify_race_segment(race.name)
+            eff_anchor = get_kaksari_anchor_min_pct(breed_c, tier_c) if anchor_min_pct is None else anchor_min_pct
             if ra.is_novice_race:
                 picks = compute_kaksari_value_picks(
                     ra.analyses,
@@ -519,7 +526,7 @@ def reconstruct_and_analyze_chronologically(
                     max_odds_limit=10.0 if min_prob_pct >= 10.0 else 20.0,
                     min_ev=min_ev,
                     max_picks=max_picks,
-                    anchor_min_pct=anchor_min_pct,
+                    anchor_min_pct=eff_anchor,
                 )
             records.append(
                 BacktestRaceRecord(
@@ -774,7 +781,7 @@ def evaluate_backtest(
     total_return = 0.0
 
     filter_grid = [
-        ("D: Ankkuri >= 29%, P >= 10%, EV >= 1.10 (oletus, max 2)", 29.0, 10.0, 1.10, 2),
+        ("D: Ankkuri >= 29% / SH >= 35%, P >= 10%, EV >= 1.10 (oletus, max 2)", None, 10.0, 1.10, 2),
         ("B: Ankkuri >= 25%, P >= 10%, EV >= 1.10 (vanha, max 2)", 25.0, 10.0, 1.10, 2),
         ("A: Ankkuri >= 22%, P >= 8%, EV >= 1.15 (max 2)", 22.0, 8.0, 1.15, 2),
         ("C: Ankkuri >= 20%, P >= 7%, EV >= 1.20 (max 2)", 20.0, 7.0, 1.20, 2),
@@ -866,7 +873,9 @@ def evaluate_backtest(
             if race_got_hit:
                 races_hit += 1
 
+        breed_rec, tier_rec = classify_race_segment(rec.race.name)
         for label, m_anch, m_prob, m_ev, m_max in filter_grid:
+            grid_anchor = get_kaksari_anchor_min_pct(breed_rec, tier_rec) if m_anch is None else m_anch
             alt_picks = compute_kaksari_value_picks(
                 rec.analyses,
                 rec.race.kaksari_odds,
@@ -874,7 +883,7 @@ def evaluate_backtest(
                 max_odds_limit=100.0 / m_prob if m_prob > 0 else 20.0,
                 min_ev=m_ev,
                 max_picks=m_max,
-                anchor_min_pct=m_anch,
+                anchor_min_pct=grid_anchor,
             )
             if alt_picks:
                 st = filter_stats[label]
@@ -1150,7 +1159,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument("--min-prob", type=float, default=10.0, help="Kaksarin minimi osumistodennäköisyys %% (oletus 10.0)")
     parser.add_argument("--min-ev", type=float, default=1.10, help="Kaksarin minimi odotusarvo EV (oletus 1.10)")
     parser.add_argument("--max-picks", type=int, default=2, help="Maksimiparit per lähtö (oletus 2)")
-    parser.add_argument("--anchor-min", type=float, default=29.0, help="Ankkurihevosen minimi ennuste-%% (oletus 29.0)")
+    parser.add_argument("--anchor-min", type=float, default=None, help="Ohita segmenttikohtainen ankkuriraja (oletus: LV 29.0 / SH Kokeneet 35.0)")
     parser.add_argument("--delay", type=float, default=0.12, help="Polite-viive sekunneissa ravikorttien välillä")
     parser.add_argument("--include-all-tracks", action="store_true", help="Sisällytä myös pienet kesäradat")
     parser.add_argument("--skip-comments", action="store_true", help="Ohita tallikommenttien eräanalyysi")
