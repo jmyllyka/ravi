@@ -49,6 +49,63 @@ TIER_LABELS: Dict[str, str] = {
 
 NOVICE_WARNING_TEXT = "Aloittelijoiden lähtö – korkea epävarmuus"
 NOVICE_BOMB_TITLE = "💣 Yllätys-Kaksari (pieni panos, iso kerroin)"
+OFFICIAL_KAKSARI_TIERS: set[str] = {"strong", "neutral"}
+_ARCHIVE_DRIVER_CACHE: Dict[str, Any] = {"mtime": -1.0, "stats": {}}
+
+
+def is_official_kaksari_tier(tier_key: str) -> bool:
+    """Palauta True vain tilastollisesti voitollisille virallisille Kaksari-sarjoille."""
+    return tier_key in OFFICIAL_KAKSARI_TIERS
+
+
+def _load_archive_driver_track_stats(archive_dir: Optional[Path] = None) -> Dict[Tuple[str, str], Tuple[int, int, int]]:
+    """
+    Laske ohjastajien ratakohtaiset saldot (startit, voitot, top3-sijat) kertyvästä
+    race_archive/-arkistosta, koska Veikkauksen API ei lähetä driverTrackStarts-tietoa.
+    """
+    arch_dir = archive_dir or (Path(__file__).resolve().parent / "race_archive")
+    if not arch_dir.is_dir():
+        return {}
+    files = sorted(arch_dir.glob("*.json"))
+    if not files:
+        return {}
+    max_mtime = max(f.stat().st_mtime for f in files)
+    if _ARCHIVE_DRIVER_CACHE["mtime"] == max_mtime and isinstance(_ARCHIVE_DRIVER_CACHE["stats"], dict):
+        return _ARCHIVE_DRIVER_CACHE["stats"]
+
+    counts: Dict[Tuple[str, str], list[int]] = {}
+    for fp in files:
+        try:
+            payload = json.loads(fp.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        t_low = str(payload.get("track_name") or "").strip().lower()
+        if not t_low:
+            continue
+        for race in payload.get("races") or []:
+            out = race.get("outcome")
+            if not isinstance(out, dict) or not out.get("placements"):
+                continue
+            placements = {str(k): int(v) for k, v in (out.get("placements") or {}).items() if str(k).isdigit()}
+            for hr in race.get("runners") or []:
+                if hr.get("scratched"):
+                    continue
+                d_name = str((hr.get("driver") or {}).get("name") or "").strip().lower()
+                if not d_name:
+                    continue
+                pn = str(hr.get("program_number") or "")
+                pos = placements.get(pn)
+                rec = counts.setdefault((d_name, t_low), [0, 0, 0])
+                rec[0] += 1
+                if pos == 1:
+                    rec[1] += 1
+                if pos is not None and pos <= 3:
+                    rec[2] += 1
+
+    final_stats = {k: (v[0], v[1], v[2]) for k, v in counts.items()}
+    _ARCHIVE_DRIVER_CACHE["mtime"] = max_mtime
+    _ARCHIVE_DRIVER_CACHE["stats"] = final_stats
+    return final_stats
 
 
 def get_kaksari_recommendation_tier(breed_code: str, tier_code: str) -> Tuple[str, str]:
@@ -379,16 +436,17 @@ def _analyze_layoff(horse: HorseEntry, race_date: datetime) -> Tuple[FactorDetai
     if valid_sec and (sum(valid_ret) / len(valid_ret)) - (sum(valid_sec) / len(valid_sec)) >= 2.0 and ret_place_pct < 35.0:
         needs_run = True
 
+    sample_scale = min(1.0, n_ret / 3.0)
     if ret_place_pct >= 50.0 or ret_win_pct >= 25.0:
-        score = 0.28
-        signal = "hyvä tauolta paluu"
+        score = 0.28 * sample_scale
+        signal = "hyvä tauolta paluu" if n_ret >= 2 else None
         verdict = "Palaa historiallisesti vahvasti suoraan tauolta"
     elif needs_run:
-        score = -0.32
+        score = -0.32 * sample_scale
         signal = None
         verdict = "Tarvitsee usein startin alle tauon jälkeen"
     else:
-        score = -0.06
+        score = -0.06 * sample_scale
         signal = None
         verdict = "Kohtalainen tauolta paluuhistoria"
 
@@ -434,6 +492,7 @@ def _analyze_shoeing_and_equipment(
     notes: List[str] = [f"Kengitys: {_shoe_label(cur)} (edellinen: {_shoe_label(prev)})"]
     signal: Optional[str] = None
 
+    shoe_sample_scale = min(1.0, len(same_shoe_starts) / 3.0) if same_shoe_starts else 0.0
     if removed_shoes > 0:
         if in_winter_rule:
             notes.append(
@@ -443,7 +502,7 @@ def _analyze_shoeing_and_equipment(
         else:
             bonus = 0.28 if cur == "//" else 0.18
             if same_shoe_starts and (shoe_places / len(same_shoe_starts)) >= 0.45:
-                bonus += 0.14
+                bonus += 0.14 * shoe_sample_scale
             score += bonus
             signal = "kengät pois"
             notes.append(f"Kenkiä kevennetään (+), aiempi saldo tällä balanssilla {shoe_rate_str}")
@@ -452,7 +511,7 @@ def _analyze_shoeing_and_equipment(
         notes.append(f"Kenkiä lisätään (-), saldo tällä balanssilla {shoe_rate_str}")
     else:
         if same_shoe_starts and (shoe_places / len(same_shoe_starts)) >= 0.45 and len(same_shoe_starts) >= 2:
-            score += 0.08
+            score += 0.08 * shoe_sample_scale
         notes.append(f"Sama kengitys kuin viimeksi, saldo {shoe_rate_str}")
 
     if in_winter_rule and cur == "CC" and removed_shoes == 0:
@@ -477,9 +536,10 @@ def _analyze_home_and_driver(
 
     d = horse.driver
     overall_w = d.overall_win_pct
-    track_w = d.track_win_pct if d.track_starts >= 10 else overall_w
-    track_p = d.track_place_pct if d.track_starts >= 10 else d.overall_place_pct
-    delta_w = track_w - overall_w
+    has_track_sample = d.track_starts >= 10
+    track_w = d.track_win_pct if has_track_sample else overall_w
+    track_p = d.track_place_pct if has_track_sample else d.overall_place_pct
+    delta_w = (track_w - overall_w) if has_track_sample else 0.0
 
     score = 0.0
     signals: List[str] = []
@@ -487,19 +547,26 @@ def _analyze_home_and_driver(
     # 365 pv otannassa pelkkä kotirataetu toi 16.3 % Top-2 (-2.9 %-yks. alle perustason),
     # joten kotirataetu-bonus pidetään nollassa (0.00) ja pääpaino pidetään ohjastajan tasossa.
 
-    # Kuskin peruslaatu + ratakohtainen poikkeama
+    # Kuskin peruslaatu + mahdollinen ratakohtainen poikkeama (kun arkisto/data >= 10 starttia)
     score += max(-0.20, min(0.35, (track_w - 11.0) * 0.025))
     if d.track_starts >= 15 and delta_w >= 2.0:
         score += min(0.22, delta_w * 0.035)
         signals.append("kuskin ratakohtainen etu")
-    elif track_w >= 18.0 and d.track_starts >= 20:
+    elif has_track_sample and track_w >= 18.0 and d.track_starts >= 20:
         signals.append("huippuohjastaja radalla")
 
     home_txt = f"Kotirata ({track.name}, ei pitkää kuljetusta)" if is_home else f"Vierailija (kotirata {home_profile.name})"
-    summary = (
-        f"{home_txt}. Ohjastaja {d.name}: radalla {track_w:.1f} % voitto / {track_p:.1f} % sija "
-        f"({d.track_starts} st., ero yleiseen {delta_w:+.1f} %-yks., yleinen voitto-{overall_w:.1f} %)."
-    )
+    if has_track_sample:
+        drv_txt = (
+            f"Ohjastaja {d.name}: radalla {track_w:.1f} % voitto / {track_p:.1f} % sija "
+            f"({d.track_starts} st., ero yleiseen {delta_w:+.1f} %-yks., yleinen voitto-{overall_w:.1f} %)."
+        )
+    else:
+        drv_txt = (
+            f"Ohjastaja {d.name}: yleinen voitto-{overall_w:.1f} % / sija-{d.overall_place_pct:.1f} % "
+            f"({d.overall_starts} st.)."
+        )
+    summary = f"{home_txt}. {drv_txt}"
     return FactorDetail("home_driver", "Kotirata ja ohjastaja", round(score, 3), summary), signals
 
 
@@ -574,14 +641,15 @@ def _analyze_post_and_start_method(
     if horse.handicap_m > 0:
         score -= (horse.handicap_m / 20.0) * 0.14
 
-    # Hevosen laukka-% volttilähdöissä
+    # Hevosen laukka-% volttilähdöissä (Bayesilainen vaimennus kun volt_starts < 3)
     volt_starts = [ps for ps in horse.past_starts if ps.start_method == "volt"]
     volt_gallops = sum(1 for ps in volt_starts if ps.is_gallop)
     volt_gallop_pct = (volt_gallops / len(volt_starts) * 100.0) if volt_starts else 0.0
+    volt_scale = min(1.0, len(volt_starts) / 3.0) if volt_starts else 0.0
     if volt_starts and volt_gallop_pct >= 30.0:
-        score -= 0.30
+        score -= 0.30 * volt_scale
     elif volt_starts and volt_gallop_pct > 0:
-        score -= 0.10
+        score -= 0.10 * volt_scale
 
     signal = "juoksurataetu voltissa" if (post in {1, 6, 7} and horse.handicap_m == 0 and volt_gallop_pct < 20.0) else None
     handicap_str = f", takamatka +{horse.handicap_m} m" if horse.handicap_m > 0 else ", paalulta"
@@ -613,13 +681,15 @@ def _analyze_weather_and_season(
 
     if weather.track_condition in {"raskas", "kostea"}:
         if heavy_starts:
+            heavy_scale = min(1.0, len(heavy_starts) / 3.0)
             heavy_place_pct = heavy_places / len(heavy_starts) * 100.0
             if heavy_place_pct >= 50.0:
-                score += 0.24
-                signal = "raskaan kelin erikoisosaaja"
+                score += 0.24 * heavy_scale
+                if len(heavy_starts) >= 2:
+                    signal = "raskaan kelin erikoisosaaja"
                 notes.append(f"Menestyy raskaalla/kostealla radalla ({heavy_places}/{len(heavy_starts)} sijaa)")
             elif heavy_place_pct < 20.0 and len(heavy_starts) >= 2:
-                score -= 0.18
+                score -= 0.18 * heavy_scale
                 notes.append(f"Heikko tilasto raskaalta radalta ({heavy_places}/{len(heavy_starts)} sijaa)")
             else:
                 notes.append(f"Kohtalainen raskaalla radalla ({heavy_places}/{len(heavy_starts)} sijaa)")
@@ -655,23 +725,26 @@ def _analyze_weather_and_season(
     is_summer_now = race_date.month in SUMMER_SEASON_MONTHS
 
     if w_pct is not None and s_pct is not None:
+        season_scale = min(1.0, min(len(winter_starts), len(summer_starts)) / 3.0)
         if w_pct - s_pct >= 20.0:
             profile_label = "Talvihevonen"
             if is_winter_now:
-                score += 0.16
-                signal = signal or "talvihevonen talvikelissä"
+                score += 0.16 * season_scale
+                if len(winter_starts) >= 2:
+                    signal = signal or "talvihevonen talvikelissä"
         elif s_pct - w_pct >= 20.0:
             profile_label = "Kesähevonen"
             if is_summer_now:
-                score += 0.14
-                signal = signal or "kesähevonen kesäkaudella"
+                score += 0.14 * season_scale
+                if len(summer_starts) >= 2:
+                    signal = signal or "kesähevonen kesäkaudella"
             elif is_winter_now:
-                score -= 0.10
+                score -= 0.10 * season_scale
         else:
             profile_label = "Tasainen ympäri vuoden"
         notes.append(f"Vuodenaikaprofiili: {profile_label} (talvi sija-{w_pct:.0f} % vs. kesä sija-{s_pct:.0f} %)")
     elif is_winter_now and w_pct is not None and w_pct >= 50.0 and len(winter_starts) >= 2:
-        score += 0.14
+        score += 0.14 * min(1.0, len(winter_starts) / 3.0)
         signal = signal or "vahva talvirekordi"
         notes.append(f"Vahva talvikausi (sija-{w_pct:.0f} %, {len(winter_starts)} st.)")
     else:
@@ -680,7 +753,7 @@ def _analyze_weather_and_season(
     return FactorDetail("weather_season", "Sää ja vuodenaika", round(score, 3), ". ".join(notes) + "."), signal
 
 
-def _softmax_percentages(scores: List[float], temperature: float = 0.98) -> List[float]:
+def _softmax_percentages(scores: List[float], temperature: float = 0.84) -> List[float]:
     """Muunna raakapisteet todennäköisyysprosenteiksi (summa = 100.0 %)."""
     if not scores:
         return []
@@ -817,6 +890,7 @@ def analyze_race(
     segment_weights = get_segment_factor_weights(breed_code, tier_code)
     track = resolve_track(race_card.track_name)
     race_date = _parse_date(race_card.date_str) or datetime.now()
+    archive_driver_stats = _load_archive_driver_track_stats()
 
     # Laske lähdön suhteutettu mediaanikilometriaika vertailupohjaksi
     horse_adj_kms: List[float] = []
@@ -855,7 +929,20 @@ def analyze_race(
         f_form, s_form = _analyze_form(horse, median_km)
         f_layoff, s_layoff = _analyze_layoff(horse, race_date)
         f_shoe, s_shoe = _analyze_shoeing_and_equipment(horse, race_date)
-        f_home_drv, s_home_drv = _analyze_home_and_driver(horse, track)
+        eff_horse = horse
+        if horse.driver.track_starts == 0 and archive_driver_stats:
+            drv_k = (re.sub(r"\s+", " ", (horse.driver.name or "").strip().lower()), track.name.lower())
+            arch_vals = archive_driver_stats.get(drv_k)
+            if arch_vals and arch_vals[0] >= 10:
+                from dataclasses import replace as _dc_replace
+                eff_driver = _dc_replace(
+                    horse.driver,
+                    track_starts=arch_vals[0],
+                    track_wins=arch_vals[1],
+                    track_places=arch_vals[2],
+                )
+                eff_horse = _dc_replace(horse, driver=eff_driver)
+        f_home_drv, s_home_drv = _analyze_home_and_driver(eff_horse, track)
         f_post, s_post = _analyze_post_and_start_method(horse, race, track)
         f_weather, s_weather = _analyze_weather_and_season(horse, race_card.weather, race_date)
 

@@ -411,11 +411,15 @@ def parse_veikkaus_tips_payload(
                 if not m:
                     continue
                 prog_no = int(m.group(1))
+                prefix_part = line[: m.start(1)]
+                has_flame = "🔥" in prefix_part
                 body = re.sub(r"\s+", " ", m.group(3)).strip()
                 if not body or body in {"-", "–", "—"} or len(body) < 4:
                     continue
                 if "vain ranking" in body.lower():
                     continue
+                if has_flame and not body.startswith("🔥"):
+                    body = f"🔥 {body}"
                 if item_type == "stableComment":
                     body = f"[Tallikommentti] {body}"
                 key = (race_num, prog_no)

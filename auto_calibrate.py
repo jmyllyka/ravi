@@ -271,13 +271,16 @@ def run_monthly_calibration(
 
             win_pair = tuple(sorted(int(x) for x in outcome["top2_pair"]))
             payout = float(outcome.get("kaksari_payout") or 0.0)
+            tier_key = str(race.get("kaksari_tier_key") or "")
+            is_official_kak = (not race.get("is_novice")) and (tier_key in {"strong", "neutral", ""})
             picks = race.get("kaksari_picks") or []
-            for p in picks:
-                kaksari_bets += 1
-                pair_parts = [int(x) for x in str(p.get("pair") or "").split("-") if x.strip().isdigit()]
-                if len(pair_parts) == 2 and tuple(sorted(pair_parts)) == win_pair and payout > 0:
-                    kaksari_wins += 1
-                    kaksari_return += payout
+            if is_official_kak:
+                for p in picks:
+                    kaksari_bets += 1
+                    pair_parts = [int(x) for x in str(p.get("pair") or "").split("-") if x.strip().isdigit()]
+                    if len(pair_parts) == 2 and tuple(sorted(pair_parts)) == win_pair and payout > 0:
+                        kaksari_wins += 1
+                        kaksari_return += payout
 
             runners = race.get("runners") or []
             runners_with_factors = [

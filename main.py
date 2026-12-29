@@ -447,16 +447,24 @@ def compute_live_tracking_stats(history_path: Path) -> Dict[str, Any]:
                         winner_num = int(sn_k)
                         break
 
+            tier_key = str(race.get("kaksari_tier_key") or ("bomb" if race.get("is_novice") else "neutral"))
+            is_official = (not race.get("is_novice")) and tier_key in {"strong", "neutral"}
             bucket = stats["surprise_kaksari"] if race.get("is_novice") else stats["kaksari"]
-            is_strong = race.get("kaksari_tier_key") == "strong"
+            is_strong = tier_key == "strong"
             for p in race.get("kaksari_picks") or []:
                 pair_parts = [int(x) for x in str(p.get("pair") or "").split("-") if x.strip().isdigit()]
                 won = len(pair_parts) == 2 and tuple(sorted(pair_parts)) == win_pair and payout > 0
-                for tgt in (bucket, stats["all_kaksari"]):
-                    tgt["bets"] += 1
+                if is_official:
+                    for tgt in (bucket, stats["all_kaksari"]):
+                        tgt["bets"] += 1
+                        if won:
+                            tgt["wins"] += 1
+                            tgt["return_units"] += payout
+                elif race.get("is_novice"):
+                    bucket["bets"] += 1
                     if won:
-                        tgt["wins"] += 1
-                        tgt["return_units"] += payout
+                        bucket["wins"] += 1
+                        bucket["return_units"] += payout
                 if is_strong:
                     stats["strong_kaksari"]["bets"] += 1
                     if won:

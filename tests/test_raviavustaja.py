@@ -23,6 +23,7 @@ from analyzer import (  # noqa: E402
     classify_race_segment,
     compute_kaksari_value_picks,
     get_kaksari_recommendation_tier,
+    is_official_kaksari_tier,
 )
 from backtest import (  # noqa: E402
     BacktestRaceRecord,
@@ -61,7 +62,7 @@ from main import (  # noqa: E402
     compute_live_tracking_stats,
 )
 from models import DriverStats, HorseAnalysis, HorseEntry, PastStart, Race, RaceAnalysis, RaceCard, WeatherInfo  # noqa: E402
-from upset_detector import build_daily_report, build_v_game_system, detect_upsets  # noqa: E402
+from upset_detector import build_daily_report, build_v_game_system, classify_v_game_runners, detect_upsets  # noqa: E402
 from web_generator import generate_web_report  # noqa: E402
 
 
@@ -1151,6 +1152,75 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertEqual(out["top2_pair"], [2, 4])
             self.assertEqual(out["kaksari_payout"], 14.2)
             self.assertTrue(out["gallops"]["7"])
+
+    def test_audit_improvements_smoothing_vgame_hupipeli_and_flame_tips(self) -> None:
+        # 1. Viralliset pelikohteet vs. Hupipelit (ei tilastoissa)
+        self.assertTrue(is_official_kaksari_tier("strong"))
+        self.assertTrue(is_official_kaksari_tier("neutral"))
+        self.assertFalse(is_official_kaksari_tier("bomb"))
+        self.assertFalse(is_official_kaksari_tier("skip"))
+
+        # 2. Volttilähdön tiukempi V-varma (>= 40 % ja gallop_rate == 0) ja V-Idea (>= 15 %)
+        r_volt = Race(1, "Tasoitusajo", "18:00", 2100, "volt", 3000, "Vermo", [], toto_pool_name="Toto5")
+        ha_volt = [
+            HorseAnalysis(1, 1, "Melkein Varma", "Kuski A", 1, 2100, 0, 35.0, 2.5, 1.0, 38.0, toto_pool_name="Toto5", toto_pool_pct=35.0, gallop_rate=0.0),
+            HorseAnalysis(1, 2, "Laukka Varma", "Kuski B", 2, 2100, 0, 38.0, 2.3, 1.1, 42.0, toto_pool_name="Toto5", toto_pool_pct=38.0, gallop_rate=0.20),
+            HorseAnalysis(1, 3, "Vähän Alle", "Kuski C", 3, 2100, 0, 8.0, 12.0, 0.2, 14.5, toto_pool_name="Toto5", toto_pool_pct=8.0),
+            HorseAnalysis(1, 4, "Ideakärki", "Kuski D", 4, 2100, 0, 8.0, 11.0, 0.3, 15.5, toto_pool_name="Toto5", toto_pool_pct=8.0),
+        ]
+        classify_v_game_runners([RaceAnalysis(r_volt, ha_volt)])
+        self.assertFalse(ha_volt[0].is_v_banker)  # volt < 40 %
+        self.assertFalse(ha_volt[1].is_v_banker)  # volt gallop_rate > 0
+        self.assertFalse(ha_volt[2].is_v_idea)    # 14.5 % < 15 %
+        self.assertTrue(ha_volt[3].is_v_idea)     # 15.5 % >= 15 %
+
+        # 3. Bayesilainen tasoitus n/3 raskaalla kelillä (n=1 vs n=3)
+        w_heavy = WeatherInfo("Vermo", 60.2, 24.8, 7.0, 12.0, 6.0, 7.0, 3.0, 3.0, "Vesisade", "raskas", "Raskas")
+        drv = DriverStats("Kuski", 200, 30, 70, 0, 0, 0)
+        h_n1 = HorseEntry(1, "Keli-1", 5, "Vermo", drv, post_position=1, past_starts=[
+            PastStart("2026-10-01", "Vermo", 2100, "auto", 1, 1, False, False, 75.0, "raskas", "CC"),
+        ])
+        h_n3 = HorseEntry(2, "Keli-3", 5, "Vermo", drv, post_position=2, past_starts=[
+            PastStart("2026-10-01", "Vermo", 2100, "auto", 1, 1, False, False, 75.0, "raskas", "CC"),
+            PastStart("2026-09-20", "Vermo", 2100, "auto", 2, 2, False, False, 75.1, "raskas", "CC"),
+            PastStart("2026-09-10", "Vermo", 2100, "auto", 3, 1, False, False, 75.2, "kostea", "CC"),
+        ])
+        ra_h = analyze_race(Race(2, "Lämminveriset ryhmäajo 2100 m p. 30 000e", "18:00", 2100, "auto", 3000, "Vermo", [h_n1, h_n3]), RaceCard("2026-10-15", "Vermo", "H", w_heavy, []))
+        s_n1 = next(h for h in ra_h.analyses if h.program_number == 1).factors["weather_season"].score
+        s_n3 = next(h for h in ra_h.analyses if h.program_number == 2).factors["weather_season"].score
+        self.assertGreater(s_n3, s_n1)
+
+        # 4. Tekstianalyysi: Veikkauksen liekki (🔥) ja keula-/kiri-ilmaisut
+        tips_payload = [{
+            "cardId": 123,
+            "type": "textTip",
+            "title": "Kuopio",
+            "races": [{"number": 4, "textTip": "<p>🔥 <b>7 KEULATÄHTI (40 %):</b> etenee keulapaikalle, ei kierrettävissä ja voittaa vakuuttavasti.</p>"}],
+        }]
+        parsed = parse_veikkaus_tips_payload(tips_payload, card_id=123, track_name="Kuopio")
+        self.assertTrue(parsed[(4, 7)].startswith("🔥 "))
+        ca = _heuristic_comment_analysis(4, 7, "Keulatähti", "Valm", parsed[(4, 7)])
+        self.assertEqual(ca.score, 2)
+
+        ca_hik = _heuristic_comment_analysis(4, 8, "Virehevonen", "Valm", "Vastustajille tiedossa hikinen iltapuhde kun tämä täräytti kiriin ja tuli lujaa loppuun.")
+        self.assertGreaterEqual(ca_hik.score, 1)
+
+        # 5. HTML:ssä hupipelikategorialla ei ole checked-attribuuttia, virallisilla on checked
+        rep = build_daily_report(
+            RaceCard("2026-12-29", "Kuopio", "Ku", w_heavy, [r_volt]),
+            [RaceAnalysis(
+                r_volt,
+                ha_volt,
+                kaksari_value_picks=[__import__("models").KaksariPairAnalysis(1, 2, "A", "B", 12.0, 8.33, 12.0, 1.44, 44.0)],
+                kaksari_tier_label="⚠️ Ohita Kaksari (käytä V-pelissä)",
+                kaksari_tier_key="skip",
+            )],
+        )
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            html_fun = generate_web_report(rep, Path(tmp_dir) / "fun.html").read_text(encoding="utf-8")
+            self.assertIn("🎲 Hupipeli / Kokeilukohde (ei tilastoissa)", html_fun)
+            self.assertIn('data-official="0"', html_fun)
+            self.assertNotIn('data-official="0" data-default-stake="2" checked', html_fun)
 
 
 if __name__ == "__main__":

@@ -26,12 +26,15 @@ V_POOL_PRIORITY: Dict[str, int] = {
 def classify_v_game_runners(race_analyses: List[RaceAnalysis]) -> None:
     """
     Merkitse V-pelien (Toto4/5/65/75/76) osalähtöjen hevosille roolit:
-    - 🔒 VARMA-EHDOKAS: Ennuste >= 35 % ja Ennuste >= Pelattu * 0.90
+    - 🔒 VARMA-EHDOKAS:
+      * Autolähtö: Ennuste >= 35 % ja Ennuste >= Pelattu * 0.90
+      * Volttilähtö: Ennuste >= 40 %, Ennuste >= Pelattu * 0.90 ja gallop_rate == 0
     - ⚠️ YLIPELATTU SUOSIKKI: Pelattu >= 40 % ja Pelattu - Ennuste >= 12 %-yks.
-    - 💎 IDEAMERKKI: Ennuste >= 14 % ja Ennuste >= Pelattu * 1.60
+    - 💎 IDEAMERKKI: Ennuste >= 15 % ja Ennuste >= Pelattu * 1.60
     """
     for ra in race_analyses:
         pool_name = ra.race.toto_pool_name
+        is_volt = ra.race.start_method == "volt"
         for h in ra.analyses:
             h.is_v_banker = False
             h.is_v_overbet = False
@@ -41,11 +44,15 @@ def classify_v_game_runners(race_analyses: List[RaceAnalysis]) -> None:
                 continue
 
             v_pct = h.toto_pool_pct if h.toto_pool_pct is not None else h.betting_share_pct
-            if h.forecast_pct >= 35.0 and h.forecast_pct >= v_pct * 0.90:
-                h.is_v_banker = True
+            if is_volt:
+                if h.forecast_pct >= 40.0 and h.forecast_pct >= v_pct * 0.90 and h.gallop_rate == 0.0:
+                    h.is_v_banker = True
+            else:
+                if h.forecast_pct >= 35.0 and h.forecast_pct >= v_pct * 0.90:
+                    h.is_v_banker = True
             if v_pct >= 40.0 and (v_pct - h.forecast_pct) >= 12.0:
                 h.is_v_overbet = True
-            if h.forecast_pct >= 14.0 and v_pct > 0.0 and h.forecast_pct >= v_pct * 1.60:
+            if h.forecast_pct >= 15.0 and v_pct > 0.0 and h.forecast_pct >= v_pct * 1.60:
                 h.is_v_idea = True
 
             if h.is_v_banker:

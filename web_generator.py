@@ -356,15 +356,15 @@ def _render_live_tracker_box(report: DailyReport) -> str:
       <div class="tracker-grid">
         <div class="tracker-card tracker-user-card" id="tracker-user-bets">
           <div class="tracker-title">OMAT PELATUT KAKSARIT (Rastitetut)</div>
-          <div class="tracker-metric" id="user-bets-summary">Rastitetut parit: <strong>0</strong> (ratkaistu 0) · Osumat: <strong>0</strong> (0.0 %)</div>
+          <div class="tracker-metric" id="user-bets-summary">Rastitetut viralliset parit: <strong>0</strong> (ratkaistu 0) · Osumat: <strong>0</strong> (0.0 %)</div>
           <div class="tracker-metric" id="user-bets-stake">Panos yht: <strong>0,00 €</strong> · Palautus: <strong>0,00 €</strong></div>
           <div class="tracker-roi neu" id="user-bets-roi">Toteutunut ROI: <strong>–</strong> · Nettotulos: <strong>0,00 €</strong></div>
         </div>
         <div class="tracker-card" id="tracker-system-bets">
           <div class="tracker-title">KAIKKI SUOSITUKSET (Järjestelmä)</div>
-          <div class="tracker-metric" id="sys-all-summary">Kaikki parit: <strong>{all_k['bets']}</strong> · Osumat: <strong>{all_k['wins']}</strong> ({all_k['hit_rate_pct']:.1f} %) · ROI: <strong class="{_roi_cls(all_k['roi_pct'], all_k['bets'])}">{all_roi_str}</strong></div>
+          <div class="tracker-metric" id="sys-all-summary">Viralliset parit: <strong>{all_k['bets']}</strong> · Osumat: <strong>{all_k['wins']}</strong> ({all_k['hit_rate_pct']:.1f} %) · ROI: <strong class="{_roi_cls(all_k['roi_pct'], all_k['bets'])}">{all_roi_str}</strong></div>
           <div class="tracker-metric" id="sys-strong-summary">⭐ Vahva pelikohde: <strong>{strong_k['wins']}/{strong_k['bets']}</strong> ({strong_k['hit_rate_pct']:.1f} %) · ROI: <strong class="{_roi_cls(strong_k['roi_pct'], strong_k['bets'])}">{strong_roi_str}</strong></div>
-          <div class="tracker-metric">Ankkuri: {kak['wins']}/{kak['bets']} ({kak_roi_str}) · 💣 Yllätys: {sur['wins']}/{sur['bets']} ({sur_roi_str})</div>
+          <div class="tracker-metric">Virallinen Ankkuri: {kak['wins']}/{kak['bets']} ({kak_roi_str}) · 🎲 Hupipeli Y1 (ei tilastoissa): {sur['wins']}/{sur['bets']} ({sur_roi_str})</div>
         </div>
         <div class="tracker-card">
           <div class="tracker-title">V-pelit (Toto4 / 5 / 65 / 75 / 76)</div>
@@ -392,7 +392,9 @@ def _render_kaksari_item_html(
 ) -> str:
     pair_str = f"{r1}-{r2}"
     bet_key = f"{date_str}_{track_name}_L{race_num}_{pair_str}"
+    is_official = tier_key in {"strong", "neutral"}
     def_stake = 10 if tier_key == "strong" else 2
+    checked_attr = " checked" if is_official else ""
     return (
         f'<li class="kaksari-item">'
         f'<div class="kaksari-item-main">'
@@ -406,7 +408,8 @@ def _render_kaksari_item_html(
         f'<label class="bet-check-lbl">'
         f'<input type="checkbox" class="bet-played-cb" '
         f'data-bet-key="{_esc(bet_key)}" data-race="{race_num}" data-pair="{pair_str}" '
-        f'data-odds="{market_odds:.2f}" data-tier="{_esc(tier_key)}" data-default-stake="{def_stake}" '
+        f'data-odds="{market_odds:.2f}" data-tier="{_esc(tier_key)}" data-official="{"1" if is_official else "0"}" '
+        f'data-default-stake="{def_stake}"{checked_attr} '
         f'onchange="onBetCheckboxToggle(this)" /> '
         f'<span>Pelattu</span></label>'
         f'<label class="bet-stake-lbl">Panos €: '
@@ -462,7 +465,13 @@ def _render_kaksari_box(ra: RaceAnalysis, date_str: str = "", track_name: str = 
         box_cls = "kaksari-box"
         title_html = 'Kaksari-ylikertoimet <span class="kaksari-names">(Ankkuri ≥ 25 %, Tod.näk ≥ 10 %, EV ≥ 1.10, max 2)</span>'
 
+    is_official = tier_key in {"strong", "neutral"}
     tier_badge = f'<span class="kak-tier-pill kak-tier-{_esc(tier_key)}">{_esc(tier_label)}</span>'
+    cat_pill = (
+        '<span class="kak-cat-pill official">Virallinen pelikohde</span>'
+        if is_official
+        else '<span class="kak-cat-pill fun">🎲 Hupipeli / Kokeilukohde (ei tilastoissa)</span>'
+    )
     warn_banner = (
         f'<div class="novice-warning">⚠ {_esc(ra.uncertainty_warning)} (painotettu ohjastajaa, laukattomuutta ja tallikommentteja)</div>'
         if ra.is_novice_race and ra.uncertainty_warning
@@ -470,7 +479,7 @@ def _render_kaksari_box(ra: RaceAnalysis, date_str: str = "", track_name: str = 
     )
     return f"""
       <div class="{box_cls}" id="kaksari-panel-{ra.race.race_number}">
-        <div class="kaksari-title">{title_html} {tier_badge} <span class="kaksari-ts" id="kaksari-ts-{ra.race.race_number}"></span></div>
+        <div class="kaksari-title">{title_html} {tier_badge} {cat_pill} <span class="kaksari-ts" id="kaksari-ts-{ra.race.race_number}"></span></div>
         {warn_banner}
         <div class="kaksari-content">{body}</div>
       </div>
@@ -1171,6 +1180,18 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       font-weight: 600;
       margin-bottom: 0.45rem;
     }}
+    .kak-cat-pill {{
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.12rem 0.48rem;
+      border-radius: 999px;
+      margin-left: 0.3rem;
+      text-transform: none;
+      letter-spacing: 0;
+    }}
+    .kak-cat-pill.official {{ background: #dcfce7; color: #166534; }}
+    .kak-cat-pill.fun {{ background: #ede9fe; color: #5b21b6; }}
     .badge-v-banker {{
       display: inline-block;
       background: #0f766e;
@@ -1587,9 +1608,13 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
 
       const badgeEl = cardEl.querySelector(".col-badge");
       if (hasVPool) {{
-        const isVBanker = forecast >= 35.0 && forecast >= vPct * 0.90;
+        const isVolt = cardEl.dataset.startMethod === "volt";
+        const gRate = parseFloat(cardEl.dataset.gallopRate || "0");
+        const isVBanker = isVolt
+          ? (forecast >= 40.0 && forecast >= vPct * 0.90 && gRate === 0.0)
+          : (forecast >= 35.0 && forecast >= vPct * 0.90);
         const isVOverbet = vPct >= 40.0 && (vPct - forecast) >= 12.0;
-        const isVIdea = vPct > 0.0 && forecast >= 14.0 && forecast >= vPct * 1.60;
+        const isVIdea = vPct > 0.0 && forecast >= 15.0 && forecast >= vPct * 1.60;
         cardEl.dataset.vBanker = isVBanker ? "1" : "0";
         cardEl.dataset.vOverbet = isVOverbet ? "1" : "0";
         cardEl.dataset.vIdea = isVIdea ? "1" : "0";
@@ -1660,7 +1685,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
 
       if (!activeCards.length) return;
       const maxS = Math.max(...activeScores);
-      const exps = activeScores.map(s => Math.exp((s - maxS) / 0.98));
+      const exps = activeScores.map(s => Math.exp((s - maxS) / 0.84));
       const totalExp = exps.reduce((a, b) => a + b, 0);
       const rounded = exps.map(e => Math.round((e / totalExp) * 1000) / 10);
       const sumRounded = rounded.reduce((a, b) => a + b, 0);
@@ -1791,7 +1816,9 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       }}
 
       const tierKey = (RAVI_CONFIG.races_meta || {{}})[String(raceNum)]?.kaksari_tier_key || "neutral";
+      const isOfficial = tierKey === "strong" || tierKey === "neutral";
       const defStake = defaultStakeForTier(tierKey);
+      const checkedAttr = isOfficial ? " checked" : "";
       const itemsHtml = top.map(p => {{
         const pairStr = `${{p.r1}}-${{p.r2}}`;
         const betKey = `${{RAVI_CONFIG.date_str}}_${{RAVI_CONFIG.track_name}}_L${{raceNum}}_${{pairStr}}`;
@@ -1808,7 +1835,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           `<label class="bet-check-lbl">` +
           `<input type="checkbox" class="bet-played-cb" data-bet-key="${{escHtml(betKey)}}" ` +
           `data-race="${{raceNum}}" data-pair="${{pairStr}}" data-odds="${{p.marketOdds.toFixed(2)}}" ` +
-          `data-tier="${{escHtml(tierKey)}}" data-default-stake="${{defStake}}" onchange="onBetCheckboxToggle(this)" /> <span>Pelattu</span></label>` +
+          `data-tier="${{escHtml(tierKey)}}" data-official="${{isOfficial ? "1" : "0"}}" data-default-stake="${{defStake}}"${{checkedAttr}} onchange="onBetCheckboxToggle(this)" /> <span>Pelattu</span></label>` +
           `<label class="bet-stake-lbl">Panos €: ` +
           `<input type="number" class="bet-stake-input" min="0.5" step="0.5" value="" ` +
           `placeholder="${{defStake}} €" title="Valinnainen panos euroina (oletus ${{defStake}} €)" ` +
@@ -1858,20 +1885,51 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
 
     function syncBetCheckboxesFromStorage() {{
       const betsMap = loadPlayedBetsMap();
+      let changed = false;
       document.querySelectorAll(".bet-played-cb").forEach(cb => {{
         const key = cb.dataset.betKey;
-        const rec = betsMap[key];
-        cb.checked = Boolean(rec && rec.checked);
+        const tierKey = cb.dataset.tier || "neutral";
+        const isOfficial = cb.dataset.official === "1" || tierKey === "strong" || tierKey === "neutral";
+        let rec = betsMap[key];
+        if (rec === undefined) {{
+          if (isOfficial) {{
+            const defStake = defaultStakeForTier(tierKey);
+            rec = {{
+              key,
+              date: RAVI_CONFIG.date_str,
+              track: RAVI_CONFIG.track_name,
+              race_number: parseInt(cb.dataset.race || "0", 10),
+              pair: cb.dataset.pair || "",
+              odds: parseFloat(cb.dataset.odds || "0") || 0,
+              stake: defStake,
+              custom_stake: false,
+              tier: tierKey,
+              official: true,
+              checked: true,
+              saved_at: new Date().toISOString()
+            }};
+            betsMap[key] = rec;
+            try {{ localStorage.setItem(key, JSON.stringify(rec)); }} catch (_) {{}}
+            changed = true;
+            cb.checked = true;
+          }} else {{
+            cb.checked = false;
+          }}
+        }} else {{
+          cb.checked = Boolean(rec && rec.checked);
+        }}
         const stakeEl = document.querySelector(`.bet-stake-input[data-bet-key="${{CSS.escape(key)}}"]`);
         if (stakeEl) {{
           stakeEl.value = (rec && rec.custom_stake && rec.stake) ? String(rec.stake) : "";
         }}
       }});
+      if (changed) savePlayedBetsMap(betsMap);
     }}
 
     function onBetCheckboxToggle(cbEl) {{
       const key = cbEl.dataset.betKey;
       const tierKey = cbEl.dataset.tier || "neutral";
+      const isOfficial = cbEl.dataset.official === "1" || tierKey === "strong" || tierKey === "neutral";
       const defStake = defaultStakeForTier(tierKey);
       const betsMap = loadPlayedBetsMap();
       const stakeEl = document.querySelector(`.bet-stake-input[data-bet-key="${{CSS.escape(key)}}"]`);
@@ -1890,14 +1948,34 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           stake: stakeVal,
           custom_stake: hasCustom,
           tier: tierKey,
+          official: isOfficial,
           checked: true,
           saved_at: new Date().toISOString()
         }};
         betsMap[key] = entry;
         try {{ localStorage.setItem(key, JSON.stringify(entry)); }} catch (_) {{}}
       }} else {{
-        delete betsMap[key];
-        try {{ localStorage.removeItem(key); }} catch (_) {{}}
+        if (isOfficial) {{
+          const entry = {{
+            key,
+            date: RAVI_CONFIG.date_str,
+            track: RAVI_CONFIG.track_name,
+            race_number: parseInt(cbEl.dataset.race || "0", 10),
+            pair: cbEl.dataset.pair || "",
+            odds: parseFloat(cbEl.dataset.odds || "0") || 0,
+            stake: stakeVal,
+            custom_stake: hasCustom,
+            tier: tierKey,
+            official: true,
+            checked: false,
+            saved_at: new Date().toISOString()
+          }};
+          betsMap[key] = entry;
+          try {{ localStorage.setItem(key, JSON.stringify(entry)); }} catch (_) {{}}
+        }} else {{
+          delete betsMap[key];
+          try {{ localStorage.removeItem(key); }} catch (_) {{}}
+        }}
       }}
       savePlayedBetsMap(betsMap);
       updateLiveTrackerUI();
@@ -1925,7 +2003,9 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
 
     function updateLiveTrackerUI() {{
       const betsMap = loadPlayedBetsMap();
-      const played = Object.values(betsMap).filter(b => b && b.checked);
+      const isEntryOfficial = b => (b.official !== undefined ? Boolean(b.official) : (b.tier === "strong" || b.tier === "neutral" || !b.tier));
+      const played = Object.values(betsMap).filter(b => b && b.checked && isEntryOfficial(b));
+      const funCount = Object.values(betsMap).filter(b => b && b.checked && !isEntryOfficial(b)).length;
       let totalBets = played.length;
       let resolvedBets = 0;
       let wins = 0;
@@ -1955,7 +2035,8 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       const stkEl = document.getElementById("user-bets-stake");
       const roiEl = document.getElementById("user-bets-roi");
       if (sumEl) {{
-        sumEl.innerHTML = `Rastitetut parit: <strong>${{totalBets}}</strong> (ratkaistu ${{resolvedBets}}) · Osumat: <strong>${{wins}}</strong> (${{hitPct.toFixed(1)}} %)`;
+        const funNote = funCount > 0 ? ` · 🎲 Hupivedot (ei tilastoissa): ${{funCount}}` : "";
+        sumEl.innerHTML = `Rastitetut viralliset parit: <strong>${{totalBets}}</strong> (ratkaistu ${{resolvedBets}}) · Osumat: <strong>${{wins}}</strong> (${{hitPct.toFixed(1)}} %)${{funNote}}`;
       }}
       if (stkEl) {{
         stkEl.innerHTML = `Panos yht: <strong>${{formatEurPlain(totalStake)}}</strong> (ratkaistu ${{formatEurPlain(resolvedStake)}}) · Palautus: <strong>${{formatEurPlain(totalReturn)}}</strong>`;
@@ -2202,9 +2283,13 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           if (forecast <= 0) continue;
           const vPct = parseFloat(c.dataset.vPct || c.dataset.marketPct || "0");
           const edge = forecast - vPct;
-          const isBanker = forecast >= 35.0 && forecast >= vPct * 0.90;
+          const isVolt = c.dataset.startMethod === "volt";
+          const gRate = parseFloat(c.dataset.gallopRate || "0");
+          const isBanker = isVolt
+            ? (forecast >= 40.0 && forecast >= vPct * 0.90 && gRate === 0.0)
+            : (forecast >= 35.0 && forecast >= vPct * 0.90);
           const isOverbet = vPct >= 40.0 && (vPct - forecast) >= 12.0;
-          const isIdea = vPct > 0.0 && forecast >= 14.0 && forecast >= vPct * 1.60;
+          const isIdea = vPct > 0.0 && forecast >= 15.0 && forecast >= vPct * 1.60;
           const nameEl = c.querySelector(".col-name");
           const obj = {{
             raceNum: rn,

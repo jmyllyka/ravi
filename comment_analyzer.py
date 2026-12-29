@@ -279,6 +279,11 @@ def _heuristic_comment_analysis(
         "helppo voitto",
         "keulavoitto",
         "hyvässä iskussa",
+        "onnistunee vaivatta",
+        "ei kierrettävissä",
+        "vakuuttava",
+        "vakuuttavasti",
+        "lujaa loppuun",
     )
     mild_pos = (
         "hyvä viimeistely",
@@ -291,6 +296,20 @@ def _heuristic_comment_analysis(
         "pärjää",
         "normaalia paremmat",
         "pitämään kärkipaikan",
+        "keulapaikalle",
+        "keulapaikan",
+        "johtopaikan",
+        "johtopaikalle",
+        "puolustaminen onnistunee",
+        "vaivatta",
+        "hikinen iltapuhde",
+        "hyvä kakkonen",
+        "mukavasti kakkoseksi",
+        "vahva kakkonen",
+        "kiriin",
+        "omaan kiriinsä",
+        "täräytti",
+        "helposti",
         "ei ollut uhattuna",
         "missään vaiheessa uhattuna",
         "terävästi",
@@ -325,11 +344,17 @@ def _heuristic_comment_analysis(
         "laukkariski",
     )
 
+    has_flame = "🔥" in raw_comment
     strong_pos_hits = sum(1 for w in strong_pos if w in low)
-    # Vähennetään päällekkäisyys juoksukulkufraasien kanssa, jotta pelkkä juoksuvihje ei automaattisesti ylikorotu +2:ksi
+    # Poistetaan jo POSITIVE_RUNNING_PHRASES-listassa käsitellyt osumat, ettei esim. "parantaa" tuplalasketa
+    low_no_running = low
+    for rp in POSITIVE_RUNNING_PHRASES:
+        low_no_running = low_no_running.replace(rp, " ")
     non_running_mild = tuple(w for w in mild_pos if w not in POSITIVE_RUNNING_PHRASES)
-    mild_pos_hits = sum(1 for w in non_running_mild if w in low)
+    mild_pos_hits = sum(1 for w in non_running_mild if w in low_no_running)
     if _has_non_negated_phrase(low, "keulasta", blocked_prev_words=NEGATIVE_LEADING_CONTEXT_FOR_KEULA):
+        mild_pos_hits += 1
+    if has_flame:
         mild_pos_hits += 1
 
     strong_neg_hits = sum(1 for w in strong_neg if _has_non_negated_phrase(low, w))
@@ -391,10 +416,11 @@ def _call_gemini_batch(
     """Kutsu Google Gemini API:a (gemini-2.5-flash) rakenteisella JSON-tulosteella."""
     prompt = (
         "Olet suomalaisen raviurheilun asiantuntija. Analysoi alla olevat hevoskohtaiset tallikommentit, "
-        "Toto-vihjetekstit ja edellisten juoksujen juoksuselostukset.\n"
-        "Tunnista erityisesti piilevät juoksunkulkusignaalit:\n"
-        '- POSITIIVISET (nostavat arviota): "jäi pussiin", "voimia jäljellä", "tilaa liian myöhään", '
-        '"terävä lopetus", "treenitietojen mukaan parantaa", "epäonninen juoksu".\n'
+        "Toto-vihjetekstit (🔥-liekki merkitsee vihjaajan pääideaa) ja edellisten juoksujen juoksuselostukset.\n"
+        "Tunnista erityisesti piilevät juoksunkulkusignaalit sekä vahvat keula-/kirisignaalit:\n"
+        '- POSITIIVISET (nostavat arviota): "🔥", "jäi pussiin", "voimia jäljellä", "tilaa liian myöhään", '
+        '"terävä lopetus", "treenitietojen mukaan parantaa", "epäonninen juoksu", "keulapaikalle", "johtopaikan", '
+        '"onnistunee vaivatta", "vakuuttavasti", "lujaa loppuun", "ei kierrettävissä", "hyvä kakkonen".\n'
         '- NEGATIIVISET (laskevat arviota): "taipui keulasta", "väsyi pahoin", "ei vakuuttanut".\n\n'
         "Palauta JSON-taulukko, jossa jokaiselle syötteen hevoselle on objekti kentillä:\n"
         '- "race_number": kokonaisluku\n'
