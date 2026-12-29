@@ -7558,7 +7558,7 @@
       "distance_m": 2100,
       "start_method": "auto",
       "prize_eur": 1000,
-      "race_status": "OPEN",
+      "race_status": "OFFICIAL",
       "toto_pool_name": "Toto5",
       "toto_pool_id": 228818939,
       "kaksari_pool_id": 228819730,
@@ -9431,7 +9431,31 @@
           ]
         }
       ],
-      "outcome": null
+      "outcome": {
+        "winner": 3,
+        "top2_pair": [
+          3,
+          5
+        ],
+        "placements": {
+          "3": 1,
+          "5": 2,
+          "6": 3,
+          "9": 4,
+          "11": 5,
+          "7": 6,
+          "10": 7,
+          "2": 8,
+          "12": 9,
+          "4": 10,
+          "8": 11,
+          "1": 12
+        },
+        "gallops": {},
+        "dq_codes": {},
+        "kaksari_payout": 23.09,
+        "hippos_enriched": true
+      }
     },
     {
       "race_number": 7,
@@ -9441,7 +9465,7 @@
       "distance_m": 2100,
       "start_method": "volt",
       "prize_eur": 1000,
-      "race_status": "OPEN",
+      "race_status": "OFFICIAL",
       "toto_pool_name": "Toto5",
       "toto_pool_id": 228818939,
       "kaksari_pool_id": 228819758,
@@ -11467,7 +11491,34 @@
           ]
         }
       ],
-      "outcome": null
+      "outcome": {
+        "winner": 2,
+        "top2_pair": [
+          2,
+          11
+        ],
+        "placements": {
+          "2": 1,
+          "11": 2,
+          "8": 3,
+          "12": 4,
+          "6": 5,
+          "1": 6,
+          "13": 7,
+          "10": 8,
+          "3": 9,
+          "4": 10,
+          "5": 11,
+          "9": 12
+        },
+        "gallops": {
+          "1": true,
+          "9": true
+        },
+        "dq_codes": {},
+        "kaksari_payout": 12.98,
+        "hippos_enriched": true
+      }
     },
     {
       "race_number": 8,
@@ -11477,7 +11528,7 @@
       "distance_m": 2100,
       "start_method": "volt",
       "prize_eur": 1000,
-      "race_status": "OPEN",
+      "race_status": "OFFICIAL",
       "toto_pool_name": "Toto5",
       "toto_pool_id": 228818939,
       "kaksari_pool_id": 228819842,
@@ -12732,7 +12783,26 @@
           ]
         }
       ],
-      "outcome": null
+      "outcome": {
+        "winner": 8,
+        "top2_pair": [
+          7,
+          8
+        ],
+        "placements": {
+          "8": 1,
+          "7": 2,
+          "2": 3,
+          "5": 4,
+          "6": 5,
+          "1": 6,
+          "3": 7
+        },
+        "gallops": {},
+        "dq_codes": {},
+        "kaksari_payout": 25.0,
+        "hippos_enriched": true
+      }
     },
     {
       "race_number": 9,

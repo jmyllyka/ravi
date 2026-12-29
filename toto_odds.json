@@ -135,6 +135,19 @@
           "toto_pool_pct": null,
           "scratched": false
         }
+      },
+      "outcome": {
+        "winner": 10,
+        "top2_pair": [
+          5,
+          10
+        ],
+        "placements": {
+          "10": 1,
+          "5": 2,
+          "3": 3
+        },
+        "kaksari_payout": 113.56
       }
     },
     "2": {
@@ -268,6 +281,19 @@
           "toto_pool_pct": null,
           "scratched": false
         }
+      },
+      "outcome": {
+        "winner": 9,
+        "top2_pair": [
+          3,
+          9
+        ],
+        "placements": {
+          "9": 1,
+          "3": 2,
+          "6": 3
+        },
+        "kaksari_payout": 26.92
       }
     },
     "3": {
@@ -381,6 +407,19 @@
           "toto_pool_pct": null,
           "scratched": false
         }
+      },
+      "outcome": {
+        "winner": 3,
+        "top2_pair": [
+          3,
+          8
+        ],
+        "placements": {
+          "3": 1,
+          "8": 2,
+          "7": 3
+        },
+        "kaksari_payout": 13.48
       }
     },
     "4": {
@@ -534,6 +573,19 @@
           "toto_pool_pct": 0.44,
           "scratched": false
         }
+      },
+      "outcome": {
+        "winner": 2,
+        "top2_pair": [
+          2,
+          12
+        ],
+        "placements": {
+          "2": 1,
+          "12": 2,
+          "8": 3
+        },
+        "kaksari_payout": 203.78
       }
     },
     "5": {
@@ -677,6 +729,19 @@
           "toto_pool_pct": 0.36,
           "scratched": false
         }
+      },
+      "outcome": {
+        "winner": 8,
+        "top2_pair": [
+          1,
+          8
+        ],
+        "placements": {
+          "8": 1,
+          "1": 2,
+          "2": 3
+        },
+        "kaksari_payout": 5.44
       }
     },
     "6": {
@@ -707,7 +772,7 @@
       },
       "toto_pool_name": "Toto5",
       "toto_pool_id": 228818939,
-      "race_status": "OPEN",
+      "race_status": "OFFICIAL",
       "start_timestamp_ms": 1798566720000,
       "runners": {
         "1": {
@@ -830,6 +895,19 @@
           "toto_pool_pct": 0.07,
           "scratched": false
         }
+      },
+      "outcome": {
+        "winner": 3,
+        "top2_pair": [
+          3,
+          5
+        ],
+        "placements": {
+          "3": 1,
+          "5": 2,
+          "6": 3
+        },
+        "kaksari_payout": 23.09
       }
     },
     "7": {
@@ -860,7 +938,7 @@
       },
       "toto_pool_name": "Toto5",
       "toto_pool_id": 228818939,
-      "race_status": "OPEN",
+      "race_status": "OFFICIAL",
       "start_timestamp_ms": 1798567980000,
       "runners": {
         "1": {
@@ -993,6 +1071,19 @@
           "toto_pool_pct": 3.22,
           "scratched": false
         }
+      },
+      "outcome": {
+        "winner": 2,
+        "top2_pair": [
+          2,
+          11
+        ],
+        "placements": {
+          "2": 1,
+          "11": 2,
+          "8": 3
+        },
+        "kaksari_payout": 12.98
       }
     },
     "8": {
@@ -1023,7 +1114,7 @@
       },
       "toto_pool_name": "Toto5",
       "toto_pool_id": 228818939,
-      "race_status": "OPEN",
+      "race_status": "OFFICIAL",
       "start_timestamp_ms": 1798568880000,
       "runners": {
         "1": {
@@ -1106,6 +1197,19 @@
           "toto_pool_pct": 17.54,
           "scratched": false
         }
+      },
+      "outcome": {
+        "winner": 8,
+        "top2_pair": [
+          7,
+          8
+        ],
+        "placements": {
+          "8": 1,
+          "7": 2,
+          "2": 3
+        },
+        "kaksari_payout": 25.0
       }
     },
     "9": {
@@ -1259,7 +1363,8 @@
           "toto_pool_pct": null,
           "scratched": false
         }
-      }
+      },
+      "outcome": null
     }
   }
 }

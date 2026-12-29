@@ -1336,6 +1336,166 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertIn('"anchor_min_pct": 29.0', html_out)
             self.assertIn("SH ≥ 35 % / LV ≥ 29 %", html_out)
 
+    def test_github_odds_workflow_empty_checkboxes_and_selected_bets_tracking(self) -> None:
+        import json
+        from main import (
+            _update_predictions_history,
+            settle_selected_bets_outcomes,
+        )
+        from models import KaksariPairAnalysis
+        from update_live_odds import update_live_odds_snapshot
+
+        root = Path(__file__).resolve().parent.parent
+        wf_path = root / ".github" / "workflows" / "update_odds.yml"
+        self.assertTrue(wf_path.is_file())
+        wf_txt = wf_path.read_text(encoding="utf-8")
+        self.assertIn("*/5", wf_txt)
+        self.assertIn("update_live_odds.py", wf_txt)
+        self.assertIn("toto_odds.json", wf_txt)
+
+        # 1. Oletuksena tyhjät Pelattu-ruudut + GitHub raw toto_odds.json + GitHub-avain UI
+        card = build_demo_race_card(target_date="2026-12-29", track_name="Kuopio", use_live_weather=False)
+        card.races[0].kaksari_odds = {"1-2": 8.0}
+        ra0 = RaceAnalysis(
+            card.races[0],
+            [
+                HorseAnalysis(1, 1, "Varma", "Kuski A", 1, 2100, 0, 36.0, 2.5, 1.0, 40.0),
+                HorseAnalysis(1, 2, "Haastaja", "Kuski B", 2, 2100, 0, 20.0, 5.0, 0.5, 22.0),
+            ],
+            kaksari_value_picks=[KaksariPairAnalysis(1, 2, "Varma", "Haastaja", 16.0, 6.25, 8.0, 1.28, 28.0)],
+            kaksari_tier_label="⭐ Vahva pelikohde",
+            kaksari_tier_key="strong",
+        )
+        rep = build_daily_report(card, [ra0])
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            html_txt = generate_web_report(rep, tmp / "index.html").read_text(encoding="utf-8")
+            self.assertIn('data-default-stake="10" onchange="onBetCheckboxToggle(this)"', html_txt)
+            self.assertNotIn('data-default-stake="10" checked', html_txt)
+            self.assertIn("https://raw.githubusercontent.com/jmyllyka/ravi/main/toto_odds.json", html_txt)
+            self.assertIn("isSnapshotFresh", html_txt)
+            self.assertIn("runWithProxyLock", html_txt)
+            self.assertIn("Math.min(6000", html_txt)
+            self.assertIn("⚙️ GitHub-avain", html_txt)
+            self.assertIn("ravi_github_token", html_txt)
+            self.assertIn("selected_bets.json", html_txt)
+            self.assertIn("Tallennettu GitHubiin ✓", html_txt)
+            self.assertIn("}, 1500)", html_txt)
+
+            # 2. update_live_odds_snapshot kirjoittaa toto_odds.jsonin oikeassa muodossa
+            from data_fetcher import VeikkausTotoClient
+
+            mock_api = MagicMock(spec=VeikkausTotoClient)
+            mock_api.fetch_cards_for_date.return_value = [{"cardId": 443846285, "trackName": "Kuopio", "country": "FI"}]
+            mock_api._fetch_card_pools.return_value = (
+                {1: {"pool_id": 901, "pool_name": "Toto5", "percentages": {1: 42.0}, "scratched_runners": set()}},
+                {1: 801},
+                {1: 701},
+            )
+            mock_api._fetch_win_distribution.return_value = ({1: 40.0}, {1: 2.3}, 801, set())
+            mock_api._fetch_kaksari_odds.return_value = {"1-2": 7.5}
+
+            def _get_json_side(path: str):
+                if path == "/card/443846285/races":
+                    return {"collection": [{"number": 1, "raceId": 1001, "raceStatus": "OPEN", "startTime": 1798560420000}]}
+                if path == "/race/1001/runners":
+                    return {"collection": [{"startNumber": 1, "scratched": False}, {"startNumber": 2, "scratched": False}]}
+                return {}
+
+            mock_api._get_json.side_effect = _get_json_side
+            odds_out = tmp / "toto_odds.json"
+            snap = update_live_odds_snapshot(odds_out, target_date="2026-12-29", client=mock_api)
+            assert snap is not None
+            self.assertIn("updated_epoch_ms", snap)
+            self.assertEqual(snap["races"]["1"]["kaksari_odds"]["1-2"], 7.5)
+            self.assertEqual(snap["races"]["1"]["runners"]["1"]["toto_pool_pct"], 42.0)
+
+            # 3. Tulosten tarkistus & tilastoseuranta vain selected_bets.jsonissa oleville kohteille
+            sel_path = tmp / "selected_bets.json"
+            sel_path.write_text(
+                json.dumps(
+                    {
+                        "2026-12-29": {
+                            "track_name": "Kuopio",
+                            "card_id": 443846285,
+                            "bets": [
+                                {
+                                    "key": "2026-12-29_Kuopio_L1_1-2",
+                                    "race_number": 1,
+                                    "pair": "1-2",
+                                    "odds": 7.5,
+                                    "stake": 10.0,
+                                    "tier": "strong",
+                                    "official": True,
+                                }
+                            ],
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            hist_path = tmp / "predictions_history.json"
+            hist_path.write_text(
+                json.dumps(
+                    {
+                        "cards": [
+                            {
+                                "date_str": "2026-12-29",
+                                "track_name": "Kuopio",
+                                "races": [
+                                    {
+                                        "race_number": 1,
+                                        "race_id": 1001,
+                                        "kaksari_pool_id": 701,
+                                        "is_novice": False,
+                                        "kaksari_tier_key": "strong",
+                                        "kaksari_picks": [{"pair": "1-2"}],
+                                        "outcome": None,
+                                    },
+                                    {
+                                        "race_number": 2,
+                                        "race_id": 1002,
+                                        "kaksari_pool_id": 702,
+                                        "is_novice": False,
+                                        "kaksari_tier_key": "strong",
+                                        "kaksari_picks": [{"pair": "3-4"}],
+                                        "outcome": None,
+                                    },
+                                ],
+                            }
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            mock_hippos = MagicMock()
+            mock_hippos._get_json.return_value = {"results": [{"probable": 750}]}
+            with patch("auto_calibrate.resolve_hippos_track_code", return_value="KU"), patch(
+                "auto_calibrate.fetch_hippos_race_results",
+                return_value=[
+                    {"program_number": 1, "placement": 1, "is_gallop": False, "disqualified_code": "", "absent": False},
+                    {"program_number": 2, "placement": 2, "is_gallop": False, "disqualified_code": "", "absent": False},
+                ],
+            ):
+                cnt = enrich_history_outcomes_from_hippos(hist_path, client=mock_hippos, selected_bets_path=sel_path)
+            # Vain L1 oli selected_bets.jsonissa -> vain L1 sai tuloksen, L2 jäi None
+            self.assertEqual(cnt, 1)
+            hist_loaded = json.loads(hist_path.read_text(encoding="utf-8"))
+            self.assertIsNotNone(hist_loaded["cards"][0]["races"][0]["outcome"])
+            self.assertIsNone(hist_loaded["cards"][0]["races"][1]["outcome"])
+
+            settled_cnt = settle_selected_bets_outcomes(sel_path, history_path=hist_path, client=mock_hippos)
+            self.assertEqual(settled_cnt, 1)
+            sel_after = json.loads(sel_path.read_text(encoding="utf-8"))
+            self.assertTrue(sel_after["2026-12-29"]["bets"][0]["outcome"]["won"])
+            self.assertAlmostEqual(sel_after["2026-12-29"]["bets"][0]["outcome"]["net_eur"], 65.0, places=1)
+
+            lt_sel = compute_live_tracking_stats(hist_path, selected_bets_path=sel_path)
+            self.assertTrue(lt_sel["selected_bets_only"])
+            self.assertEqual(lt_sel["all_kaksari"]["bets"], 1)
+            self.assertEqual(lt_sel["all_kaksari"]["wins"], 1)
+            self.assertAlmostEqual(lt_sel["all_kaksari"]["roi_pct"], 650.0, places=1)
+
 
 if __name__ == "__main__":
     unittest.main()

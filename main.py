@@ -7,9 +7,17 @@ import json
 import logging
 import os
 import sys
+import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, Optional
+
+try:
+    from zoneinfo import ZoneInfo
+
+    _HELSINKI_TZ = ZoneInfo("Europe/Helsinki")
+except Exception:
+    _HELSINKI_TZ = None
 
 
 def _load_dotenv(env_path: Path) -> None:
@@ -105,6 +113,17 @@ def _apply_opening_odds(report: Any, opening_path: Path, drop_threshold_pct: flo
 def _write_toto_odds_json(report: Any, target_path: Path) -> None:
     """Tallenna tuoreimmat Toto-peliprosentit ja kertoimet kevyeen JSON-tiedostoon selainta varten."""
     card = report.race_card
+    prev_races_outcomes: Dict[str, Any] = {}
+    if target_path.is_file():
+        try:
+            prev_raw = json.loads(target_path.read_text(encoding="utf-8"))
+            if isinstance(prev_raw, dict) and prev_raw.get("date_str") == card.date_str:
+                for rk, r_obj in (prev_raw.get("races") or {}).items():
+                    if isinstance(r_obj, dict) and r_obj.get("outcome"):
+                        prev_races_outcomes[str(rk)] = r_obj["outcome"]
+        except Exception:
+            prev_races_outcomes = {}
+
     races_payload: Dict[str, Any] = {}
     for ra in report.race_analyses:
         r = ra.race
@@ -130,13 +149,17 @@ def _write_toto_odds_json(report: Any, target_path: Path) -> None:
             "race_status": r.race_status,
             "start_timestamp_ms": r.start_timestamp_ms,
             "runners": runners_payload,
+            "outcome": prev_races_outcomes.get(str(r.race_number)),
         }
 
+    now_fi = datetime.now(_HELSINKI_TZ) if _HELSINKI_TZ is not None else datetime.now().astimezone()
     payload = {
         "date_str": card.date_str,
         "track_name": card.track_name,
         "card_id": card.card_id,
-        "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "updated_at": now_fi.strftime("%Y-%m-%d %H:%M:%S"),
+        "updated_iso": now_fi.isoformat(),
+        "updated_epoch_ms": int(time.time() * 1000),
         "races": races_payload,
     }
     target_path.parent.mkdir(parents=True, exist_ok=True)
@@ -384,12 +407,49 @@ def _save_race_archive(
     return archive_path
 
 
-def compute_live_tracking_stats(history_path: Path) -> Dict[str, Any]:
-    """Laske toteutunut ROI ja osumatarkkuus kertyneestä predictions_history.json-kirjanpidosta."""
+def load_selected_bets(selected_bets_path: Path) -> Dict[str, Any]:
+    """Lue käyttäjän GitHubiin / paikallisesti tallentamat pelatut Kaksari-kohteet (selected_bets.json)."""
+    if not selected_bets_path.is_file():
+        return {}
+    try:
+        loaded = json.loads(selected_bets_path.read_text(encoding="utf-8"))
+        return loaded if isinstance(loaded, dict) else {}
+    except Exception:
+        return {}
+
+
+def extract_selected_bet_index(
+    selected_map: Dict[str, Any],
+) -> tuple[set[tuple[str, int]], Dict[tuple[str, int, str], Dict[str, Any]]]:
+    """Poimi selected_bets.jsonista pelatut lähdöt ja (pvm, lähtö, pari) -indeksi."""
+    selected_races: set[tuple[str, int]] = set()
+    selected_pairs: Dict[tuple[str, int, str], Dict[str, Any]] = {}
+    for date_str, day_obj in (selected_map or {}).items():
+        if not isinstance(day_obj, dict):
+            continue
+        for bet in day_obj.get("bets") or []:
+            if not isinstance(bet, dict):
+                continue
+            rn = int(bet.get("race_number") or 0)
+            parts = [int(x) for x in str(bet.get("pair") or "").split("-") if x.strip().isdigit()]
+            if rn <= 0 or len(parts) != 2:
+                continue
+            pair_norm = f"{min(parts)}-{max(parts)}"
+            selected_races.add((str(date_str), rn))
+            selected_pairs[(str(date_str), rn, pair_norm)] = bet
+    return selected_races, selected_pairs
+
+
+def compute_live_tracking_stats(
+    history_path: Path,
+    selected_bets_path: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Laske toteutunut ROI ja osumatarkkuus vain ruksatuille kohteille (selected_bets.json) kun se on olemassa."""
     stats: Dict[str, Any] = {
         "updated_at": "",
         "settled_cards": 0,
         "settled_races": 0,
+        "selected_bets_only": False,
         "all_kaksari": {"bets": 0, "wins": 0, "hit_rate_pct": 0.0, "return_units": 0.0, "roi_pct": 0.0},
         "strong_kaksari": {"bets": 0, "wins": 0, "hit_rate_pct": 0.0, "return_units": 0.0, "roi_pct": 0.0},
         "kaksari": {"bets": 0, "wins": 0, "hit_rate_pct": 0.0, "return_units": 0.0, "roi_pct": 0.0},
@@ -405,17 +465,24 @@ def compute_live_tracking_stats(history_path: Path) -> Dict[str, Any]:
         },
         "settled_outcomes": {},
     }
-    if not history_path.is_file():
-        return stats
-    try:
-        raw = json.loads(history_path.read_text(encoding="utf-8"))
-        cards = raw.get("cards", []) if isinstance(raw, dict) else []
-        stats["updated_at"] = str(raw.get("updated_at") or "") if isinstance(raw, dict) else ""
-    except Exception:
-        return stats
+    sel_path = selected_bets_path or (history_path.parent / "selected_bets.json")
+    has_selected_file = sel_path.is_file()
+    sel_map = load_selected_bets(sel_path) if has_selected_file else {}
+    sel_races, sel_pairs = extract_selected_bet_index(sel_map) if has_selected_file else (set(), {})
+    stats["selected_bets_only"] = has_selected_file
+
+    cards: list[Dict[str, Any]] = []
+    if history_path.is_file():
+        try:
+            raw = json.loads(history_path.read_text(encoding="utf-8"))
+            cards = raw.get("cards", []) if isinstance(raw, dict) else []
+            stats["updated_at"] = str(raw.get("updated_at") or "") if isinstance(raw, dict) else ""
+        except Exception:
+            cards = []
 
     idea_v_pct_sum = 0.0
     settled_card_keys: set[str] = set()
+    counted_sel_keys: set[tuple[str, int, str]] = set()
 
     for card in cards:
         c_date = str(card.get("date_str") or "")
@@ -426,13 +493,16 @@ def compute_live_tracking_stats(history_path: Path) -> Dict[str, Any]:
             if not isinstance(outcome, dict) or not outcome.get("top2_pair"):
                 continue
 
+            race_num = int(race.get("race_number") or 0)
+            if has_selected_file and (c_date, race_num) not in sel_races:
+                continue
+
             settled_card_keys.add(c_key)
             stats["settled_races"] += 1
 
             win_pair = tuple(sorted(int(x) for x in outcome["top2_pair"]))
             payout = float(outcome.get("kaksari_payout") or 0.0)
-            race_num = race.get("race_number")
-            if c_date and c_track and race_num is not None:
+            if c_date and c_track and race_num > 0:
                 stats["settled_outcomes"][f"{c_date}_{c_track}_L{race_num}"] = {
                     "top2_pair": list(win_pair),
                     "kaksari_payout": payout,
@@ -452,7 +522,14 @@ def compute_live_tracking_stats(history_path: Path) -> Dict[str, Any]:
             is_strong = tier_key == "strong"
             for p in race.get("kaksari_picks") or []:
                 pair_parts = [int(x) for x in str(p.get("pair") or "").split("-") if x.strip().isdigit()]
-                won = len(pair_parts) == 2 and tuple(sorted(pair_parts)) == win_pair and payout > 0
+                if len(pair_parts) != 2:
+                    continue
+                pair_norm = f"{min(pair_parts)}-{max(pair_parts)}"
+                if has_selected_file:
+                    if (c_date, race_num, pair_norm) not in sel_pairs:
+                        continue
+                    counted_sel_keys.add((c_date, race_num, pair_norm))
+                won = tuple(sorted(pair_parts)) == win_pair and payout > 0
                 if is_official:
                     for tgt in (bucket, stats["all_kaksari"]):
                         tgt["bets"] += 1
@@ -485,6 +562,46 @@ def compute_live_tracking_stats(history_path: Path) -> Dict[str, Any]:
                     if prog == int(winner_num):
                         stats["v_game"]["idea_wins"] += 1
 
+    # Mukaan myös ne selected_bets.json-vedot, joiden tulos on ratkaistu suoraan selected_betsiin
+    if has_selected_file:
+        for (c_date, rn, pair_norm), bet in sel_pairs.items():
+            if (c_date, rn, pair_norm) in counted_sel_keys:
+                continue
+            out = bet.get("outcome")
+            if not isinstance(out, dict) or not out.get("top2_pair"):
+                continue
+            day_obj = sel_map.get(c_date) or {}
+            c_track = str(day_obj.get("track_name") or bet.get("track") or "")
+            win_pair = tuple(sorted(int(x) for x in out["top2_pair"]))
+            payout = float(out.get("kaksari_payout") or 0.0)
+            if c_date and c_track:
+                stats["settled_outcomes"][f"{c_date}_{c_track}_L{rn}"] = {
+                    "top2_pair": list(win_pair),
+                    "kaksari_payout": payout,
+                }
+            settled_card_keys.add(f"{c_date}_{c_track}")
+            stats["settled_races"] += 1
+            parts = [int(x) for x in pair_norm.split("-")]
+            won = tuple(sorted(parts)) == win_pair and payout > 0
+            tier_key = str(bet.get("tier") or "neutral")
+            is_official = bet.get("official", tier_key in {"strong", "neutral"})
+            if is_official:
+                for tgt in (stats["kaksari"], stats["all_kaksari"]):
+                    tgt["bets"] += 1
+                    if won:
+                        tgt["wins"] += 1
+                        tgt["return_units"] += payout
+            else:
+                stats["surprise_kaksari"]["bets"] += 1
+                if won:
+                    stats["surprise_kaksari"]["wins"] += 1
+                    stats["surprise_kaksari"]["return_units"] += payout
+            if tier_key == "strong":
+                stats["strong_kaksari"]["bets"] += 1
+                if won:
+                    stats["strong_kaksari"]["wins"] += 1
+                    stats["strong_kaksari"]["return_units"] += payout
+
     stats["settled_cards"] = len(settled_card_keys)
     for bkey in ("all_kaksari", "strong_kaksari", "kaksari", "surprise_kaksari"):
         b = stats[bkey]
@@ -502,16 +619,115 @@ def compute_live_tracking_stats(history_path: Path) -> Dict[str, Any]:
     return stats
 
 
+def settle_selected_bets_outcomes(
+    selected_bets_path: Path,
+    history_path: Optional[Path] = None,
+    client: Optional[VeikkausTotoClient] = None,
+) -> int:
+    """Tarkista ja tallenna toteutuneet tulokset vain tiedostoon selected_bets.json ruksatuille kohteille."""
+    sel_map = load_selected_bets(selected_bets_path)
+    if not sel_map:
+        return 0
+
+    hist_outcomes: Dict[tuple[str, int], Dict[str, Any]] = {}
+    if history_path and history_path.is_file():
+        try:
+            h_raw = json.loads(history_path.read_text(encoding="utf-8"))
+            for c in h_raw.get("cards", []) or []:
+                c_date = str(c.get("date_str") or "")
+                for r in c.get("races", []) or []:
+                    out = r.get("outcome")
+                    rn = int(r.get("race_number") or 0)
+                    if c_date and rn > 0 and isinstance(out, dict) and out.get("top2_pair"):
+                        hist_outcomes[(c_date, rn)] = out
+        except Exception:
+            pass
+
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    updated_count = 0
+    card_races_cache: Dict[str, Dict[int, Dict[str, Any]]] = {}
+
+    for date_str, day_obj in sel_map.items():
+        if not isinstance(day_obj, dict) or str(date_str) > today_str:
+            continue
+        track_name = str(day_obj.get("track_name") or "")
+        card_id = day_obj.get("card_id")
+        htc: Optional[str] = None
+        for bet in day_obj.get("bets") or []:
+            if not isinstance(bet, dict):
+                continue
+            if isinstance(bet.get("outcome"), dict) and bet["outcome"].get("top2_pair"):
+                continue
+            rn = int(bet.get("race_number") or 0)
+            if rn <= 0:
+                continue
+            out = hist_outcomes.get((str(date_str), rn))
+            if out is None and client is not None:
+                # Hae tulos vain tälle ruksatuille lähdölle
+                race_info: Dict[str, Any] = {"race_number": rn, "race_id": None, "kaksari_pool_id": None}
+                if card_id:
+                    ckey = str(card_id)
+                    if ckey not in card_races_cache:
+                        try:
+                            raw_r = client._get_json(f"/card/{card_id}/races")
+                            items_r = raw_r.get("collection", raw_r) if isinstance(raw_r, dict) else raw_r
+                            _, _, kak_map = client._fetch_card_pools(int(card_id))
+                            card_races_cache[ckey] = {
+                                int(it.get("number") or it.get("raceNumber") or 0): {
+                                    "race_number": int(it.get("number") or it.get("raceNumber") or 0),
+                                    "race_id": it.get("raceId"),
+                                    "kaksari_pool_id": kak_map.get(int(it.get("number") or it.get("raceNumber") or 0)),
+                                }
+                                for it in (items_r or [])
+                                if (it.get("number") or it.get("raceNumber"))
+                            }
+                        except Exception:
+                            card_races_cache[ckey] = {}
+                    race_info = card_races_cache[ckey].get(rn, race_info)
+                if htc is None and track_name:
+                    htc = resolve_hippos_track_code(str(date_str), track_name)
+                if _settle_prediction_race_outcome(
+                    race_info,
+                    client,
+                    date_str=str(date_str),
+                    track_name=track_name,
+                    hippos_tc=htc,
+                ):
+                    out = race_info.get("outcome")
+
+            if isinstance(out, dict) and out.get("top2_pair"):
+                win_pair = tuple(sorted(int(x) for x in out["top2_pair"]))
+                payout = float(out.get("kaksari_payout") or 0.0)
+                parts = [int(x) for x in str(bet.get("pair") or "").split("-") if x.strip().isdigit()]
+                won = len(parts) == 2 and tuple(sorted(parts)) == win_pair and payout > 0
+                stake = float(bet.get("stake") or (10.0 if bet.get("tier") == "strong" else 2.0))
+                ret_eur = round(stake * payout, 2) if won else 0.0
+                bet["outcome"] = {
+                    "top2_pair": list(win_pair),
+                    "kaksari_payout": payout,
+                    "won": won,
+                    "return_eur": ret_eur,
+                    "net_eur": round(ret_eur - stake, 2),
+                }
+                updated_count += 1
+
+    if updated_count > 0:
+        selected_bets_path.write_text(json.dumps(sel_map, ensure_ascii=False, indent=2), encoding="utf-8")
+        logger.info("Päivitettiin toteutunut tulos %d ruksatulle kohteelle (%s).", updated_count, selected_bets_path.name)
+    return updated_count
+
+
 def _update_predictions_history(
     report: Any,
     history_path: Path,
     client: Optional[VeikkausTotoClient] = None,
     settle_past: bool = True,
+    selected_bets_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
     Tallenna päivän lasketut ennusteet ja kertoimet tiedostoon predictions_history.json.
     Säilyttää lähdön viimeisen OPEN-hetken ennusteen lukittuna lähdön sulkeuduttua
-    ja päivittää aiempien päivien toteutuneet tulokset.
+    ja tarkistaa tulokset vain tiedostoon selected_bets.json ruksatuille kohteille (kun tiedosto on käytössä).
     """
     data: Dict[str, Any] = {"updated_at": "", "cards": []}
     if history_path.is_file():
@@ -523,6 +739,10 @@ def _update_predictions_history(
                 data = {"updated_at": "", "cards": loaded}
         except Exception as exc:
             logger.warning("Ennustehistorian luku epäonnistui (%s), alustetaan uusi.", exc)
+
+    sel_path = selected_bets_path or (history_path.parent / "selected_bets.json")
+    has_selected_file = sel_path.is_file()
+    sel_races, _ = extract_selected_bet_index(load_selected_bets(sel_path)) if has_selected_file else (set(), {})
 
     cards: list[Dict[str, Any]] = list(data.get("cards") or [])
     card = report.race_card
@@ -538,6 +758,9 @@ def _update_predictions_history(
             if p_date > today_str:
                 continue
             for past_race in past_card.get("races", []) or []:
+                p_rn = int(past_race.get("race_number") or 0)
+                if has_selected_file and (p_date, p_rn) not in sel_races:
+                    continue
                 if past_race.get("outcome") is None and past_race.get("race_id"):
                     ck = (p_date, p_track.lower())
                     if ck not in hippos_tc_map:
@@ -639,7 +862,12 @@ def _update_predictions_history(
                 "outcome": prev_r.get("outcome") if prev_r else None,
             }
 
-        if status_upper in finished_statuses and race_entry.get("outcome") is None and client is not None:
+        if (
+            status_upper in finished_statuses
+            and race_entry.get("outcome") is None
+            and client is not None
+            and (not has_selected_file or (card.date_str, r.race_number) in sel_races)
+        ):
             htc = resolve_hippos_track_code(card.date_str, card.track_name)
             _settle_prediction_race_outcome(
                 race_entry,
@@ -789,12 +1017,19 @@ def run_pipeline(
     report.statistical_highlights = extract_statistical_highlights(report.race_analyses, report.upsets)
 
     history_path = root_dir / "predictions_history.json"
+    selected_bets_path = root_dir / "selected_bets.json"
     if live_client is not None:
-        _update_predictions_history(report, history_path, client=live_client)
+        _update_predictions_history(
+            report,
+            history_path,
+            client=live_client,
+            selected_bets_path=selected_bets_path,
+        )
         logger.info("Ennustehistoria päivitetty: %s", history_path)
+        settle_selected_bets_outcomes(selected_bets_path, history_path=history_path, client=live_client)
         archive_path = _save_race_archive(race_card, report, root_dir / "race_archive", client=live_client)
         logger.info("Täydellinen päiväarkisto tallennettu: %s", archive_path)
-    report.live_tracking = compute_live_tracking_stats(history_path)
+    report.live_tracking = compute_live_tracking_stats(history_path, selected_bets_path=selected_bets_path)
 
     out_path = generate_web_report(report, output_html)
     _write_toto_odds_json(report, out_path.parent / "toto_odds.json")

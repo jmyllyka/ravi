@@ -385,7 +385,6 @@ def _render_kaksari_item_html(
     bet_key = f"{date_str}_{track_name}_L{race_num}_{pair_str}"
     is_official = tier_key in {"strong", "neutral"}
     def_stake = 10 if tier_key == "strong" else 2
-    checked_attr = " checked" if is_official else ""
     return (
         f'<li class="kaksari-item">'
         f'<div class="kaksari-item-main">'
@@ -400,7 +399,7 @@ def _render_kaksari_item_html(
         f'<input type="checkbox" class="bet-played-cb" '
         f'data-bet-key="{_esc(bet_key)}" data-race="{race_num}" data-pair="{pair_str}" '
         f'data-odds="{market_odds:.2f}" data-tier="{_esc(tier_key)}" data-official="{"1" if is_official else "0"}" '
-        f'data-default-stake="{def_stake}"{checked_attr} '
+        f'data-default-stake="{def_stake}" '
         f'onchange="onBetCheckboxToggle(this)" /> '
         f'<span>Pelattu</span></label>'
         f'<label class="bet-stake-lbl">Panos €: '
@@ -628,6 +627,11 @@ def _build_live_config(report: DailyReport) -> Dict[str, Any]:
         "kaksari_bomb_min_ev": 1.60,
         "kaksari_bomb_max_picks": 2,
         "kaksari_bomb_max_bet_pct": 12.0,
+        "github_repo": "jmyllyka/ravi",
+        "github_branch": "main",
+        "toto_odds_raw_url": "https://raw.githubusercontent.com/jmyllyka/ravi/main/toto_odds.json",
+        "selected_bets_raw_url": "https://raw.githubusercontent.com/jmyllyka/ravi/main/selected_bets.json",
+        "selected_bets_path": "selected_bets.json",
         "live_tracking": report.live_tracking or {},
     }
 
@@ -775,6 +779,49 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       border-color: #cbd5e1;
       color: #ffffff;
     }}
+    .bets-save-status {{
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }}
+    .bets-save-status.ok {{ color: #86efac; }}
+    .bets-save-status.warn {{ color: #fde68a; }}
+    .bets-save-status.err {{ color: #fca5a5; }}
+    .github-token-panel {{
+      margin-top: 0.55rem;
+      padding: 0.55rem 0.75rem;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem 0.65rem;
+      font-size: 0.8rem;
+    }}
+    .github-token-panel[hidden] {{ display: none; }}
+    .token-panel-lbl {{ font-weight: 600; color: #e2e8f0; }}
+    .token-input {{
+      width: 14rem;
+      max-width: 100%;
+      padding: 0.3rem 0.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 6px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.8rem;
+    }}
+    .token-save-btn, .token-clear-btn {{
+      padding: 0.32rem 0.65rem;
+      border-radius: 6px;
+      border: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }}
+    .token-save-btn {{ background: #0d9488; color: #fff; }}
+    .token-clear-btn {{ background: #475569; color: #f8fafc; }}
+    .token-hint {{ font-size: 0.74rem; color: #94a3b8; }}
     .refresh-status {{
       font-size: 0.8rem;
       color: #cbd5e1;
@@ -1532,7 +1579,18 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         <button id="toggle-finished-btn" type="button" class="toggle-finished-btn" onclick="toggleAllFinishedRaces()">
           Piilota ajetut lähdöt
         </button>
+        <button id="github-token-btn" type="button" class="toggle-finished-btn" onclick="toggleGithubTokenPanel()">
+          ⚙️ GitHub-avain
+        </button>
+        <span id="bets-save-status" class="bets-save-status"></span>
         <span id="refresh-status" class="refresh-status">Haetaan tuoreita peliprosentteja ja kertoimia...</span>
+      </div>
+      <div id="github-token-panel" class="github-token-panel" hidden>
+        <label for="github-token-input" class="token-panel-lbl">GitHub-avain (<code>selected_bets.json</code>):</label>
+        <input type="password" id="github-token-input" class="token-input" placeholder="github_pat_... / ghp_..." autocomplete="off" />
+        <button type="button" class="token-save-btn" onclick="saveGithubTokenFromInput()">Tallenna</button>
+        <button type="button" class="token-clear-btn" onclick="clearGithubToken()">Poista</button>
+        <span class="token-hint">Tallentuu vain selaimesi localStorageen (Contents Read &amp; Write).</span>
       </div>
       <nav class="nav-strip" aria-label="Lähdöt">
         {race_nav}
@@ -1563,9 +1621,16 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     let directCorsBlocked = false;
     let preferredCorsRouteId = null;
     let nextExternalFetchAt = 0;
+    let proxySerialTail = Promise.resolve();
 
     function sleepMs(ms) {{
       return new Promise(resolve => setTimeout(resolve, ms));
+    }}
+
+    function runWithProxyLock(taskFn) {{
+      const next = proxySerialTail.then(() => taskFn(), () => taskFn());
+      proxySerialTail = next.catch(() => undefined);
+      return next;
     }}
 
     async function paceExternalFetch(minGapMs = 180) {{
@@ -1590,11 +1655,11 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     function buildCorsCandidateRoutes(freshUrl) {{
       const enc = encodeURIComponent(freshUrl);
       const baseRoutes = [
-        {{ id: "direct", label: "Suora", url: freshUrl, timeoutMs: 4500, isProxy: false, wrapper: "raw" }},
-        {{ id: "allorigins_raw", label: "AllOrigins Raw", url: `https://api.allorigins.win/raw?url=${{enc}}`, timeoutMs: 12000, isProxy: true, wrapper: "raw" }},
-        {{ id: "allorigins_get", label: "AllOrigins JSON", url: `https://api.allorigins.win/get?url=${{enc}}`, timeoutMs: 12000, isProxy: true, wrapper: "allorigins_get" }},
-        {{ id: "codetabs", label: "CodeTabs", url: `https://api.codetabs.com/v1/proxy?quest=${{enc}}`, timeoutMs: 8500, isProxy: true, wrapper: "raw" }},
-        {{ id: "corsproxy_io", label: "CorsProxy.io", url: `https://corsproxy.io/?url=${{enc}}`, timeoutMs: 5500, isProxy: true, wrapper: "raw" }},
+        {{ id: "direct", label: "Suora", url: freshUrl, timeoutMs: 4000, isProxy: false, wrapper: "raw" }},
+        {{ id: "allorigins_raw", label: "AllOrigins Raw", url: `https://api.allorigins.win/raw?url=${{enc}}`, timeoutMs: 6000, isProxy: true, wrapper: "raw" }},
+        {{ id: "allorigins_get", label: "AllOrigins JSON", url: `https://api.allorigins.win/get?url=${{enc}}`, timeoutMs: 6000, isProxy: true, wrapper: "allorigins_get" }},
+        {{ id: "codetabs", label: "CodeTabs", url: `https://api.codetabs.com/v1/proxy?quest=${{enc}}`, timeoutMs: 6000, isProxy: true, wrapper: "raw" }},
+        {{ id: "corsproxy_io", label: "CorsProxy.io", url: `https://corsproxy.io/?url=${{enc}}`, timeoutMs: 5000, isProxy: true, wrapper: "raw" }},
       ];
       let customProxy = "";
       try {{
@@ -1604,7 +1669,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         const proxyUrl = customProxy.includes("{{url}}")
           ? customProxy.replace("{{url}}", enc)
           : `${{customProxy}}${{customProxy.endsWith("=") || customProxy.endsWith("/") || customProxy.endsWith("?") ? "" : "?url="}}${{enc}}`;
-        baseRoutes.splice(1, 0, {{ id: "custom", label: "Oma proxy", url: proxyUrl, timeoutMs: 10000, isProxy: true, wrapper: "raw" }});
+        baseRoutes.splice(1, 0, {{ id: "custom", label: "Oma proxy", url: proxyUrl, timeoutMs: 6000, isProxy: true, wrapper: "raw" }});
       }}
       const isHttpOrigin = typeof window !== "undefined" && /^https?:/i.test(window.location?.protocol || "");
       const isLocalHost = typeof window !== "undefined" && /^(localhost|127\\.0\\.0\\.1)$/i.test(window.location?.hostname || "");
@@ -1625,24 +1690,25 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     }}
 
     async function fetchJsonWithCorsFallback(targetUrl) {{
-      const sep = targetUrl.includes("?") ? "&" : "?";
-      const freshUrl = `${{targetUrl}}${{sep}}_=${{Date.now()}}`;
-      const candidates = buildCorsCandidateRoutes(freshUrl);
-      const attemptLogs = [];
-      let sawDirectCors = false;
-      let sawProxy403 = false;
-      let saw429 = false;
-      let sawTimeout = false;
-      let lastUpstreamStatus = null;
+      return await runWithProxyLock(async () => {{
+        const sep = targetUrl.includes("?") ? "&" : "?";
+        const freshUrl = `${{targetUrl}}${{sep}}_=${{Date.now()}}`;
+        const candidates = buildCorsCandidateRoutes(freshUrl);
+        const attemptLogs = [];
+        let sawDirectCors = false;
+        let sawProxy403 = false;
+        let saw429 = false;
+        let sawTimeout = false;
+        let lastUpstreamStatus = null;
 
-      for (const route of candidates) {{
-        if (route.isProxy) {{
-          await paceExternalFetch(180);
-        }}
-        const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), route.timeoutMs || 9000);
-        try {{
-          const resp = await fetch(route.url, {{ cache: "no-store", signal: ctrl.signal }});
+        for (const route of candidates) {{
+          if (route.isProxy) {{
+            await paceExternalFetch(200);
+          }}
+          const ctrl = new AbortController();
+          const tid = setTimeout(() => ctrl.abort(), Math.min(6000, route.timeoutMs || 6000));
+          try {{
+            const resp = await fetch(route.url, {{ cache: "no-store", signal: ctrl.signal }});
           if (!resp.ok) {{
             const code = resp.status;
             attemptLogs.push(`${{route.label}}: HTTP ${{code}}`);
@@ -1696,45 +1762,46 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
             continue;
           }}
 
-          if (route.isProxy) preferredCorsRouteId = route.id;
-          return parsed;
-        }} catch (err) {{
-          if (err && err.name === "AbortError") {{
-            sawTimeout = true;
-            attemptLogs.push(`${{route.label}}: Aikakatkaisu`);
-          }} else if (!route.isProxy) {{
-            directCorsBlocked = true;
-            sawDirectCors = true;
-            attemptLogs.push(`${{route.label}}: CORS-esto`);
-          }} else {{
-            attemptLogs.push(`${{route.label}}: ${{err?.message || "Verkkovirhe"}}`);
+      if (route.isProxy) preferredCorsRouteId = route.id;
+            return parsed;
+          }} catch (err) {{
+            if (err && err.name === "AbortError") {{
+              sawTimeout = true;
+              attemptLogs.push(`${{route.label}}: Aikakatkaisu`);
+            }} else if (!route.isProxy) {{
+              directCorsBlocked = true;
+              sawDirectCors = true;
+              attemptLogs.push(`${{route.label}}: CORS-esto`);
+            }} else {{
+              attemptLogs.push(`${{route.label}}: ${{err?.message || "Verkkovirhe"}}`);
+            }}
+          }} finally {{
+            clearTimeout(tid);
           }}
-        }} finally {{
-          clearTimeout(tid);
         }}
-      }}
 
-      let shortReason = "Yhteysvirhe";
-      if (lastUpstreamStatus === 404 || lastUpstreamStatus === 410) {{
-        shortReason = `Suljettu / HTTP ${{lastUpstreamStatus}}`;
-      }} else if (saw429 || lastUpstreamStatus === 429) {{
-        shortReason = "HTTP 429 (ruuhka)";
-      }} else if (sawDirectCors && sawProxy403) {{
-        shortReason = "HTTP 403 / CORS";
-      }} else if (lastUpstreamStatus) {{
-        shortReason = `HTTP ${{lastUpstreamStatus}}`;
-      }} else if (sawTimeout) {{
-        shortReason = "Aikakatkaisu";
-      }} else if (sawDirectCors) {{
-        shortReason = "CORS-esto";
-      }}
+        let shortReason = "Yhteysvirhe";
+        if (lastUpstreamStatus === 404 || lastUpstreamStatus === 410) {{
+          shortReason = `Suljettu / HTTP ${{lastUpstreamStatus}}`;
+        }} else if (saw429 || lastUpstreamStatus === 429) {{
+          shortReason = "HTTP 429 (ruuhka)";
+        }} else if (sawDirectCors && sawProxy403) {{
+          shortReason = "HTTP 403 / CORS";
+        }} else if (lastUpstreamStatus) {{
+          shortReason = `HTTP ${{lastUpstreamStatus}}`;
+        }} else if (sawTimeout) {{
+          shortReason = "Aikakatkaisu";
+        }} else if (sawDirectCors) {{
+          shortReason = "CORS-esto";
+        }}
 
-      const finalErr = new Error(`Rajapintahaku epäonnistui (${{shortReason}}): ${{attemptLogs.join(" | ")}}`);
-      finalErr.shortReason = shortReason;
-      finalErr.httpStatus = lastUpstreamStatus;
-      finalErr.isClosedPool = (lastUpstreamStatus === 404 || lastUpstreamStatus === 410);
-      finalErr.details = attemptLogs.join(" | ");
-      throw finalErr;
+        const finalErr = new Error(`Rajapintahaku epäonnistui (${{shortReason}}): ${{attemptLogs.join(" | ")}}`);
+        finalErr.shortReason = shortReason;
+        finalErr.httpStatus = lastUpstreamStatus;
+        finalErr.isClosedPool = (lastUpstreamStatus === 404 || lastUpstreamStatus === 410);
+        finalErr.details = attemptLogs.join(" | ");
+        throw finalErr;
+      }});
     }}
 
     function applyRunnerUpdate(cardEl, marketPct, poolLabel, winOdds, openingOdds, isScratched) {{
@@ -2046,7 +2113,6 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       const tierKey = (RAVI_CONFIG.races_meta || {{}})[String(raceNum)]?.kaksari_tier_key || "neutral";
       const isOfficial = tierKey === "strong" || tierKey === "neutral";
       const defStake = defaultStakeForTier(tierKey);
-      const checkedAttr = isOfficial ? " checked" : "";
       const itemsHtml = top.map(p => {{
         const pairStr = `${{p.r1}}-${{p.r2}}`;
         const betKey = `${{RAVI_CONFIG.date_str}}_${{RAVI_CONFIG.track_name}}_L${{raceNum}}_${{pairStr}}`;
@@ -2063,7 +2129,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           `<label class="bet-check-lbl">` +
           `<input type="checkbox" class="bet-played-cb" data-bet-key="${{escHtml(betKey)}}" ` +
           `data-race="${{raceNum}}" data-pair="${{pairStr}}" data-odds="${{p.marketOdds.toFixed(2)}}" ` +
-          `data-tier="${{escHtml(tierKey)}}" data-official="${{isOfficial ? "1" : "0"}}" data-default-stake="${{defStake}}"${{checkedAttr}} onchange="onBetCheckboxToggle(this)" /> <span>Pelattu</span></label>` +
+          `data-tier="${{escHtml(tierKey)}}" data-official="${{isOfficial ? "1" : "0"}}" data-default-stake="${{defStake}}" onchange="onBetCheckboxToggle(this)" /> <span>Pelattu</span></label>` +
           `<label class="bet-stake-lbl">Panos €: ` +
           `<input type="number" class="bet-stake-input" min="0.5" step="0.5" value="" ` +
           `placeholder="${{defStake}} €" title="Valinnainen panos euroina (oletus ${{defStake}} €)" ` +
@@ -2078,8 +2144,10 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     }}
 
     const PLAYED_BETS_STORAGE_KEY = "raviavustaja_played_bets_v1";
+    const GITHUB_TOKEN_STORAGE_KEY = "ravi_github_token";
     const runtimeSettledOutcomes = Object.assign({{}}, (RAVI_CONFIG.live_tracking || {{}}).settled_outcomes || {{}});
     let runtimeSystemStats = RAVI_CONFIG.live_tracking || {{}};
+    let githubSyncDebounceTimer = null;
 
     function defaultStakeForTier(tierKey) {{
       return tierKey === "strong" ? 10.0 : 2.0;
@@ -2093,6 +2161,81 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
 
     function formatEurPlain(val) {{
       return `${{Number(val || 0).toFixed(2).replace(".", ",")}} €`;
+    }}
+
+    function getGithubToken() {{
+      try {{
+        return String(localStorage.getItem(GITHUB_TOKEN_STORAGE_KEY) || "").trim();
+      }} catch (_) {{
+        return "";
+      }}
+    }}
+
+    function updateGithubTokenButtonUI() {{
+      const btn = document.getElementById("github-token-btn");
+      if (!btn) return;
+      const hasTok = Boolean(getGithubToken());
+      btn.textContent = hasTok ? "⚙️ GitHub-avain ✓" : "⚙️ GitHub-avain";
+      btn.classList.toggle("is-active", hasTok);
+    }}
+
+    function setBetsSaveStatus(text, cls = "") {{
+      const el = document.getElementById("bets-save-status");
+      if (!el) return;
+      el.className = `bets-save-status${{cls ? " " + cls : ""}}`;
+      el.textContent = text;
+    }}
+
+    function toggleGithubTokenPanel() {{
+      const panel = document.getElementById("github-token-panel");
+      if (!panel) return;
+      const willOpen = panel.hidden;
+      panel.hidden = !willOpen;
+      if (willOpen) {{
+        const inp = document.getElementById("github-token-input");
+        if (inp) inp.value = getGithubToken();
+      }}
+    }}
+
+    function saveGithubTokenFromInput() {{
+      const inp = document.getElementById("github-token-input");
+      if (!inp) return;
+      const val = inp.value.trim();
+      try {{
+        if (val) localStorage.setItem(GITHUB_TOKEN_STORAGE_KEY, val);
+        else localStorage.removeItem(GITHUB_TOKEN_STORAGE_KEY);
+      }} catch (_) {{}}
+      updateGithubTokenButtonUI();
+      const panel = document.getElementById("github-token-panel");
+      if (panel) panel.hidden = true;
+      if (val) {{
+        setBetsSaveStatus("GitHub-avain asetettu ✓", "ok");
+        syncSelectedBetsToGitHub();
+      }} else {{
+        setBetsSaveStatus("GitHub-avain poistettu", "warn");
+      }}
+    }}
+
+    function clearGithubToken() {{
+      try {{ localStorage.removeItem(GITHUB_TOKEN_STORAGE_KEY); }} catch (_) {{}}
+      const inp = document.getElementById("github-token-input");
+      if (inp) inp.value = "";
+      updateGithubTokenButtonUI();
+      setBetsSaveStatus("GitHub-avain poistettu", "warn");
+    }}
+
+    function encodeUtf8Base64(str) {{
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (const b of bytes) bin += String.fromCharCode(b);
+      return btoa(bin);
+    }}
+
+    function decodeUtf8Base64(b64) {{
+      const bin = atob(String(b64 || "").replace(/\\s+/g, ""));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
     }}
 
     function loadPlayedBetsMap() {{
@@ -2113,45 +2256,151 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
 
     function syncBetCheckboxesFromStorage() {{
       const betsMap = loadPlayedBetsMap();
-      let changed = false;
       document.querySelectorAll(".bet-played-cb").forEach(cb => {{
         const key = cb.dataset.betKey;
-        const tierKey = cb.dataset.tier || "neutral";
-        const isOfficial = cb.dataset.official === "1" || tierKey === "strong" || tierKey === "neutral";
-        let rec = betsMap[key];
-        if (rec === undefined) {{
-          if (isOfficial) {{
-            const defStake = defaultStakeForTier(tierKey);
-            rec = {{
-              key,
-              date: RAVI_CONFIG.date_str,
-              track: RAVI_CONFIG.track_name,
-              race_number: parseInt(cb.dataset.race || "0", 10),
-              pair: cb.dataset.pair || "",
-              odds: parseFloat(cb.dataset.odds || "0") || 0,
-              stake: defStake,
-              custom_stake: false,
-              tier: tierKey,
-              official: true,
-              checked: true,
-              saved_at: new Date().toISOString()
-            }};
-            betsMap[key] = rec;
-            try {{ localStorage.setItem(key, JSON.stringify(rec)); }} catch (_) {{}}
-            changed = true;
-            cb.checked = true;
-          }} else {{
-            cb.checked = false;
-          }}
-        }} else {{
-          cb.checked = Boolean(rec && rec.checked);
-        }}
+        const rec = betsMap[key];
+        // Oletuksena kaikki Pelattu-ruudut ovat tyhjiä (checked = false) kunnes käyttäjä itse ruksaa ne
+        cb.checked = Boolean(rec && rec.checked);
         const stakeEl = document.querySelector(`.bet-stake-input[data-bet-key="${{CSS.escape(key)}}"]`);
         if (stakeEl) {{
           stakeEl.value = (rec && rec.custom_stake && rec.stake) ? String(rec.stake) : "";
         }}
       }});
-      if (changed) savePlayedBetsMap(betsMap);
+    }}
+
+    async function syncSelectedBetsToGitHub(retryOnConflict = true) {{
+      const token = getGithubToken();
+      if (!token) {{
+        setBetsSaveStatus("Tallennettu selaimeen (aseta ⚙️ GitHub-avain pilvitallennukseen)", "warn");
+        return false;
+      }}
+      const repo = RAVI_CONFIG.github_repo || "jmyllyka/ravi";
+      const branch = RAVI_CONFIG.github_branch || "main";
+      const filePath = RAVI_CONFIG.selected_bets_path || "selected_bets.json";
+      const apiUrl = `https://api.github.com/repos/${{repo}}/contents/${{filePath}}`;
+      setBetsSaveStatus("Tallennetaan GitHubiin...", "");
+      try {{
+        let existingDoc = {{}};
+        let fileSha = null;
+        const getResp = await fetch(`${{apiUrl}}?ref=${{encodeURIComponent(branch)}}&t=${{Date.now()}}`, {{
+          cache: "no-store",
+          headers: {{
+            "Accept": "application/vnd.github+json",
+            "Authorization": `Bearer ${{token}}`
+          }}
+        }});
+        if (getResp.ok) {{
+          const metaJson = await getResp.json();
+          fileSha = metaJson.sha || null;
+          if (metaJson.content) {{
+            try {{
+              const parsedDoc = JSON.parse(decodeUtf8Base64(metaJson.content));
+              if (parsedDoc && typeof parsedDoc === "object") existingDoc = parsedDoc;
+            }} catch (_) {{}}
+          }}
+        }} else if (getResp.status !== 404) {{
+          throw new Error(`HTTP ${{getResp.status}}`);
+        }}
+
+        const dateStr = String(RAVI_CONFIG.date_str || "");
+        const betsMap = loadPlayedBetsMap();
+        const todaysBets = Object.values(betsMap)
+          .filter(b => b && b.checked && b.date === dateStr)
+          .sort((a, b) => (Number(a.race_number || 0) - Number(b.race_number || 0)) || String(a.pair).localeCompare(String(b.pair)));
+
+        if (todaysBets.length > 0) {{
+          existingDoc[dateStr] = {{
+            track_name: RAVI_CONFIG.track_name,
+            card_id: RAVI_CONFIG.card_id || null,
+            updated_at: new Date().toISOString(),
+            bets: todaysBets.map(b => ({{
+              key: b.key,
+              race_number: b.race_number,
+              pair: b.pair,
+              odds: b.odds,
+              stake: b.stake,
+              custom_stake: Boolean(b.custom_stake),
+              tier: b.tier,
+              official: Boolean(b.official),
+              saved_at: b.saved_at || new Date().toISOString()
+            }}))
+          }};
+        }} else {{
+          delete existingDoc[dateStr];
+        }}
+
+        const nextContentStr = JSON.stringify(existingDoc, null, 2) + "\\n";
+        const putBody = {{
+          message: todaysBets.length > 0
+            ? `Tallenna pelatut kohteet (${{dateStr}} ${{RAVI_CONFIG.track_name}})`
+            : `Poista päivän valinnat (${{dateStr}})`,
+          content: encodeUtf8Base64(nextContentStr),
+          branch
+        }};
+        if (fileSha) putBody.sha = fileSha;
+
+        const putResp = await fetch(apiUrl, {{
+          method: "PUT",
+          headers: {{
+            "Accept": "application/vnd.github+json",
+            "Authorization": `Bearer ${{token}}`,
+            "Content-Type": "application/json"
+          }},
+          body: JSON.stringify(putBody)
+        }});
+        if (putResp.status === 409 && retryOnConflict) {{
+          return await syncSelectedBetsToGitHub(false);
+        }}
+        if (!putResp.ok) {{
+          throw new Error(`HTTP ${{putResp.status}}`);
+        }}
+        setBetsSaveStatus("Tallennettu GitHubiin ✓", "ok");
+        return true;
+      }} catch (err) {{
+        const reason = summarizeFetchError(err);
+        console.error("GitHub selected_bets.json tallennus epäonnistui:", err);
+        setBetsSaveStatus(`GitHub-tallennusvirhe (${{reason}})`, "err");
+        return false;
+      }}
+    }}
+
+    function scheduleSelectedBetsGitHubSync() {{
+      if (githubSyncDebounceTimer) clearTimeout(githubSyncDebounceTimer);
+      if (getGithubToken()) {{
+        setBetsSaveStatus("Tallennetaan...", "");
+      }}
+      githubSyncDebounceTimer = setTimeout(() => {{
+        syncSelectedBetsToGitHub();
+      }}, 1500);
+    }}
+
+    async function loadRemoteSelectedBetsOnStart() {{
+      const urls = [
+        RAVI_CONFIG.selected_bets_raw_url ? `${{RAVI_CONFIG.selected_bets_raw_url}}?t=${{Date.now()}}` : "",
+        `./selected_bets.json?t=${{Date.now()}}`
+      ].filter(Boolean);
+      for (const u of urls) {{
+        try {{
+          const resp = await fetch(u, {{ cache: "no-store" }});
+          if (!resp.ok) continue;
+          const doc = await resp.json();
+          const dateStr = String(RAVI_CONFIG.date_str || "");
+          const dayObj = doc && doc[dateStr];
+          if (dayObj && Array.isArray(dayObj.bets)) {{
+            const betsMap = loadPlayedBetsMap();
+            let changed = false;
+            for (const b of dayObj.bets) {{
+              if (b && b.key && !betsMap[b.key]) {{
+                betsMap[b.key] = Object.assign({{ date: dateStr, track: dayObj.track_name || RAVI_CONFIG.track_name, checked: true }}, b);
+                changed = true;
+              }}
+            }}
+            if (changed) savePlayedBetsMap(betsMap);
+          }}
+          return true;
+        }} catch (_) {{}}
+      }}
+      return false;
     }}
 
     function onBetCheckboxToggle(cbEl) {{
@@ -2183,30 +2432,12 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         betsMap[key] = entry;
         try {{ localStorage.setItem(key, JSON.stringify(entry)); }} catch (_) {{}}
       }} else {{
-        if (isOfficial) {{
-          const entry = {{
-            key,
-            date: RAVI_CONFIG.date_str,
-            track: RAVI_CONFIG.track_name,
-            race_number: parseInt(cbEl.dataset.race || "0", 10),
-            pair: cbEl.dataset.pair || "",
-            odds: parseFloat(cbEl.dataset.odds || "0") || 0,
-            stake: stakeVal,
-            custom_stake: hasCustom,
-            tier: tierKey,
-            official: true,
-            checked: false,
-            saved_at: new Date().toISOString()
-          }};
-          betsMap[key] = entry;
-          try {{ localStorage.setItem(key, JSON.stringify(entry)); }} catch (_) {{}}
-        }} else {{
-          delete betsMap[key];
-          try {{ localStorage.removeItem(key); }} catch (_) {{}}
-        }}
+        delete betsMap[key];
+        try {{ localStorage.removeItem(key); }} catch (_) {{}}
       }}
       savePlayedBetsMap(betsMap);
       updateLiveTrackerUI();
+      scheduleSelectedBetsGitHubSync();
     }}
 
     function onBetStakeChange(stakeEl) {{
@@ -2226,6 +2457,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         savePlayedBetsMap(betsMap);
         try {{ localStorage.setItem(key, JSON.stringify(betsMap[key])); }} catch (_) {{}}
         updateLiveTrackerUI();
+        scheduleSelectedBetsGitHubSync();
       }}
     }}
 
@@ -2872,20 +3104,81 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
 
     let cachedOddsJsonPromise = null;
 
+    function getSnapshotAgeMs(cached) {{
+      if (!cached || typeof cached !== "object") return Infinity;
+      const epochMs = Number(cached.updated_epoch_ms || 0);
+      if (epochMs > 1000000000000) {{
+        return Math.max(0, Date.now() - epochMs);
+      }}
+      if (cached.updated_iso) {{
+        const pIso = Date.parse(cached.updated_iso);
+        if (!Number.isNaN(pIso)) return Math.max(0, Date.now() - pIso);
+      }}
+      if (cached.updated_at) {{
+        const s = String(cached.updated_at).trim().replace(" ", "T");
+        const pLocal = Date.parse(s);
+        if (!Number.isNaN(pLocal)) return Math.max(0, Date.now() - pLocal);
+      }}
+      return Infinity;
+    }}
+
+    function isSnapshotFresh(cached, maxAgeMs = 10 * 60 * 1000) {{
+      if (!cached || !cached.races) return false;
+      if (RAVI_CONFIG.date_str && cached.date_str && cached.date_str !== RAVI_CONFIG.date_str) return false;
+      if (RAVI_CONFIG.card_id && cached.card_id && Number(cached.card_id) !== Number(RAVI_CONFIG.card_id)) return false;
+      return getSnapshotAgeMs(cached) <= maxAgeMs;
+    }}
+
     async function loadCachedOddsJson(forceReload = false) {{
       if (forceReload || !cachedOddsJsonPromise) {{
-        cachedOddsJsonPromise = fetch("./toto_odds.json?t=" + Date.now(), {{ cache: "no-store" }})
-          .then(resp => (resp.ok ? resp.json() : null))
-          .catch(() => null);
+        cachedOddsJsonPromise = (async () => {{
+          const urls = [
+            RAVI_CONFIG.toto_odds_raw_url ? `${{RAVI_CONFIG.toto_odds_raw_url}}?t=${{Date.now()}}` : "",
+            "./toto_odds.json?t=" + Date.now()
+          ].filter(Boolean);
+          for (const u of urls) {{
+            const ctrl = new AbortController();
+            const tid = setTimeout(() => ctrl.abort(), 5000);
+            try {{
+              const resp = await fetch(u, {{ cache: "no-store", signal: ctrl.signal }});
+              if (!resp.ok) continue;
+              const data = await resp.json();
+              if (data && data.races) return data;
+            }} catch (_) {{
+            }} finally {{
+              clearTimeout(tid);
+            }}
+          }}
+          return null;
+        }})();
       }}
       return await cachedOddsJsonPromise;
     }}
 
-    function applyCachedRaceFallback(rn, cached, errReason = "") {{
+    function applySnapshotRace(rn, cached, mode = "github", errReason = "") {{
       if (!cached || !cached.races) return false;
       const rkey = String(rn);
       const rObj = cached.races[rkey];
       if (!rObj) return false;
+      const racesMeta = RAVI_CONFIG.races_meta || {{}};
+      if (racesMeta[rkey]) {{
+        if (rObj.race_status) {{
+          const liveSt = String(rObj.race_status).toUpperCase();
+          racesMeta[rkey].status = liveSt;
+          const sec = document.getElementById(`race-${{rkey}}`);
+          if (sec) sec.dataset.status = liveSt;
+        }}
+        if (rObj.start_timestamp_ms) {{
+          racesMeta[rkey].start_ms = Number(rObj.start_timestamp_ms);
+          updateRaceStartTimeDisplay(rkey, rObj.start_timestamp_ms);
+        }}
+      }}
+
+      if (rObj.outcome && Array.isArray(rObj.outcome.top2_pair) && rObj.outcome.top2_pair.length >= 2) {{
+        const rk = `${{RAVI_CONFIG.date_str}}_${{RAVI_CONFIG.track_name}}_L${{rkey}}`;
+        runtimeSettledOutcomes[rk] = rObj.outcome;
+      }}
+
       if (rObj.kaksari_odds) globalKaksariByRace[rkey] = rObj.kaksari_odds;
       for (const [runnerNum, runner] of Object.entries(rObj.runners || {{}})) {{
         const key = `${{rkey}}-${{runnerNum}}`;
@@ -2906,11 +3199,26 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         if (upd) applyRunnerUpdate(cardEl, upd.pct, upd.label, upd.odds, upd.openingOdds, upd.scratched);
       }});
       updateRaceKaksari(rkey, globalKaksariByRace[rkey] || {{}});
-      const cTime = cached.updated_at || "";
-      const note = errReason ? ` · live: ${{errReason}}` : "";
-      const lbl = cTime ? `Välimuisti (${{cTime}}${{note}})` : `Välimuisti${{errReason ? ` (${{errReason}})` : ""}}`;
-      setRaceUpdatedTimestamp(rkey, "cache", lbl);
+
+      const cTime = cached.updated_at ? String(cached.updated_at).slice(11, 16) : "";
+      if (isRaceFinished(rkey)) {{
+        markRaceFinished(rkey);
+        setRaceUpdatedTimestamp(rkey, "finished", cTime ? `Ajettu (${{cTime}})` : "");
+        return true;
+      }}
+      if (mode === "github") {{
+        setRaceUpdatedTimestamp(rkey, "live", cTime ? `GitHub Live (${{cTime}})` : "");
+      }} else {{
+        const fullTime = cached.updated_at || "";
+        const note = errReason ? ` · live: ${{errReason}}` : "";
+        const lbl = fullTime ? `Välimuisti (${{fullTime}}${{note}})` : `Välimuisti${{errReason ? ` (${{errReason}})` : ""}}`;
+        setRaceUpdatedTimestamp(rkey, "cache", lbl);
+      }}
       return true;
+    }}
+
+    function applyCachedRaceFallback(rn, cached, errReason = "") {{
+      return applySnapshotRace(rn, cached, "cache", errReason);
     }}
 
     async function syncCardRaceStatuses() {{
@@ -2952,7 +3260,6 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           return {{ ok: true, finished: true, errReason: "" }};
         }}
 
-        const tasks = [];
         let anyLiveOk = false;
         let hadNetworkError = false;
         let closedPoolDetected = false;
@@ -2961,18 +3268,17 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         let hasWinOrTotoValues = false;
         let hasKaksariValues = false;
 
-        // 1. Monilähtöpeli (Toto4/5/65/75/76) – jaettu promise-välimuisti
+        // Varareitillä suoritetaan kutsut tiukasti 1 kutsu kerrallaan jonossa (ei rinnakkaistulvaa)
+        const poolSteps = [];
+
         if (meta.toto_pool_id) {{
-          tasks.push((async () => {{
+          poolSteps.push(async () => {{
             try {{
               if (forceFreshToto || !totoPoolCache[meta.toto_pool_id]) {{
                 const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${{meta.toto_pool_id}}/odds`;
-                totoPoolCache[meta.toto_pool_id] = fetchJsonWithCorsFallback(apiUrl).catch(err => {{
-                  delete totoPoolCache[meta.toto_pool_id];
-                  throw err;
-                }});
+                totoPoolCache[meta.toto_pool_id] = await fetchJsonWithCorsFallback(apiUrl);
               }}
-              const data = await totoPoolCache[meta.toto_pool_id];
+              const data = totoPoolCache[meta.toto_pool_id];
               for (const item of data.odds || []) {{
                 if (String(item.raceNumber) !== rkey) continue;
                 hasWinOrTotoValues = true;
@@ -2992,18 +3298,18 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
               }}
               anyLiveOk = true;
             }} catch (err) {{
+              delete totoPoolCache[meta.toto_pool_id];
               hadNetworkError = true;
               lastErrReason = summarizeFetchError(err);
               lastErrDetails = err?.details || String(err);
               if (err?.isClosedPool) closedPoolDetected = true;
               console.error(`Lähdön L${{rkey}} monilähtöpelin haku epäonnistui (${{lastErrReason}}):`, err);
             }}
-          }})());
+          }});
         }}
 
-        // 2. Voittaja-pelin (WIN/VOI) tuoreet kertoimet
         if (meta.win_pool_id) {{
-          tasks.push((async () => {{
+          poolSteps.push(async () => {{
             try {{
               const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${{meta.win_pool_id}}/odds`;
               const data = await fetchJsonWithCorsFallback(apiUrl);
@@ -3043,12 +3349,11 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
               if (err?.isClosedPool) closedPoolDetected = true;
               console.error(`Lähdön L${{rkey}} voittajakertoimien haku epäonnistui (${{lastErrReason}}):`, err);
             }}
-          }})());
+          }});
         }}
 
-        // 3. Kaksari-pelin (KAK / QUINELLA) tarkat yhdistelmäkertoimet
         if (meta.kaksari_pool_id) {{
-          tasks.push((async () => {{
+          poolSteps.push(async () => {{
             try {{
               const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${{meta.kaksari_pool_id}}/odds`;
               const data = await fetchJsonWithCorsFallback(apiUrl);
@@ -3085,12 +3390,13 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
               }}
               console.warn(`Lähdön L${{rkey}} kaksarikertoimia ei saatavilla (${{summarizeFetchError(err)}}):`, err);
             }}
-          }})());
+          }});
         }}
 
-        await Promise.allSettled(tasks);
+        for (const stepFn of poolSteps) {{
+          await Promise.allSettled([stepFn()]);
+        }}
 
-        // Päivitetään kyseisen lähdön DOM omassa try/catch-lohkossa, ettei yksittäinen virhe pysäytä muita lähtöjä
         const hasRaceData = Object.keys(globalRunnerData).some(k => k.startsWith(`${{rkey}}-`));
         if (hasRaceData) {{
           try {{
@@ -3134,12 +3440,11 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           return {{ ok: true, finished: false, errReason: "" }};
         }}
 
-        if (!hadNetworkError || tasks.length === 0) {{
+        if (!hadNetworkError || poolSteps.length === 0) {{
           setRaceUpdatedTimestamp(rkey, "waiting");
           return {{ ok: true, finished: false, errReason: "" }};
         }}
 
-        // Live-haku epäonnistui -> tarkistetaan vielä josko lähtö on jo päättynyt, muuten välimuisti + selkeä virhesyy
         const reasonTxt = lastErrReason || "Yhteysvirhe";
         const timeStr = new Date().toLocaleTimeString("fi-FI", {{ hour: "2-digit", minute: "2-digit" }});
         setRaceUpdatedTimestamp(rkey, "error", `Päivitysvirhe (${{reasonTxt}}) (${{timeStr}})`, "", lastErrDetails);
@@ -3159,6 +3464,24 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       let res = {{ ok: false, finished: false, errReason: "" }};
       try {{
         await ensureOpeningOddsLoaded();
+        // 1. Ensisijainen haku: tuore toto_odds.json suoraan GitHubin raw-osoitteesta (0.1 s, CORS-vapaa)
+        const ghSnap = await loadCachedOddsJson(true);
+        if (isSnapshotFresh(ghSnap)) {{
+          if (applySnapshotRace(raceNum, ghSnap, "github")) {{
+            updateUpsetCounter();
+            updateVGameSystem();
+            updateLiveTrackerUI();
+            if (statusEl) {{
+              const ageMin = Math.max(0, Math.round(getSnapshotAgeMs(ghSnap) / 60000));
+              const hhmm = ghSnap.updated_at ? String(ghSnap.updated_at).slice(11, 16) : "";
+              statusEl.className = "refresh-status ok";
+              statusEl.textContent = `Lähtö L${{raceNum}} päivitetty GitHubista (${{hhmm || "juuri nyt"}}, ${{ageMin}} min sitten)`;
+            }}
+            return;
+          }}
+        }}
+
+        // 2. Varareitti vain jos toto_odds.json > 10 min vanha tai puuttuu: tiukasti jonotettu CORS-proxy
         await syncCardRaceStatuses();
         if (isRaceFinished(raceNum)) {{
           markRaceFinished(raceNum);
@@ -3171,11 +3494,10 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         }}
         await ensurePoolIdsDiscovered();
         res = await fetchAndRenderRace(raceNum, true);
-        if (!res.ok) {{
-          const cached = await loadCachedOddsJson(false);
-          if (applyCachedRaceFallback(raceNum, cached, res.errReason)) {{
+        if (!res.ok && ghSnap) {{
+          if (applySnapshotRace(raceNum, ghSnap, "cache", res.errReason)) {{
             res.usedCache = true;
-            res.cacheTime = cached?.updated_at || "";
+            res.cacheTime = ghSnap?.updated_at || "";
           }}
         }}
       }} catch (err) {{
@@ -3194,10 +3516,10 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           statusEl.textContent = `Lähtö L${{raceNum}} on jo ajettu.`;
         }} else if (res.ok) {{
           statusEl.className = "refresh-status ok";
-          statusEl.textContent = `Lähtö L${{raceNum}} päivitetty klo ${{nowStr}} (Veikkaus Live)`;
+          statusEl.textContent = `Lähtö L${{raceNum}} päivitetty klo ${{nowStr}} (Proxy Live)`;
         }} else if (res.usedCache) {{
           statusEl.className = "refresh-status warn";
-          statusEl.textContent = `L${{raceNum}} live estyi (${{res.errReason || "Yhteysvirhe"}}) – käytetään välimuistia (${{res.cacheTime || nowStr}})`;
+          statusEl.textContent = `L${{raceNum}} proxy estyi (${{res.errReason || "Yhteysvirhe"}}) – käytetään välimuistia (${{res.cacheTime || nowStr}})`;
         }} else {{
           statusEl.className = "refresh-status err";
           statusEl.textContent = `Päivitysvirhe (${{res.errReason || "Yhteysvirhe"}}) lähdössä L${{raceNum}}`;
@@ -3211,7 +3533,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       if (btn) btn.disabled = true;
       if (statusEl) {{
         statusEl.className = "refresh-status";
-        statusEl.textContent = "Tarkistetaan lähtöjen tila ja haetaan kertoimet...";
+        statusEl.textContent = "Haetaan tuoreet kertoimet GitHubista...";
       }}
 
       try {{
@@ -3219,15 +3541,48 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         cachedOddsJsonPromise = null;
         await ensureOpeningOddsLoaded();
 
-        // 0. Haetaan lähtöjen tuoreet tilat (OPEN / OFFICIAL / FINISHED / CLOSED) ja päivittynyt startTime
+        // 1. Ensisijainen lähde: suora CORS-vapaa toto_odds.json GitHubin raw-osoitteesta
+        const ghSnap = await loadCachedOddsJson(true);
         const racesMeta = RAVI_CONFIG.races_meta || {{}};
-        const statusSync = await syncCardRaceStatuses();
-
         const allRaceNums = Object.keys(racesMeta).map(n => parseInt(n, 10)).sort((a, b) => a - b);
+
+        if (isSnapshotFresh(ghSnap)) {{
+          let updatedCount = 0;
+          let openAfter = 0;
+          for (const rn of allRaceNums) {{
+            if (applySnapshotRace(rn, ghSnap, "github")) {{
+              updatedCount += 1;
+            }}
+            if (!isRaceFinished(rn)) openAfter += 1;
+          }}
+          if (updatedCount > 0) {{
+            updateUpsetCounter();
+            updateVGameSystem();
+            updateLiveTrackerUI();
+            applySavedRaceVisibility();
+            if (statusEl) {{
+              const ageMin = Math.max(0, Math.round(getSnapshotAgeMs(ghSnap) / 60000));
+              const hhmm = ghSnap.updated_at ? String(ghSnap.updated_at).slice(11, 16) : "";
+              statusEl.className = openAfter === 0 ? "refresh-status warn" : "refresh-status ok";
+              statusEl.textContent = openAfter === 0
+                ? `Kaikki päivän lähdöt on jo ajettu (GitHub Live ${{hhmm}}).`
+                : `Kertoimet päivitetty GitHubista (${{hhmm || "juuri nyt"}}, ${{ageMin}} min sitten)`;
+            }}
+            return;
+          }}
+        }}
+
+        // 2. Varareitti vain jos toto_odds.json > 10 min vanha tai puuttuu: jonotettu CORS-proxy 1 kutsu kerrallaan
+        if (statusEl) {{
+          statusEl.className = "refresh-status";
+          statusEl.textContent = "GitHub-data yli 10 min vanhaa – haetaan varareitin kautta jonossa...";
+        }}
+
+        const statusSync = await syncCardRaceStatuses();
         const openRaces = [];
         for (const rn of allRaceNums) {{
           if (isRaceFinished(rn)) {{
-            markRaceFinished(rn); // Ei API-kutsuja ajetuille lähdöille!
+            markRaceFinished(rn);
           }} else {{
             openRaces.push(rn);
           }}
@@ -3242,8 +3597,6 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         }}
 
         await ensurePoolIdsDiscovered();
-
-        // Järjestetään avoimet lähdöt lähtöajan mukaan: ensimmäinen on seuraavaksi starttaava lähtö
         openRaces.sort((a, b) => {{
           const ma = (racesMeta[String(a)]?.start_ms) || 0;
           const mb = (racesMeta[String(b)]?.start_ms) || 0;
@@ -3254,56 +3607,38 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         const remainingRaces = openRaces.slice(1);
         const nowTime = () => new Date().toLocaleTimeString("fi-FI", {{ hour: "2-digit", minute: "2-digit" }});
 
-        // PRIORITEETTI 1: Haetaan seuraavaksi starttaava lähtö heti
+        // PRIORITEETTI 1: seuraava lähtö heti
         let nextRes = {{ ok: false, finished: false, errReason: "" }};
         try {{
           nextRes = await fetchAndRenderRace(nextRace, true);
         }} catch (err) {{
           const rsn = summarizeFetchError(err);
           const tStr = nowTime();
-          console.error(`Seuraavan lähdön L${{nextRace}} päivitys epäonnistui (${{rsn}}):`, err);
           setRaceUpdatedTimestamp(nextRace, "error", `Päivitysvirhe (${{rsn}}) (${{tStr}})`, "", err?.details || String(err));
           nextRes = {{ ok: false, finished: false, errReason: rsn }};
         }}
 
-        if (nextRes.ok && statusEl) {{
+        if (nextRes.ok && statusEl && remainingRaces.length > 0) {{
           statusEl.className = "refresh-status ok";
-          statusEl.textContent = remainingRaces.length > 0
-            ? `Seuraava lähtö (L${{nextRace}}) päivitetty klo ${{nowTime()}} – päivitetään loput porrastetusti (0/${{remainingRaces.length}})...`
-            : `Seuraava lähtö (L${{nextRace}}) päivitetty klo ${{nowTime()}} (Veikkaus Live)`;
+          statusEl.textContent = `Seuraava lähtö (L${{nextRace}}) päivitetty klo ${{nowTime()}} – haetaan loput jonossa (0/${{remainingRaces.length}})...`;
         }}
 
-        // PRIORITEETTI 2: Loput tulevat lähdöt porrastetusti (180 ms viiveellä HTTP 429 / aikakatkaisun välttämiseksi), kukin omassa try/catchissa
+        // PRIORITEETTI 2: loput lähdöt tiukasti jonossa (1 kutsu kerrallaan) ilman rinnakkaistulvaa
         const bgResults = [];
-        if (remainingRaces.length > 0) {{
-          const settled = await Promise.allSettled(
-            remainingRaces.map(async (rn, idx) => {{
-              try {{
-                if (idx > 0) await sleepMs(idx * 200);
-                const rRes = await fetchAndRenderRace(rn, false);
-                if (statusEl && (nextRes.ok || rRes.ok)) {{
-                  statusEl.textContent = `Päivitetään avoimia lähtöjä porrastetusti (${{idx + 1}}/${{remainingRaces.length}})...`;
-                }}
-                return rRes;
-              }} catch (err) {{
-                const rsn = summarizeFetchError(err);
-                const tStr = nowTime();
-                console.error(`Lähdön L${{rn}} päivitys epäonnistui (${{rsn}}):`, err);
-                setRaceUpdatedTimestamp(rn, "error", `Päivitysvirhe (${{rsn}}) (${{tStr}})`, "", err?.details || String(err));
-                return {{ ok: false, finished: false, errReason: rsn }};
-              }}
-            }})
-          );
-          for (let i = 0; i < remainingRaces.length; i++) {{
-            const s = settled[i];
-            bgResults.push({{
-              rn: remainingRaces[i],
-              res: s.status === "fulfilled" ? (s.value || {{ ok: false, errReason: "Yhteysvirhe" }}) : {{ ok: false, errReason: summarizeFetchError(s.reason) }}
-            }});
+        for (let i = 0; i < remainingRaces.length; i++) {{
+          const rn = remainingRaces[i];
+          const settledOne = await Promise.allSettled([fetchAndRenderRace(rn, false)]);
+          const s = settledOne[0];
+          const resObj = s.status === "fulfilled"
+            ? (s.value || {{ ok: false, errReason: "Yhteysvirhe" }})
+            : {{ ok: false, errReason: summarizeFetchError(s.reason) }};
+          bgResults.push({{ rn, res: resObj }});
+          if (statusEl && (nextRes.ok || resObj.ok)) {{
+            statusEl.textContent = `Päivitetään avoimia lähtöjä jonossa (${{i + 1}}/${{remainingRaces.length}})...`;
           }}
         }}
 
-        // Yksittäisten epäonnistuneiden avoimien lähtöjen varahaku paikallisesta toto_odds.jsonista
+        // Epäonnistuneille lähdöille paikallinen/vanhempi toto_odds.json-välimuisti
         const failedEntries = [];
         if (!nextRes.ok) failedEntries.push({{ rn: nextRace, res: nextRes }});
         for (const item of bgResults) {{
@@ -3312,23 +3647,18 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
 
         let cacheTime = "";
         let cacheUsedCount = 0;
-        if (failedEntries.length > 0) {{
-          const cached = await loadCachedOddsJson(false);
-          if (cached) {{
-            cacheTime = cached.updated_at || "";
-            for (const entry of failedEntries) {{
-              try {{
-                if (applyCachedRaceFallback(entry.rn, cached, entry.res.errReason || statusSync.errReason || "")) {{
-                  cacheUsedCount += 1;
-                }}
-              }} catch (cacheRaceErr) {{
-                console.error(`Välimuistipäivitys epäonnistui lähdölle L${{entry.rn}}:`, cacheRaceErr);
+        if (failedEntries.length > 0 && ghSnap) {{
+          cacheTime = ghSnap.updated_at || "";
+          for (const entry of failedEntries) {{
+            try {{
+              if (applyCachedRaceFallback(entry.rn, ghSnap, entry.res.errReason || statusSync.errReason || "")) {{
+                cacheUsedCount += 1;
               }}
-            }}
-            if (cacheUsedCount > 0) {{
-              updateUpsetCounter();
-              updateVGameSystem();
-            }}
+            }} catch (_) {{}}
+          }}
+          if (cacheUsedCount > 0) {{
+            updateUpsetCounter();
+            updateVGameSystem();
           }}
         }}
 
@@ -3338,7 +3668,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         if (statusEl) {{
           if (liveSuccessCount > 0 && failedEntries.length === 0) {{
             statusEl.className = "refresh-status ok";
-            statusEl.textContent = `Tulevat lähdöt päivitetty klo ${{nowTime()}} (seuraava: L${{nextRace}}, Veikkaus Live)`;
+            statusEl.textContent = `Tulevat lähdöt päivitetty klo ${{nowTime()}} (seuraava: L${{nextRace}}, Proxy Live)`;
           }} else if (liveSuccessCount > 0 && cacheUsedCount > 0) {{
             statusEl.className = "refresh-status warn";
             statusEl.textContent = `${{liveSuccessCount}} lähtöä Live, ${{cacheUsedCount}} välimuistista (${{firstErrReason}}) klo ${{nowTime()}}`;
@@ -3347,10 +3677,10 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
             statusEl.textContent = `${{liveSuccessCount}} lähtöä päivitetty Live, osassa virhe (${{firstErrReason}}) klo ${{nowTime()}}`;
           }} else if (cacheUsedCount > 0) {{
             statusEl.className = "refresh-status warn";
-            statusEl.textContent = `Live-haku estyi (${{firstErrReason}}) – käytetään välimuistia (${{cacheTime || nowTime()}})`;
+            statusEl.textContent = `Proxy estyi (${{firstErrReason}}) – käytetään välimuistia (${{cacheTime || nowTime()}})`;
           }} else {{
             statusEl.className = "refresh-status err";
-            statusEl.textContent = `Päivitysvirhe (${{firstErrReason}}): Veikkauksen rajapinta ei vastaa. Kokeile hetken kuluttua.`;
+            statusEl.textContent = `Päivitysvirhe (${{firstErrReason}}): rajapinta ei vastaa. Kokeile hetken kuluttua.`;
           }}
         }}
       }} finally {{
@@ -3359,9 +3689,12 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     }}
 
     document.addEventListener("DOMContentLoaded", () => {{
+      updateGithubTokenButtonUI();
       applySavedRaceVisibility();
-      syncBetCheckboxesFromStorage();
-      updateLiveTrackerUI();
+      loadRemoteSelectedBetsOnStart().finally(() => {{
+        syncBetCheckboxesFromStorage();
+        updateLiveTrackerUI();
+      }});
       refreshLiveOdds().finally(() => {{
         refreshSettledOutcomesForTracker().finally(() => {{
           applySavedRaceVisibility();

@@ -1,0 +1,79 @@
+name: Päivitä live-kertoimet (5 min välein)
+
+on:
+  schedule:
+    # Arkisin Suomen aikaa klo 17:30–21:30 (kattaa sekä talvi- UTC+2 että kesäajan UTC+3)
+    - cron: "*/5 14-19 * * 1-5"
+    # Viikonloppuisin Suomen aikaa klo 13:30–18:30 (kattaa sekä talvi- UTC+2 että kesäajan UTC+3)
+    - cron: "*/5 10-16 * * 0,6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-odds-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  update-odds:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Europe/Helsinki
+
+    steps:
+      - name: Tarkista Suomen ravikello (ark. 17:30–21:30 / vkl 13:30–18:30)
+        id: window
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "active=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          DOW=$(date +%u)
+          HM=$(date +%H%M)
+          if [ "$DOW" -le 5 ] && [ "$HM" -ge 1725 ] && [ "$HM" -le 2135 ]; then
+            echo "active=true" >> "$GITHUB_OUTPUT"
+          elif [ "$DOW" -ge 6 ] && [ "$HM" -ge 1325 ] && [ "$HM" -le 1835 ]; then
+            echo "active=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "active=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Hae repositorio
+        if: steps.window.outputs.active == 'true'
+        uses: actions/checkout@v5
+
+      - name: Asenna Python
+        if: steps.window.outputs.active == 'true'
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Hae tuoreet kertoimet, peliprosentit, poisjäännit ja tulokset
+        if: steps.window.outputs.active == 'true'
+        run: python update_live_odds.py --output toto_odds.json --opening opening_odds.json
+
+      - name: Julkaise päivittynyt toto_odds.json main-haaraan
+        if: steps.window.outputs.active == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add toto_odds.json
+          if git diff --staged --quiet; then
+            echo "Ei muutoksia tiedostossa toto_odds.json."
+          else
+            git commit -m "Live-kertoimet $(date +'%Y-%m-%d %H:%M')"
+            for attempt in 1 2 3; do
+              git fetch origin main
+              if ! git pull --rebase --autostash -X theirs origin main; then
+                git rebase --abort || true
+                git merge -X ours --no-edit origin/main
+              fi
+              if git push origin main; then
+                echo "toto_odds.json puskettu (yritys $attempt)."
+                exit 0
+              fi
+              sleep 2
+            done
+            exit 1
+          fi

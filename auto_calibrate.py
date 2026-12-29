@@ -88,10 +88,12 @@ def _load_weights_payload(weights_path: Path) -> Dict[str, Any]:
 def enrich_history_outcomes_from_hippos(
     history_path: Path,
     client: Optional[VeikkausTotoClient] = None,
+    selected_bets_path: Optional[Path] = None,
 ) -> int:
     """
     Täydennä predictions_history.json-tiedoston ratkaisemattomat (menneet) lähdöt
     Suomen Hippoksen heppa2_backend-rajapinnan ja Veikkauksen Kaksari-tulosten avulla.
+    Kun selected_bets.json on olemassa, tulokset tarkistetaan vain ruksatuille lähdöille.
     """
     if not history_path.is_file():
         return 0
@@ -102,6 +104,22 @@ def enrich_history_outcomes_from_hippos(
     cards = raw_history.get("cards", []) if isinstance(raw_history, dict) else []
     if not cards:
         return 0
+
+    sel_path = selected_bets_path or (history_path.parent / "selected_bets.json")
+    has_selected_file = sel_path.is_file()
+    sel_races: set[tuple[str, int]] = set()
+    if has_selected_file:
+        try:
+            sel_raw = json.loads(sel_path.read_text(encoding="utf-8"))
+            if isinstance(sel_raw, dict):
+                for d_str, d_obj in sel_raw.items():
+                    if not isinstance(d_obj, dict):
+                        continue
+                    for bet in d_obj.get("bets") or []:
+                        if isinstance(bet, dict) and bet.get("race_number"):
+                            sel_races.add((str(d_str), int(bet["race_number"])))
+        except Exception:
+            sel_races = set()
 
     today_str = datetime.now().strftime("%Y-%m-%d")
     updated = 0
@@ -116,7 +134,9 @@ def enrich_history_outcomes_from_hippos(
         races = card.get("races") or []
         need_enrich = [
             r for r in races
-            if r.get("race_id") and (
+            if r.get("race_id")
+            and (not has_selected_file or (c_date, int(r.get("race_number") or 0)) in sel_races)
+            and (
                 not isinstance(r.get("outcome"), dict)
                 or not r["outcome"].get("top2_pair")
             )
@@ -248,12 +268,32 @@ def run_monthly_calibration(
 
     if sync_hippos:
         try:
-            enrich_history_outcomes_from_hippos(h_path)
+            enrich_history_outcomes_from_hippos(h_path, selected_bets_path=(h_path.parent / "selected_bets.json"))
         except Exception as exc:
             logger.debug("Hippos-tulosrikastus ohitettiin (%s).", exc)
 
     raw_history = json.loads(h_path.read_text(encoding="utf-8"))
     cards = raw_history.get("cards", []) if isinstance(raw_history, dict) else []
+
+    sel_path = h_path.parent / "selected_bets.json"
+    has_selected_file = sel_path.is_file()
+    sel_pairs: set[tuple[str, int, str]] = set()
+    if has_selected_file:
+        try:
+            sel_raw = json.loads(sel_path.read_text(encoding="utf-8"))
+            if isinstance(sel_raw, dict):
+                for d_str, d_obj in sel_raw.items():
+                    if not isinstance(d_obj, dict):
+                        continue
+                    for bet in d_obj.get("bets") or []:
+                        if not isinstance(bet, dict):
+                            continue
+                        rn_i = int(bet.get("race_number") or 0)
+                        parts = [int(x) for x in str(bet.get("pair") or "").split("-") if x.strip().isdigit()]
+                        if rn_i > 0 and len(parts) == 2:
+                            sel_pairs.add((str(d_str), rn_i, f"{min(parts)}-{max(parts)}"))
+        except Exception:
+            sel_pairs = set()
 
     settled_races = 0
     settled_runners = 0
@@ -264,11 +304,13 @@ def run_monthly_calibration(
     top2_ys: List[float] = []
 
     for card in cards:
+        c_date = str(card.get("date_str") or "")
         for race in card.get("races", []) or []:
             outcome = race.get("outcome")
             if not isinstance(outcome, dict) or not outcome.get("top2_pair"):
                 continue
 
+            rn_i = int(race.get("race_number") or 0)
             win_pair = tuple(sorted(int(x) for x in outcome["top2_pair"]))
             payout = float(outcome.get("kaksari_payout") or 0.0)
             tier_key = str(race.get("kaksari_tier_key") or "")
@@ -276,9 +318,14 @@ def run_monthly_calibration(
             picks = race.get("kaksari_picks") or []
             if is_official_kak:
                 for p in picks:
-                    kaksari_bets += 1
                     pair_parts = [int(x) for x in str(p.get("pair") or "").split("-") if x.strip().isdigit()]
-                    if len(pair_parts) == 2 and tuple(sorted(pair_parts)) == win_pair and payout > 0:
+                    if len(pair_parts) != 2:
+                        continue
+                    pair_norm = f"{min(pair_parts)}-{max(pair_parts)}"
+                    if has_selected_file and (c_date, rn_i, pair_norm) not in sel_pairs:
+                        continue
+                    kaksari_bets += 1
+                    if tuple(sorted(pair_parts)) == win_pair and payout > 0:
                         kaksari_wins += 1
                         kaksari_return += payout
 

@@ -8476,10 +8476,10 @@
       "score": 1,
       "summary": "🔥 pystyi viimeksi pitämään sisäradalta kärkipaikan, eikä voitto ollut tuon jälkeen missään vaiheessa uhattuna.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-29",
@@ -8492,10 +8492,10 @@
       "score": 1,
       "summary": "🔥 palaa pitkältä tauolta ja aloittaa Iikka Nurmosen hyppysistä. Viimeisin startti on peräisin Tornion 75-raveista heinäkuulta.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 2,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-29",
@@ -8508,10 +8508,10 @@
       "score": 0,
       "summary": "on suorittanut hyvin myös kengät jalassaan, joten tuolla seikalla ei tarvitse spekuloida sen suuremmin.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 3,
+      "top2_hit": false,
+      "top3_hit": true
     },
     {
       "date": "2026-12-29",
@@ -8524,10 +8524,10 @@
       "score": 0,
       "summary": "jäi viimeksi vaille kiritilaa sisäratajuoksun jälkeen, joten voimia säästyi tähän koitokseen.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-29",
@@ -8540,10 +8540,10 @@
       "score": 0,
       "summary": "teki Vermossa ihan mukavan esityksen 4.ulkoa ja sijoittui neljänneksi. Ruuna on kulkenut viime aikoina kiltisti ravia, ja tulosta on tullut.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-29",
@@ -8556,10 +8556,10 @@
       "score": 0,
       "summary": "ei yltänyt viimeksi hänniltä kärkipäähän, mutta otti sitä ennen suuryllättäjänä ykkössijan onnistuneen juoksun jälkeen, 27,1/1000.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 3,
+      "top2_hit": false,
+      "top3_hit": true
     },
     {
       "date": "2026-12-29",
@@ -8572,10 +8572,10 @@
       "score": 1,
       "summary": "🔥 eteni Vermossa 4.ulkoa matkan edetessä toiselle ilman selkää. Se ei saanut mitään otetta keulassa juosseesta Pastorista, mutta oli kelpo kolmonen ja jatkaa elämänsä iskussa.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 2,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-29",
@@ -8588,10 +8588,10 @@
       "score": 1,
       "summary": "🔥 on kilpaillut taukonsa jälkeen kahdesti. Ensin se tuli Mikkelissä ihan hyvin perille 5.sisältä.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-29",
@@ -8604,10 +8604,10 @@
       "score": 0,
       "summary": "palaa hurjan pitkältä tauolta, ja luokkahevosen otteita seurataan mielenkiinnolla. Alla on lokakuussa ajettu koelähtö, joten starttien myötä suoritustaso varmasti kohenee.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-29",
@@ -8620,10 +8620,10 @@
       "score": 0,
       "summary": "ei ole päässyt kunnon starttirytmiin, ja taukoa on päässyt jälleen kertymään. Marraskuun alussa paras veto hyytyi loppumatkasta reippaalla päätöspuolikkaalla.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-29",
@@ -8636,10 +8636,10 @@
       "score": 1,
       "summary": "🔥 ravasi viimeksi 5.sisällä ja jäi loppumatkasta täysin vaille kiritilaa. 1.12.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 3,
+      "top2_hit": false,
+      "top3_hit": true
     },
     {
       "date": "2026-12-29",
@@ -8652,10 +8652,10 @@
       "score": 0,
       "summary": "on tehnyt joulukuussa pirteitä suorituksia. Ensin se tuli hankalista asemista hyvin loppua, 13,6/600.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-29",
@@ -8668,10 +8668,10 @@
       "score": 0,
       "summary": "punnersi viimeksi 2.ulkoa rehdisti maaliin ja ansaitsi voittonsa, 14,4/600. Ruunan suoritustaso heittelee, mutta parhaana päivänään se on tässä pienessä lähdössä yksi mahdollisista.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 2,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-29",
@@ -8684,10 +8684,10 @@
       "score": 0,
       "summary": "hyötyy kovasti, kun kierrettävien vastustajien määrä on maltillinen. Kyseessä on kovaluokkainen hevonen tällaiseen tehtävään, ja sopivalla selkäreissulla se saattaa heilauttaa kaikista ohi loppukahino",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 1,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-29",
@@ -8716,10 +8716,10 @@
       "score": 0,
       "summary": "Mikkelin Ravirata Oy on Mikkelin kaupungin tytäryhtiö, jonka liikevaihto on 805 t€ (2025) ja tärkein tapahtuma St Michel -ravit.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     }
   ]
 }
