@@ -8300,10 +8300,10 @@
       "score": 1,
       "summary": "laukkasi viimeksi viimeisellä takasuoralla ja hylättiin. Se tuli loppua todella pirteästi, ja oli heti maalilinjan jälkeen kolmantena, 17,4x/500.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 1,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-29",
@@ -8316,10 +8316,10 @@
       "score": 0,
       "summary": "rummutti viimeksi kärkipaikalle, jatkoi lopulta 2.sisällä, mutta laukkasi loppukurvissa.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-29",
@@ -8332,10 +8332,10 @@
       "score": 0,
       "summary": "on mahdollinen yllättäjä, mikäli juoksu vain onnistuu seiskakaistalta. Se on selvästi tauluaan paremmassa tikissä, sillä pussitukset ja laukat ovat estäneet kärkipään sijoitukset viime aikoina.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-29",
@@ -8348,10 +8348,10 @@
       "score": 1,
       "summary": "🔥 jäi viimeksi taivaltamaan toiselle vaille vetoapua ja tsemppasi mukavasti kakkoseksi 14,5-lopetuksessa.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 3,
+      "top2_hit": false,
+      "top3_hit": true
     },
     {
       "date": "2026-12-29",
@@ -8364,10 +8364,10 @@
       "score": 0,
       "summary": "kamppaili viimeksi himmeimmälle totosijalle keulan kupeelta. Laukat ovat monesti sotkeneet suorittamista, mutta ehjillä esityksillä tulosta on tullut.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-29",
@@ -8380,10 +8380,10 @@
       "score": 1,
       "summary": "🔥 on ottanut kaksi kertaa peräkkäin laukan ensimmäiseen kurviin. Takarivin paikalta se ei pääse käyttämään lähtönopeuttaan, mutta on silti kirivaiheessa vaarallinen, mikäli reissu sujuu suotuisasti.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-29",
@@ -8396,10 +8396,10 @@
       "score": 2,
       "summary": "🔥 matkasi viimeksi sisäradan syövereissä, kohosi viimeisellä takasuoralla toiselle ja iski loppukurviin mentäessä omaan kiriinsä.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 2,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-29",
@@ -8412,10 +8412,10 @@
       "score": 0,
       "summary": "sai viimeksi onnistuneen juoksun, mutta oli kirivaiheessa hieman ponneton, eikä pystynyt parhaimpaansa.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 3,
+      "top2_hit": false,
+      "top3_hit": true
     },
     {
       "date": "2026-12-29",
@@ -8428,10 +8428,10 @@
       "score": 0,
       "summary": "otti viimeksi nappireissulla maksimikolmosen. Oulussa 30.11.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-29",
@@ -8444,10 +8444,10 @@
       "score": 1,
       "summary": "nousi Oulun 75-lähdössä 3.sisältä väljemmille vesille loppukurvissa ja tuli asiallisesti viidenneksi, 16,0/700.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 1,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-29",
@@ -8460,10 +8460,10 @@
       "score": 0,
       "summary": "reissutti viime startissa kolmannen kautta keulahevosen rinnalle ja teki siitä oikein positiivisen esityksen.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-29",
@@ -8700,10 +8700,10 @@
       "score": 1,
       "summary": "🔥 ei pystynyt parhaimpaansa viimeksi Joensuussa. Hevonen jäi tuon kilpailun jälkeen kertaalleen pois ja sen myötä tauolle.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-29",
