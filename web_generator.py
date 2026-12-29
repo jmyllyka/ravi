@@ -1693,9 +1693,12 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
 
       const raceMeta = (RAVI_CONFIG.races_meta || {{}})[String(raceNum)] || {{}};
       const isNoviceBomb = Boolean(raceMeta.is_novice);
-      const emptyMsg = isNoviceBomb
-        ? "Ei selviä Yllätys-Kaksari-hakuja tällä hetkellä"
-        : "Ei selviä Kaksari-ylikertoimia tällä hetkellä";
+      const hasKakOdds = kakOddsMap && Object.keys(kakOddsMap).length > 0;
+      const emptyMsg = !hasKakOdds
+        ? "Odottaa Kaksari-kertoimia (ei pelattuja yhdistelmiä vielä)"
+        : (isNoviceBomb
+          ? "Ei selviä Yllätys-Kaksari-hakuja tällä hetkellä"
+          : "Ei selviä Kaksari-ylikertoimia tällä hetkellä");
 
       const cards = Array.from(document.querySelectorAll(`.horse-card[data-race="${{raceNum}}"][data-runner]`));
       const active = [];
@@ -2376,17 +2379,20 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       if (pill) pill.textContent = `Yllättäjiä: ${{upsetCount}}`;
     }}
 
-    function setRaceUpdatedTimestamp(raceNum, state = "live", labelOverride = "") {{
+    function setRaceUpdatedTimestamp(raceNum, state = "live", labelOverride = "", targetId = "") {{
       const timeStr = new Date().toLocaleTimeString("fi-FI", {{ hour: "2-digit", minute: "2-digit" }});
       const text = labelOverride || (
         state === "error"
           ? `Päivitysvirhe (${{timeStr}})`
-          : state === "cache"
-            ? `Välimuisti (${{timeStr}})`
-            : `Kertoimet päivitetty ${{timeStr}}`
+          : state === "waiting"
+            ? `Odottaa kertoimia (${{timeStr}})`
+            : state === "cache"
+              ? `Välimuisti (${{timeStr}})`
+              : `Kertoimet päivitetty ${{timeStr}}`
       );
-      const clsState = state === "error" ? "is-err" : (state === "cache" ? "is-warn" : "is-fresh");
-      for (const id of [`race-ts-${{raceNum}}`, `kaksari-ts-${{raceNum}}`]) {{
+      const clsState = state === "error" ? "is-err" : ((state === "cache" || state === "waiting") ? "is-warn" : "is-fresh");
+      const targets = targetId ? [targetId] : [`race-ts-${{raceNum}}`, `kaksari-ts-${{raceNum}}`];
+      for (const id of targets) {{
         const el = document.getElementById(id);
         if (!el) continue;
         el.classList.remove("is-fresh", "is-warn", "is-err");
@@ -2401,6 +2407,9 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         const meta = (RAVI_CONFIG.races_meta || {{}})[rkey] || {{}};
         const tasks = [];
         let anyLiveOk = false;
+        let hadNetworkError = false;
+        let hasWinOrTotoValues = false;
+        let hasKaksariValues = false;
 
         // 1. Monilähtöpeli (Toto4/5/65/75/76) – jaettu promise-välimuisti rinnakkaiskutsuille
         if (meta.toto_pool_id) {{
@@ -2416,6 +2425,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
               const data = await totoPoolCache[meta.toto_pool_id];
               for (const item of data.odds || []) {{
                 if (String(item.raceNumber) !== rkey) continue;
+                hasWinOrTotoValues = true;
                 const key = `${{rkey}}-${{item.runnerNumber}}`;
                 const pct = item.percentage !== undefined ? Number(item.percentage) / 100.0 : null;
                 const rawWin = item.winProbable ?? item.probableOdds ?? item.probable;
@@ -2432,6 +2442,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
               }}
               anyLiveOk = true;
             }} catch (err) {{
+              hadNetworkError = true;
               console.error(`Lähdön L${{rkey}} monilähtöpelin haku epäonnistui:`, err);
             }}
           }})());
@@ -2449,6 +2460,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
                 const odds = rawOdd && Number(rawOdd) > 0
                   ? (Number(rawOdd) >= 100 ? Number(rawOdd) / 100.0 : Number(rawOdd))
                   : null;
+                if (odds) hasWinOrTotoValues = true;
                 const openVal = openingMap[rkey]?.[String(item.runnerNumber)] || null;
                 const isScr = Boolean(item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER");
                 if (globalRunnerData[key]) {{
@@ -2468,6 +2480,7 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
               }}
               anyLiveOk = true;
             }} catch (err) {{
+              hadNetworkError = true;
               console.error(`Lähdön L${{rkey}} voittajakertoimien haku epäonnistui:`, err);
             }}
           }})());
@@ -2498,9 +2511,11 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
                 }}
               }}
               globalKaksariByRace[rkey] = pairMap;
+              if (Object.keys(pairMap).length > 0) hasKaksariValues = true;
               anyLiveOk = true;
             }} catch (err) {{
-              console.error(`Lähdön L${{rkey}} kaksarikertoimien haku epäonnistui:`, err);
+              // Aamupäivällä ennen pelin avausta pool-osoite voi palauttaa tyhjän/404; merkitään odottavaksi jos muut kohteet kunnossa
+              console.warn(`Lähdön L${{rkey}} kaksarikertoimia ei vielä saatavilla:`, err);
             }}
           }})());
         }}
@@ -2530,7 +2545,18 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           }}
         }}
         if (anyLiveOk) {{
-          setRaceUpdatedTimestamp(rkey, "live");
+          if (!hasWinOrTotoValues && !hasKaksariValues) {{
+            setRaceUpdatedTimestamp(rkey, "waiting");
+          }} else {{
+            setRaceUpdatedTimestamp(rkey, "live", "", `race-ts-${{rkey}}`);
+            if (hasKaksariValues) {{
+              setRaceUpdatedTimestamp(rkey, "live", "", `kaksari-ts-${{rkey}}`);
+            }} else {{
+              setRaceUpdatedTimestamp(rkey, "waiting", "", `kaksari-ts-${{rkey}}`);
+            }}
+          }}
+        }} else if (!hadNetworkError || tasks.length === 0) {{
+          setRaceUpdatedTimestamp(rkey, "waiting");
         }} else {{
           setRaceUpdatedTimestamp(rkey, "error");
         }}

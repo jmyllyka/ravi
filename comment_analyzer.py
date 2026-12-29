@@ -148,6 +148,8 @@ def _extract_horse_snippets_from_articles(
 
 POSITIVE_RUNNING_PHRASES: tuple[str, ...] = (
     "jäi pussiin",
+    "jämähti pussiin",
+    "pussiin",
     "pussissa",
     "jämähti",
     "vaille vapaata kiritilaa",
@@ -157,6 +159,7 @@ POSITIVE_RUNNING_PHRASES: tuple[str, ...] = (
     "tilaa liian myöhään",
     "terävä lopetus",
     "terävästi",
+    "loppumetrit terävästi",
     "treenitietojen mukaan parantaa",
     "treenitietojen mukaan parannusta",
     "epäonninen juoksu",
@@ -170,6 +173,63 @@ NEGATIVE_RUNNING_PHRASES: tuple[str, ...] = (
     "väsyi lopussa",
     "ei riittänyt",
 )
+
+NEGATION_WORDS: tuple[str, ...] = (
+    "ei",
+    "eikä",
+    "ilman",
+    "enää",
+)
+
+NEGATIVE_LEADING_CONTEXT_FOR_KEULA: tuple[str, ...] = (
+    "taipui",
+    "väsyi",
+    "hyytyi",
+    "luovutti",
+    "antautui",
+)
+
+
+def _has_non_negated_phrase(
+    text_low: str,
+    phrase: str,
+    negation_window_words: int = 5,
+    blocked_prev_words: tuple[str, ...] = (),
+) -> bool:
+    """
+    Tarkista esiintyykö `phrase` tekstissä ilman kieltosanaa ("ei", "eikä", "ilman",
+    "ei ollut" tms.) enintään `negation_window_words` sanaa aiemmin samassa lauseessa.
+    """
+    if not phrase or phrase not in text_low:
+        return False
+
+    start = 0
+    while True:
+        idx = text_low.find(phrase, start)
+        if idx == -1:
+            return False
+
+        # Rajataan tarkastelu edelliseen lausemerkkiin asti
+        prefix = text_low[:idx]
+        clause_break = max(prefix.rfind("."), prefix.rfind("!"), prefix.rfind("?"), prefix.rfind(";"))
+        clause_prefix = prefix[clause_break + 1 :] if clause_break != -1 else prefix
+        prev_words = re.findall(r"[a-zåäö0-9]+", clause_prefix)
+        recent_words = prev_words[-negation_window_words:]
+
+        # Tarkista kieltoilmaukset (yksittäiset sanat tai "ei ollut" / "eikä ollut" + 1..5 sanaa)
+        is_negated = any(nw in recent_words for nw in NEGATION_WORDS)
+        if not is_negated and len(prev_words) > negation_window_words:
+            # Kattaa myös muodon "eikä voitto ollut tuon jälkeen missään vaiheessa uhattuna"
+            extended = prev_words[-(negation_window_words + 2) :]
+            if any(w in {"eikä", "ei"} for w in extended) and "ollut" in extended:
+                is_negated = True
+        if not is_negated and blocked_prev_words:
+            if any(bw in prev_words[-3:] for bw in blocked_prev_words):
+                is_negated = True
+
+        if not is_negated:
+            return True
+        start = idx + len(phrase)
 
 
 def detect_running_comment_signal(text: str) -> tuple[str, Optional[float]]:
@@ -185,7 +245,7 @@ def detect_running_comment_signal(text: str) -> tuple[str, Optional[float]]:
         return "", None
 
     pos_hits = sum(1 for phrase in POSITIVE_RUNNING_PHRASES if phrase in low)
-    neg_hits = sum(1 for phrase in NEGATIVE_RUNNING_PHRASES if phrase in low)
+    neg_hits = sum(1 for phrase in NEGATIVE_RUNNING_PHRASES if _has_non_negated_phrase(low, phrase))
 
     if pos_hits > neg_hits and pos_hits > 0:
         impact = round(min(0.18, 0.14 + 0.03 * (pos_hits - 1)), 2)
@@ -207,24 +267,88 @@ def _heuristic_comment_analysis(
     low = raw_comment.lower()
     score = 0
 
-    strong_pos = ("huippukunto", "haetaan voittoa", "erittäin vahva", "tähtää voittoon", "parhaassa kunnossa", "luottavainen")
-    mild_pos = ("hyvä viimeistely", "toiveikas", "nousukunto", "pirteä", "hyvältä tuntuu", "taistelee", "pärjää", "normaalia paremmat")
-    mild_neg = ("varovainen", "rahoille", "haetaan ehjää", "tasainen", "katsellaan", "nätillä ajolla", "normaalia heikommat")
-    strong_neg = ("vaikeuksia", "keskenkuntoinen", "tauon jäljiltä kesken", "ongelmia", "ei parhaimmillaan", "laukkariski")
+    strong_pos = (
+        "huippukunto",
+        "huippukunnossa",
+        "haetaan voittoa",
+        "erittäin vahva",
+        "tähtää voittoon",
+        "parhaassa kunnossa",
+        "luottavainen",
+        "ylivoimainen",
+        "helppo voitto",
+        "keulavoitto",
+        "hyvässä iskussa",
+    )
+    mild_pos = (
+        "hyvä viimeistely",
+        "toiveikas",
+        "nousukunto",
+        "nousukunnossa",
+        "pirteä",
+        "hyvältä tuntuu",
+        "taistelee",
+        "pärjää",
+        "normaalia paremmat",
+        "pitämään kärkipaikan",
+        "ei ollut uhattuna",
+        "missään vaiheessa uhattuna",
+        "terävästi",
+        "loppumetrit terävästi",
+        "jäi pussiin",
+        "jämähti pussiin",
+        "pussiin",
+        "kiristi",
+        "vahva lopetus",
+        "parantaa",
+        "parannusta on luvassa",
+        "vahvasti peleissä mukana",
+        "kunnossa",
+    )
+    # Huom. "uhattuna" ja pelkkä yleissana "tasainen" jätetty pois väärien hälytysten välttämiseksi
+    mild_neg = (
+        "varovainen",
+        "rahoille",
+        "haetaan ehjää",
+        "vain tasainen",
+        "tasapaksu",
+        "katsellaan",
+        "nätillä ajolla",
+        "normaalia heikommat",
+    )
+    strong_neg = (
+        "vaikeuksia",
+        "keskenkuntoinen",
+        "tauon jäljiltä kesken",
+        "ongelmia",
+        "ei parhaimmillaan",
+        "laukkariski",
+    )
 
-    if any(w in low for w in strong_pos):
-        score = 2
-    elif any(w in low for w in strong_neg):
-        score = -2
-    elif any(w in low for w in mild_pos):
-        score = 1
-    elif any(w in low for w in mild_neg):
-        score = -1
+    strong_pos_hits = sum(1 for w in strong_pos if w in low)
+    # Vähennetään päällekkäisyys juoksukulkufraasien kanssa, jotta pelkkä juoksuvihje ei automaattisesti ylikorotu +2:ksi
+    non_running_mild = tuple(w for w in mild_pos if w not in POSITIVE_RUNNING_PHRASES)
+    mild_pos_hits = sum(1 for w in non_running_mild if w in low)
+    if _has_non_negated_phrase(low, "keulasta", blocked_prev_words=NEGATIVE_LEADING_CONTEXT_FOR_KEULA):
+        mild_pos_hits += 1
+
+    strong_neg_hits = sum(1 for w in strong_neg if _has_non_negated_phrase(low, w))
+    mild_neg_hits = sum(1 for w in mild_neg if _has_non_negated_phrase(low, w))
 
     running_signal, running_impact = detect_running_comment_signal(raw_comment)
-    if running_signal == "positive" and score == 0:
+    non_running_pos_hits = 2 * strong_pos_hits + mild_pos_hits
+
+    pos_points = non_running_pos_hits + (1 if running_signal == "positive" else 0)
+    neg_points = 2 * strong_neg_hits + mild_neg_hits + (1 if running_signal == "negative" else 0)
+    net = pos_points - neg_points
+
+    if net >= 2 and (strong_pos_hits > 0 or (non_running_pos_hits >= 3 and neg_points == 0)):
+        score = 2
+    elif net > 0:
         score = 1
-    elif running_signal == "negative" and score == 0:
+    elif net <= -2 and (strong_neg_hits > 0 or (neg_points >= 3 and pos_points == 0)):
+        score = -2
+    elif net < 0:
         score = -1
 
     # Poimitaan tiivistelmään mieluiten se virke, jossa juoksunkulku-/vihjesignaali mainitaan.

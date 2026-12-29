@@ -1362,3 +1362,129 @@ def build_demo_race_card(
         races=[race1, race2, race3],
         source="demo",
     )
+
+
+HIPPOS_BACKEND_BASE = "https://heppa.hippos.fi/heppa2_backend"
+HIPPOS_GALLOP_DQ_CODES: set[str] = {"hpl", "hll", "hlö", "hlo", "hml", "hl", "l"}
+HIPPOS_TRACK_ALIASES: Dict[str, str] = {
+    "metsämäki": "turku",
+    "teivo": "tampere",
+    "jokimaa": "lahti",
+    "vermo": "helsinki",
+    "äimärautio": "oulu",
+    "killeri": "jyväskylä",
+    "pilvenmäki": "forssa",
+    "mäntyvaara": "rovaniemi",
+    "nikula": "kaustinen",
+    "keskinen": "ylivieska",
+    "kajaanin ravirata": "kajaani",
+}
+
+
+def _hippos_get_json(url: str, timeout_sec: float = 8.0) -> Any:
+    headers = {"Accept": "application/json", "User-Agent": "Raviavustaja/1.0"}
+    if requests is not None:
+        resp = requests.get(url, headers=headers, timeout=timeout_sec)
+        resp.raise_for_status()
+        return resp.json()
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def resolve_hippos_track_code(
+    date_str: str,
+    track_name: str,
+    timeout_sec: float = 8.0,
+) -> Optional[str]:
+    """Selvitä Suomen Hippoksen ratakoodi (esim. 'O', 'KU', 'TK') päivän tapahtumahausta."""
+    if not date_str or not track_name:
+        return None
+    try:
+        cal = _hippos_get_json(f"{HIPPOS_BACKEND_BASE}/race/search/{date_str}/{date_str}/", timeout_sec=timeout_sec)
+    except Exception as exc:
+        logger.debug("Hippos-tapahtumahaku ohitettiin (%s %s): %s", date_str, track_name, exc)
+        return None
+
+    t_low = track_name.strip().lower()
+    alias = HIPPOS_TRACK_ALIASES.get(t_low, t_low)
+    for day in cal if isinstance(cal, list) else []:
+        for ev in day.get("events") or []:
+            if not ev.get("finnishTrack") or ev.get("canceled"):
+                continue
+            tc = str(ev.get("trackCode") or "").strip()
+            candidates = {
+                str(ev.get("trackCity") or "").strip().lower(),
+                str(ev.get("trackShortname") or "").strip().lower(),
+                tc.lower(),
+            }
+            if t_low in candidates or alias in candidates:
+                return tc
+            if any(c and (t_low in c or c in t_low or alias in c) for c in candidates):
+                return tc
+    return None
+
+
+def fetch_hippos_race_results(
+    date_str: str,
+    hippos_track_code: str,
+    race_number: int,
+    timeout_sec: float = 8.0,
+) -> List[Dict[str, Any]]:
+    """Hae yhden lähdön täydelliset tulokset, km-ajat, kengitykset ja laukat Hippoksen rajapinnasta."""
+    if not date_str or not hippos_track_code or race_number <= 0:
+        return []
+    try:
+        rows = _hippos_get_json(
+            f"{HIPPOS_BACKEND_BASE}/race/{date_str}/{hippos_track_code}/start/{race_number}",
+            timeout_sec=timeout_sec,
+        )
+    except Exception as exc:
+        logger.debug("Hippos-lähtötulosten haku ohitettiin (%s %s L%d): %s", date_str, hippos_track_code, race_number, exc)
+        return []
+
+    if not isinstance(rows, list):
+        return []
+
+    parsed: List[Dict[str, Any]] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        pn_raw = str(row.get("programNumber") or "").strip()
+        pn = int(pn_raw) if pn_raw.isdigit() else 0
+        pl_raw = str(row.get("placing") or "").strip()
+        placement = int(pl_raw) if (pl_raw.isdigit() and int(pl_raw) > 0) else None
+        dq_code = str(row.get("disqualifiedCode") or "").strip().lower()
+        absent = bool(row.get("absent"))
+        is_dq = (not absent) and (bool(dq_code) or pl_raw == "0")
+        is_gallop = (not absent) and (
+            bool(row.get("gallop"))
+            or (dq_code in HIPPOS_GALLOP_DQ_CODES)
+            or any(dq_code.startswith(pfx) for pfx in ("hpl", "hll", "hl", "hml"))
+        )
+        km_sec = _parse_km_time_seconds(row.get("shortKilometerTime") or row.get("kilometerTime"))
+        sf = str(row.get("shoesFront") or "").strip().upper()
+        sb = str(row.get("shoesBack") or "").strip().upper()
+        shoeing = f"{'C' if sf != 'E' else '/'}{'C' if sb != 'E' else '/'}" if (sf or sb) else ""
+        odds_raw = row.get("winOdds")
+        try:
+            win_odds = float(str(odds_raw).replace(",", ".")) if odds_raw else None
+        except ValueError:
+            win_odds = None
+
+        parsed.append(
+            {
+                "program_number": pn,
+                "horse_name": str(row.get("horseName") or "").strip(),
+                "placement": placement,
+                "placing_raw": pl_raw,
+                "is_gallop": is_gallop,
+                "is_dq": is_dq,
+                "disqualified_code": dq_code,
+                "absent": absent,
+                "km_time_sec": km_sec,
+                "shoeing": shoeing,
+                "win_odds": win_odds,
+            }
+        )
+    return parsed

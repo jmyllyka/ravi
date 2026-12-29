@@ -12,6 +12,11 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from analyzer import DEFAULT_FACTOR_WEIGHTS, MODEL_WEIGHTS_PATH
+from data_fetcher import (
+    VeikkausTotoClient,
+    fetch_hippos_race_results,
+    resolve_hippos_track_code,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -80,6 +85,117 @@ def _load_weights_payload(weights_path: Path) -> Dict[str, Any]:
     return payload
 
 
+def enrich_history_outcomes_from_hippos(
+    history_path: Path,
+    client: Optional[VeikkausTotoClient] = None,
+) -> int:
+    """
+    Täydennä predictions_history.json-tiedoston ratkaisemattomat (menneet) lähdöt
+    Suomen Hippoksen heppa2_backend-rajapinnan ja Veikkauksen Kaksari-tulosten avulla.
+    """
+    if not history_path.is_file():
+        return 0
+    try:
+        raw_history = json.loads(history_path.read_text(encoding="utf-8"))
+    except Exception:
+        return 0
+    cards = raw_history.get("cards", []) if isinstance(raw_history, dict) else []
+    if not cards:
+        return 0
+
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    updated = 0
+    track_code_cache: Dict[Tuple[str, str], Optional[str]] = {}
+    api_client: Optional[VeikkausTotoClient] = client
+
+    for card in cards:
+        c_date = str(card.get("date_str") or "")
+        c_track = str(card.get("track_name") or "")
+        if not c_date or not c_track or c_date > today_str:
+            continue
+        races = card.get("races") or []
+        need_enrich = [
+            r for r in races
+            if r.get("race_id") and (
+                not isinstance(r.get("outcome"), dict)
+                or not r["outcome"].get("top2_pair")
+            )
+        ]
+        if not need_enrich:
+            continue
+
+        tc_key = (c_date, c_track.lower())
+        if tc_key not in track_code_cache:
+            track_code_cache[tc_key] = resolve_hippos_track_code(c_date, c_track)
+        htc = track_code_cache[tc_key]
+        if not htc:
+            continue
+
+        for race in need_enrich:
+            rn = int(race.get("race_number") or 0)
+            if rn <= 0:
+                continue
+            h_rows = fetch_hippos_race_results(c_date, htc, rn)
+            if not h_rows:
+                continue
+            placements: Dict[str, int] = {}
+            gallops: Dict[str, bool] = {}
+            dq_codes: Dict[str, str] = {}
+            p1 = p2 = None
+            for row in h_rows:
+                pn = int(row.get("program_number") or 0)
+                if pn <= 0 or row.get("absent"):
+                    continue
+                pos = row.get("placement")
+                if pos is not None:
+                    placements[str(pn)] = int(pos)
+                    if pos == 1 and p1 is None:
+                        p1 = pn
+                    elif pos == 2 and p2 is None:
+                        p2 = pn
+                if row.get("is_gallop"):
+                    gallops[str(pn)] = True
+                if row.get("disqualified_code"):
+                    dq_codes[str(pn)] = str(row["disqualified_code"])
+
+            if p1 is None or p2 is None:
+                continue
+
+            kaksari_payout = None
+            k_pool_id = race.get("kaksari_pool_id")
+            if k_pool_id:
+                try:
+                    api_client = api_client or VeikkausTotoClient(timeout_sec=8.0)
+                    kres = api_client._get_json(f"/pool/{k_pool_id}/results")
+                    for item in kres.get("results", []) or []:
+                        if item.get("refund"):
+                            continue
+                        prob = item.get("probable") or item.get("probableOdds")
+                        if prob and float(prob) > 0:
+                            val = float(prob)
+                            kaksari_payout = round(val / 100.0 if val >= 100 else val, 2)
+                            break
+                except Exception:
+                    pass
+
+            race["outcome"] = {
+                "winner": p1,
+                "top2_pair": sorted([p1, p2]),
+                "placements": placements,
+                "gallops": gallops,
+                "dq_codes": dq_codes,
+                "kaksari_payout": kaksari_payout,
+                "hippos_enriched": True,
+            }
+            updated += 1
+
+    if updated > 0 and isinstance(raw_history, dict):
+        raw_history["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        history_path.write_text(json.dumps(raw_history, ensure_ascii=False, indent=2), encoding="utf-8")
+        logger.info("Hippos-tulosrikastus täydensi %d lähtöä tiedostoon %s.", updated, history_path)
+    return updated
+
+
 def run_monthly_calibration(
     history_path: Optional[Path] = None,
     weights_path: Optional[Path] = None,
@@ -87,6 +203,7 @@ def run_monthly_calibration(
     monthly_once: bool = True,
     force: bool = False,
     dry_run: bool = False,
+    sync_hippos: bool = True,
 ) -> CalibrationResult:
     """
     Analysoi predictions_history.json-tiedoston toteutuneet lähdöt ja säädä
@@ -128,6 +245,12 @@ def run_monthly_calibration(
             new_weights=dict(old_weights),
             factor_corrs={k: 0.0 for k in CALIBRATABLE_FACTORS},
         )
+
+    if sync_hippos:
+        try:
+            enrich_history_outcomes_from_hippos(h_path)
+        except Exception as exc:
+            logger.debug("Hippos-tulosrikastus ohitettiin (%s).", exc)
 
     raw_history = json.loads(h_path.read_text(encoding="utf-8"))
     cards = raw_history.get("cards", []) if isinstance(raw_history, dict) else []

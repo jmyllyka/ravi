@@ -31,7 +31,9 @@ from comment_analyzer import analyze_card_comments
 from data_fetcher import (
     VeikkausTotoClient,
     build_demo_race_card,
+    fetch_hippos_race_results,
     load_race_card_from_json,
+    resolve_hippos_track_code,
 )
 from mailer import send_summary_email
 from trainer_tracker import (
@@ -142,28 +144,61 @@ def _write_toto_odds_json(report: Any, target_path: Path) -> None:
     target_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def _settle_prediction_race_outcome(race_dict: Dict[str, Any], client: VeikkausTotoClient) -> bool:
-    """Täydennä aiemmin tallennetun lähdön viralliset 1.–3. sijat ja Kaksari-kerroin."""
+def _settle_prediction_race_outcome(
+    race_dict: Dict[str, Any],
+    client: VeikkausTotoClient,
+    date_str: str = "",
+    track_name: str = "",
+    hippos_tc: Optional[str] = None,
+) -> bool:
+    """Täydennä aiemmin tallennetun lähdön viralliset sijat, laukat (Hippos) ja Kaksari-kerroin."""
     race_id = race_dict.get("race_id")
-    if not race_id:
-        return False
-    try:
-        res_raw = client._get_json(f"/race/{race_id}/results")
-    except Exception:
+    if not race_id and not (date_str and hippos_tc):
         return False
 
     placements: Dict[str, int] = {}
+    gallops: Dict[str, bool] = {}
+    dq_codes: Dict[str, str] = {}
     p1 = p2 = None
-    for item in res_raw.get("results", []) or []:
-        pos = item.get("position")
-        sn = item.get("startNumber")
-        if pos and sn:
-            pos_i, sn_i = int(pos), int(sn)
-            placements.setdefault(str(sn_i), pos_i)
-            if pos_i == 1 and p1 is None:
-                p1 = sn_i
-            elif pos_i == 2 and p2 is None:
-                p2 = sn_i
+    hippos_enriched = False
+
+    if date_str and hippos_tc and race_dict.get("race_number"):
+        h_rows = fetch_hippos_race_results(date_str, hippos_tc, int(race_dict["race_number"]))
+        if h_rows:
+            for row in h_rows:
+                pn = int(row.get("program_number") or 0)
+                if pn <= 0 or row.get("absent"):
+                    continue
+                pos = row.get("placement")
+                if pos is not None:
+                    placements[str(pn)] = int(pos)
+                    if pos == 1 and p1 is None:
+                        p1 = pn
+                    elif pos == 2 and p2 is None:
+                        p2 = pn
+                if row.get("is_gallop"):
+                    gallops[str(pn)] = True
+                if row.get("disqualified_code"):
+                    dq_codes[str(pn)] = str(row["disqualified_code"])
+            if p1 is not None and p2 is not None:
+                hippos_enriched = True
+
+    if race_id and (p1 is None or p2 is None):
+        try:
+            res_raw = client._get_json(f"/race/{race_id}/results")
+            for item in res_raw.get("results", []) or []:
+                pos = item.get("position")
+                sn = item.get("startNumber")
+                if pos and sn:
+                    pos_i, sn_i = int(pos), int(sn)
+                    placements.setdefault(str(sn_i), pos_i)
+                    if pos_i == 1 and p1 is None:
+                        p1 = sn_i
+                    elif pos_i == 2 and p2 is None:
+                        p2 = sn_i
+        except Exception:
+            if p1 is None or p2 is None:
+                return False
 
     if p1 is None or p2 is None:
         return False
@@ -188,9 +223,166 @@ def _settle_prediction_race_outcome(race_dict: Dict[str, Any], client: VeikkausT
         "winner": p1,
         "top2_pair": sorted([p1, p2]),
         "placements": placements,
+        "gallops": gallops,
+        "dq_codes": dq_codes,
         "kaksari_payout": kaksari_payout,
+        "hippos_enriched": hippos_enriched,
     }
     return True
+
+
+def _save_race_archive(
+    race_card: Any,
+    report: Any,
+    archive_dir: Path,
+    client: Optional[VeikkausTotoClient] = None,
+) -> Path:
+    """
+    Tallenna päivän ravikortin täydelliset tiedot (prevStarts, vihjetekstit, kengitykset,
+    Kaksari-kertoimet, Toto-pelijakaumat ja tulokset) tiedostoon race_archive/{date}_{track}.json
+    ylikirjoittamatta koskaan aiemmin talteen saatua ei-tyhjää dataa tyhjällä.
+    """
+    archive_dir.mkdir(parents=True, exist_ok=True)
+    safe_track = "".join(ch if ch.isalnum() else "_" for ch in race_card.track_name).strip("_") or race_card.track_code
+    archive_path = archive_dir / f"{race_card.date_str}_{safe_track}.json"
+
+    existing: Dict[str, Any] = {}
+    if archive_path.is_file():
+        try:
+            loaded = json.loads(archive_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                existing = loaded
+        except Exception:
+            existing = {}
+
+    prev_races_map: Dict[int, Dict[str, Any]] = {
+        int(r["race_number"]): r
+        for r in (existing.get("races") or [])
+        if isinstance(r, dict) and r.get("race_number") is not None
+    }
+
+    analysis_by_race = {ra.race.race_number: ra for ra in report.race_analyses}
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    hippos_tc = None
+    if client is not None and race_card.date_str <= today_str:
+        has_finished = any(
+            str(r.race_status or "").upper() in {"OFFICIAL", "FINISHED", "RESULTS"}
+            for r in race_card.races
+        )
+        if has_finished:
+            hippos_tc = resolve_hippos_track_code(race_card.date_str, race_card.track_name)
+
+    archived_races = []
+    for race in race_card.races:
+        prev_r = prev_races_map.get(race.race_number) or {}
+        prev_runners_map: Dict[int, Dict[str, Any]] = {
+            int(hr["program_number"]): hr
+            for hr in (prev_r.get("runners") or [])
+            if isinstance(hr, dict) and hr.get("program_number") is not None
+        }
+        ra = analysis_by_race.get(race.race_number)
+        ha_map = {h.program_number: h for h in (ra.analyses if ra else [])}
+
+        # Säilytä ei-tyhjä kaksari_odds jos uusi haku palautti tyhjän
+        merged_kaksari = dict(prev_r.get("kaksari_odds") or {})
+        if race.kaksari_odds:
+            merged_kaksari.update({k: v for k, v in race.kaksari_odds.items() if v and v > 0})
+
+        merged_runners = []
+        for h in race.runners:
+            prev_h = prev_runners_map.get(h.program_number) or {}
+            ha = ha_map.get(h.program_number)
+
+            # prevStarts: säilytä olemassa oleva jos uusi on tyhjä
+            new_ps = [ps.__dict__ for ps in (h.past_starts or [])]
+            kept_ps = new_ps if new_ps else list(prev_h.get("past_starts") or [])
+
+            # vihje- ja tallikommentit: säilytä ei-tyhjä
+            raw_comment = h.raw_comment or str(prev_h.get("raw_comment") or "")
+            c_summary = (ha.comment_summary if ha else "") or str(prev_h.get("comment_summary") or "")
+            c_score = ha.comment_score if (ha and ha.comment_score is not None) else prev_h.get("comment_score")
+
+            # kengitykset ja varusteet: säilytä ei-tyhjä
+            cur_shoes = h.current_shoeing or str(prev_h.get("current_shoeing") or "")
+            prev_shoes = h.prev_shoeing or str(prev_h.get("prev_shoeing") or "")
+            cur_eq = list(h.current_equipment) if h.current_equipment else list(prev_h.get("current_equipment") or [])
+            prev_eq = list(h.prev_equipment) if h.prev_equipment else list(prev_h.get("prev_equipment") or [])
+
+            # kertoimet ja toto-osuudet: älä ylikirjoita nollalla / tyhjällä
+            win_odds = h.win_odds if (h.win_odds and h.win_odds > 0) else prev_h.get("win_odds")
+            toto_name = h.toto_pool_name or prev_h.get("toto_pool_name")
+            toto_pct = h.toto_pool_pct if (h.toto_pool_pct is not None and h.toto_pool_pct > 0) else prev_h.get("toto_pool_pct")
+            bet_pct = h.betting_share_pct if h.betting_share_pct > 0 else float(prev_h.get("betting_share_pct") or 0.0)
+
+            merged_runners.append(
+                {
+                    "program_number": h.program_number,
+                    "name": h.name,
+                    "age": h.age,
+                    "home_track": h.home_track,
+                    "driver": h.driver.__dict__,
+                    "trainer": h.trainer,
+                    "post_position": h.post_position,
+                    "distance_m": h.distance_m,
+                    "handicap_m": h.handicap_m,
+                    "current_shoeing": cur_shoes,
+                    "prev_shoeing": prev_shoes,
+                    "current_equipment": cur_eq,
+                    "prev_equipment": prev_eq,
+                    "betting_share_pct": bet_pct,
+                    "win_odds": win_odds,
+                    "toto_pool_name": toto_name,
+                    "toto_pool_pct": toto_pct,
+                    "scratched": h.scratched,
+                    "raw_comment": raw_comment,
+                    "comment_summary": c_summary,
+                    "comment_score": c_score,
+                    "past_starts": kept_ps,
+                }
+            )
+
+        race_dict: Dict[str, Any] = {
+            "race_number": race.race_number,
+            "race_id": race.race_id,
+            "name": race.name,
+            "start_time": race.start_time,
+            "distance_m": race.distance_m,
+            "start_method": race.start_method,
+            "prize_eur": race.prize_eur,
+            "race_status": str(race.race_status or "OPEN").upper(),
+            "toto_pool_name": race.toto_pool_name,
+            "toto_pool_id": race.toto_pool_id,
+            "kaksari_pool_id": race.kaksari_pool_id,
+            "kaksari_odds": merged_kaksari,
+            "runners": merged_runners,
+            "outcome": prev_r.get("outcome"),
+        }
+        status_upper = race_dict["race_status"]
+        if (
+            client is not None
+            and status_upper in {"OFFICIAL", "FINISHED", "RESULTS"}
+            and (not isinstance(race_dict.get("outcome"), dict) or not race_dict["outcome"].get("top2_pair"))
+        ):
+            _settle_prediction_race_outcome(
+                race_dict,
+                client,
+                date_str=race_card.date_str,
+                track_name=race_card.track_name,
+                hippos_tc=hippos_tc,
+            )
+        archived_races.append(race_dict)
+
+    payload = {
+        "date_str": race_card.date_str,
+        "track_name": race_card.track_name,
+        "track_code": race_card.track_code,
+        "card_id": race_card.card_id,
+        "weather": race_card.weather.__dict__,
+        "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "races": archived_races,
+    }
+    archive_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    return archive_path
 
 
 def compute_live_tracking_stats(history_path: Path) -> Dict[str, Any]:
@@ -331,10 +523,25 @@ def _update_predictions_history(
     finished_statuses = {"OFFICIAL", "FINISHED", "RESULTS"}
 
     if settle_past and client is not None:
+        hippos_tc_map: Dict[tuple[str, str], Optional[str]] = {}
+        today_str = datetime.now().strftime("%Y-%m-%d")
         for past_card in cards:
+            p_date = str(past_card.get("date_str") or "")
+            p_track = str(past_card.get("track_name") or "")
+            if p_date > today_str:
+                continue
             for past_race in past_card.get("races", []) or []:
                 if past_race.get("outcome") is None and past_race.get("race_id"):
-                    _settle_prediction_race_outcome(past_race, client)
+                    ck = (p_date, p_track.lower())
+                    if ck not in hippos_tc_map:
+                        hippos_tc_map[ck] = resolve_hippos_track_code(p_date, p_track)
+                    _settle_prediction_race_outcome(
+                        past_race,
+                        client,
+                        date_str=p_date,
+                        track_name=p_track,
+                        hippos_tc=hippos_tc_map[ck],
+                    )
 
     existing_card: Optional[Dict[str, Any]] = None
     for c_item in cards:
@@ -426,7 +633,14 @@ def _update_predictions_history(
             }
 
         if status_upper in finished_statuses and race_entry.get("outcome") is None and client is not None:
-            _settle_prediction_race_outcome(race_entry, client)
+            htc = resolve_hippos_track_code(card.date_str, card.track_name)
+            _settle_prediction_race_outcome(
+                race_entry,
+                client,
+                date_str=card.date_str,
+                track_name=card.track_name,
+                hippos_tc=htc,
+            )
 
         new_races_list.append(race_entry)
 
@@ -571,6 +785,8 @@ def run_pipeline(
     if live_client is not None:
         _update_predictions_history(report, history_path, client=live_client)
         logger.info("Ennustehistoria päivitetty: %s", history_path)
+        archive_path = _save_race_archive(race_card, report, root_dir / "race_archive", client=live_client)
+        logger.info("Täydellinen päiväarkisto tallennettu: %s", archive_path)
     report.live_tracking = compute_live_tracking_stats(history_path)
 
     out_path = generate_web_report(report, output_html)

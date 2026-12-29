@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from auto_calibrate import run_monthly_calibration  # noqa: E402
+from auto_calibrate import enrich_history_outcomes_from_hippos, run_monthly_calibration  # noqa: E402
 from analyzer import (  # noqa: E402
     NOVICE_BOMB_TITLE,
     NOVICE_WARNING_TEXT,
@@ -34,6 +34,7 @@ from backtest import (  # noqa: E402
 from comment_analyzer import (  # noqa: E402
     CommentAnalysis,
     _call_gemini_batch,
+    _heuristic_comment_analysis,
     analyze_card_comments,
     detect_running_comment_signal,
 )
@@ -54,6 +55,7 @@ from data_fetcher import (  # noqa: E402
 from mailer import send_summary_email  # noqa: E402
 from main import (  # noqa: E402
     _apply_opening_odds,
+    _save_race_archive,
     _select_active_race_card,
     _update_predictions_history,
     compute_live_tracking_stats,
@@ -1019,6 +1021,136 @@ class TestRaviavustaja(unittest.TestCase):
             for ra in analyses:
                 self.assertIn(f'id="race-ts-{ra.race.race_number}"', html_out)
                 self.assertIn(f'id="kaksari-ts-{ra.race.race_number}"', html_out)
+
+    def test_comment_negation_and_positive_trotting_phrases(self) -> None:
+        ex1 = _heuristic_comment_analysis(
+            6,
+            4,
+            "Hotline Luca",
+            "Seppo Suuronen",
+            "pystyi viimeksi pitämään sisäradalta kärkipaikan, eikä voitto ollut tuon jälkeen missään vaiheessa uhattuna.",
+        )
+        self.assertIn(ex1.score, (1, 2))
+
+        ex2 = _heuristic_comment_analysis(
+            5,
+            7,
+            "Jewel Maker",
+            "Valmentaja",
+            "juoksi Bodenissa 2.sisällä, mutta jämähti väsyvän keulahevosen taakse pussiin... suoritti loppumetrit terävästi. Treenitietojen mukaan parannusta on edelleen luvassa.",
+        )
+        self.assertIn(ex2.score, (1, 2))
+        self.assertEqual(ex2.running_signal, "positive")
+
+        # Kieltosanat ("ei", "ilman", "eikä", "ei ollut") estävät negatiivisen pisteytyksen
+        negated = _heuristic_comment_analysis(
+            1,
+            2,
+            "Ravaaja",
+            "Valmentaja",
+            "Juoksi ilman ongelmia ja ilman vaikeuksia, eikä ollut missään vaiheessa varovainen.",
+        )
+        self.assertGreaterEqual(negated.score, 0)
+
+        # Aito negatiivinen toimii yhä ("taipui keulasta" ei anna keulasta-plussaa)
+        genuine_neg = _heuristic_comment_analysis(
+            2,
+            3,
+            "Taipuja",
+            "Valmentaja",
+            "Taipui keulasta ja väsyi pahoin lopussa.",
+        )
+        self.assertLessEqual(genuine_neg.score, -1)
+        self.assertEqual(genuine_neg.running_signal, "negative")
+
+        # "tasainen" yksinään ei aiheuta väärää -1-hälytystä
+        neutral = _heuristic_comment_analysis(3, 1, "Tasuri", "Valmentaja", "Tasainen suorittaja näistä asemista.")
+        self.assertGreaterEqual(neutral.score, 0)
+
+    def test_recent_winner_gallop_relief_archive_and_hippos_calibration(self) -> None:
+        w = WeatherInfo("Kuopio", 62.9, 27.7, 0.0, 1.0, 0.0, 0.0, 0.0, 3.0, "Pouta", "hyvä", "Hyvä")
+        # Molemmilla 2/5 laukkaa, täsmälleen samat muut statsit — A:lla viimeisin startti voitto (1), B:llä 5. sija
+        starts_win = [
+            PastStart("2026-12-20", "Kuopio", 2100, "auto", 2, 1, False, False, 75.0, "hyvä", "CC"),
+            PastStart("2026-12-10", "Kuopio", 2100, "auto", 3, None, True, True, None, "hyvä", "CC"),
+            PastStart("2026-12-01", "Kuopio", 2100, "auto", 4, None, True, True, None, "hyvä", "CC"),
+            PastStart("2026-11-20", "Kuopio", 2100, "auto", 1, 3, False, False, 75.5, "hyvä", "CC"),
+            PastStart("2026-11-10", "Kuopio", 2100, "auto", 5, 4, False, False, 76.0, "hyvä", "CC"),
+        ]
+        starts_nowin = [
+            PastStart("2026-12-20", "Kuopio", 2100, "auto", 2, 5, False, False, 75.0, "hyvä", "CC"),
+            PastStart("2026-12-10", "Kuopio", 2100, "auto", 3, None, True, True, None, "hyvä", "CC"),
+            PastStart("2026-12-01", "Kuopio", 2100, "auto", 4, None, True, True, None, "hyvä", "CC"),
+            PastStart("2026-11-20", "Kuopio", 2100, "auto", 1, 3, False, False, 75.5, "hyvä", "CC"),
+            PastStart("2026-11-10", "Kuopio", 2100, "auto", 5, 4, False, False, 76.0, "hyvä", "CC"),
+        ]
+        drv = DriverStats("Kuski", 200, 30, 70, 50, 8, 20)
+        h_a = HorseEntry(1, "Tuore Voittaja", 5, "Kuopio", drv, "Valm", 1, past_starts=starts_win, raw_comment="Voitti viimeksi keulasta.", current_shoeing="CC")
+        h_b = HorseEntry(2, "Epävarma Ei-Voittaja", 5, "Kuopio", drv, "Valm", 2, past_starts=starts_nowin, current_shoeing="CC")
+        # Kolmas vertailuhevonen, jonka ainoa ero h_a:han verrattuna on sijajärjestys (h_a=1-x-x-3-4 vs h_c=5-x-x-3-4 mutta sama avg_place jos ei olisi voittoraja)
+        race = Race(6, "Lämminveriset ryhmäajo 2100 m enintään 15 000 e.", "18:00", 2100, "auto", 2000, "Kuopio", [h_a, h_b], race_id=991, kaksari_odds={"1-2": 8.5}, toto_pool_name="Toto5")
+        card = RaceCard("2026-12-29", "Kuopio", "Ku", w, [race], card_id=881)
+
+        ra = analyze_race(race, card, factor_weights={k: 1.0 for k in ("form", "layoff", "shoeing", "home_driver", "post_position", "weather_season")})
+        ha_a = next(h for h in ra.analyses if h.program_number == 1)
+        ha_b = next(h for h in ra.analyses if h.program_number == 2)
+        self.assertIn("tuore voitto keventää laukkarangaistusta -0.20", ha_a.factors["form"].summary)
+        self.assertNotIn("-0.20", ha_b.factors["form"].summary)
+        self.assertGreater(ha_a.forecast_pct, ha_b.forecast_pct)
+
+        # Arkisto ei ylikirjoita aiempia rikkaita tietoja tyhjällä datalla myöhemmin
+        rep = build_daily_report(card, [ra])
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            arch_dir = Path(tmp_dir) / "race_archive"
+            arch_file = _save_race_archive(card, rep, arch_dir, client=None)
+            arch_json = __import__("json").loads(arch_file.read_text(encoding="utf-8"))
+            self.assertEqual(len(arch_json["races"][0]["runners"][0]["past_starts"]), 5)
+            self.assertEqual(arch_json["races"][0]["kaksari_odds"], {"1-2": 8.5})
+
+            # Myöhempi ajo tyhjällä API-datalla säilyttää aiemmat prevStarts, vihjeet ja kertoimet
+            empty_race = Race(6, race.name, "18:00", 2100, "auto", 2000, "Kuopio", [
+                HorseEntry(1, "Tuore Voittaja", 5, "Kuopio", drv, "Valm", 1, past_starts=[], raw_comment="", current_shoeing=""),
+                HorseEntry(2, "Epävarma Ei-Voittaja", 5, "Kuopio", drv, "Valm", 2, past_starts=[], current_shoeing=""),
+            ], race_id=991, kaksari_odds={})
+            empty_card = RaceCard("2026-12-29", "Kuopio", "Ku", w, [empty_race], card_id=881)
+            _save_race_archive(empty_card, rep, arch_dir, client=None)
+            arch_after = __import__("json").loads(arch_file.read_text(encoding="utf-8"))
+            self.assertEqual(len(arch_after["races"][0]["runners"][0]["past_starts"]), 5)
+            self.assertIn("Voitti viimeksi", arch_after["races"][0]["runners"][0]["raw_comment"])
+            self.assertEqual(arch_after["races"][0]["kaksari_odds"], {"1-2": 8.5})
+
+            # HTML:ssä on aamupäivän tyhjille Kaksari-kertoimille "Odottaa kertoimia" -tila
+            html_out = generate_web_report(rep, Path(tmp_dir) / "morning.html").read_text(encoding="utf-8")
+            self.assertIn("Odottaa kertoimia", html_out)
+            self.assertIn("Odottaa Kaksari-kertoimia", html_out)
+
+            # Hippos-tulosrikastus täydentää ratkaisemattoman lähdön auto_calibrate:ssa
+            hist_path = Path(tmp_dir) / "predictions_history.json"
+            hist_path.write_text(__import__("json").dumps({
+                "cards": [{
+                    "date_str": "2026-12-28",
+                    "track_name": "Metsämäki",
+                    "races": [{"race_number": 1, "race_id": 12345, "kaksari_pool_id": 555, "outcome": None}],
+                }]
+            }), encoding="utf-8")
+            mock_client = MagicMock()
+            mock_client._get_json.return_value = {"results": [{"probable": 1420}]}
+            with patch("auto_calibrate.resolve_hippos_track_code", return_value="TK"), patch(
+                "auto_calibrate.fetch_hippos_race_results",
+                return_value=[
+                    {"program_number": 4, "placement": 1, "is_gallop": False, "disqualified_code": "", "absent": False},
+                    {"program_number": 2, "placement": 2, "is_gallop": True, "disqualified_code": "", "absent": False},
+                    {"program_number": 7, "placement": None, "is_gallop": True, "disqualified_code": "hpl", "absent": False},
+                ],
+            ):
+                upd_cnt = enrich_history_outcomes_from_hippos(hist_path, client=mock_client)
+            self.assertEqual(upd_cnt, 1)
+            enriched = __import__("json").loads(hist_path.read_text(encoding="utf-8"))
+            out = enriched["cards"][0]["races"][0]["outcome"]
+            self.assertTrue(out["hippos_enriched"])
+            self.assertEqual(out["top2_pair"], [2, 4])
+            self.assertEqual(out["kaksari_payout"], 14.2)
+            self.assertTrue(out["gallops"]["7"])
 
 
 if __name__ == "__main__":

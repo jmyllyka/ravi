@@ -72,15 +72,16 @@ jobs:
             python main.py --output index.html --report-url "$REPORT_URL" --dry-run-email
           fi
 
-      - name: Julkaise päivitetty index.html, JSON-välimuistit ja trainer_comments.json main-haaraan
+      - name: Julkaise päivitetty index.html, JSON-välimuistit, arkisto ja trainer_comments.json main-haaraan
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html toto_odds.json opening_odds.json trainer_comments.json predictions_history.json model_weights.json
+          if [ -d race_archive ]; then git add race_archive; fi
           if git diff --staged --quiet; then
-            echo "Ei muutoksia tiedostoissa index.html, toto_odds.json, opening_odds.json, trainer_comments.json, predictions_history.json tai model_weights.json."
+            echo "Ei muutoksia tiedostoissa index.html, toto_odds.json, opening_odds.json, trainer_comments.json, predictions_history.json, model_weights.json tai race_archive."
           else
-            git commit -m "Päivitä raviraportti, kertoimet, ennustehistoria, painot ja valmentajakommentit ($(date +'%Y-%m-%d %H:%M'))"
+            git commit -m "Päivitä raviraportti, kertoimet, arkisto, ennustehistoria ja valmentajakommentit ($(date +'%Y-%m-%d %H:%M'))"
             PUSHED=0
             for attempt in 1 2 3; do
               git fetch origin main

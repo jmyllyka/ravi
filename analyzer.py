@@ -296,8 +296,14 @@ def _analyze_form(
         km_note = f"suht. km-aika {best_or_avg_km - 60:.1f} ({km_diff:+.1f}s vs. lähtö)"
 
     gallop_rate = gallops / len(recent)
+    latest_won = bool(recent[0].placement == 1)
+    gallop_note = ""
     if gallop_rate >= 0.4:
-        form_score -= 0.40
+        if latest_won:
+            form_score -= 0.20
+            gallop_note = " (tuore voitto keventää laukkarangaistusta -0.20)"
+        else:
+            form_score -= 0.40
     elif gallop_rate > 0:
         form_score -= 0.15 * gallop_rate
 
@@ -307,7 +313,7 @@ def _analyze_form(
     )
     summary = (
         f"Viim. {len(recent)} starttia: [{recent_str}] ({wins} voittoa, {top3} sijaa), "
-        f"{km_note}, laukat {gallops}/{len(recent)}."
+        f"{km_note}, laukat {gallops}/{len(recent)}{gallop_note}."
     )
     signal = "vahva perusvire" if (top3 >= 2 and gallop_rate == 0 and form_score >= 0.28) else None
     return FactorDetail("form", "Perusvire ja kunto", round(form_score, 3), summary), signal
