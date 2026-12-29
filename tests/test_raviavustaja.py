@@ -1036,6 +1036,23 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertIn("HTTP 403 / CORS", html_out)
             self.assertIn("HTTP 429 (ruuhka)", html_out)
             self.assertIn("Kertoimet päivitetty", html_out)
+
+    def test_race_hide_toggle_buttons_and_localstorage(self) -> None:
+        card = build_demo_race_card(target_date="2026-12-29", track_name="Kuopio", use_live_weather=False)
+        card.races[0].race_status = "OFFICIAL"
+        analyses = analyze_race_card(card)
+        rep = build_daily_report(card, analyses)
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            html_out = generate_web_report(rep, Path(tmp_dir) / "hide_races.html").read_text(encoding="utf-8")
+            self.assertIn('id="toggle-finished-btn"', html_out)
+            self.assertIn("Piilota ajetut lähdöt", html_out)
+            self.assertIn("Näytä kaikki lähdöt", html_out)
+            self.assertIn("toggleAllFinishedRaces()", html_out)
+            self.assertIn("toggleRaceCollapsed(", html_out)
+            self.assertIn("applySavedRaceVisibility", html_out)
+            self.assertIn("ravi_hidden_races_", html_out)
+            for ra in analyses:
+                self.assertIn(f'id="race-toggle-{ra.race.race_number}"', html_out)
             for ra in analyses:
                 self.assertIn(f'id="race-ts-{ra.race.race_number}"', html_out)
                 self.assertIn(f'id="kaksari-ts-{ra.race.race_number}"', html_out)

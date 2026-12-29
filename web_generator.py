@@ -515,6 +515,12 @@ def _render_race_section(ra: RaceAnalysis, date_str: str = "", track_name: str =
             f'onclick="refreshSingleRace({race.race_number}, this)">↻</button>'
         )
     )
+    collapse_btn = (
+        f'<button type="button" class="race-toggle-btn" id="race-toggle-{race.race_number}" '
+        f'title="Piilota tai näytä lähtö {race.race_number}" '
+        f'aria-expanded="true" '
+        f'onclick="toggleRaceCollapsed({race.race_number})">Piilota</button>'
+    )
     start_ms_attr = str(race.start_timestamp_ms) if race.start_timestamp_ms else ""
     ordered_runners = sorted(ra.analyses, key=lambda x: x.program_number)
     rows_html = "\n".join(_render_horse_row(h, race.start_method) for h in ordered_runners)
@@ -543,6 +549,7 @@ def _render_race_section(ra: RaceAnalysis, date_str: str = "", track_name: str =
           <span>{race.distance_m} m</span>
           <span>{method_fi}</span>
           {refresh_btn}
+          {collapse_btn}
         </div>
       </header>
       <div class="list-header" aria-hidden="true">
@@ -752,6 +759,23 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     }}
     .refresh-btn:hover {{ background: #0f766e; }}
     .refresh-btn:disabled {{ opacity: 0.65; cursor: wait; }}
+    .toggle-finished-btn {{
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 8px;
+      padding: 0.42rem 0.85rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }}
+    .toggle-finished-btn:hover {{ background: rgba(255, 255, 255, 0.24); }}
+    .toggle-finished-btn.is-active {{
+      background: #475569;
+      border-color: #cbd5e1;
+      color: #ffffff;
+    }}
     .refresh-status {{
       font-size: 0.8rem;
       color: #cbd5e1;
@@ -867,6 +891,29 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     }}
     .race-refresh-btn:hover {{ background: var(--accent-soft); }}
     .race-refresh-btn:disabled {{ opacity: 0.5; cursor: wait; }}
+    .race-toggle-btn {{
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: #475569;
+      border-radius: 6px;
+      padding: 0.18rem 0.52rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      line-height: 1.15;
+      transition: background 0.12s ease, color 0.12s ease;
+    }}
+    .race-toggle-btn:hover {{ background: #f1f5f9; color: #0f172a; }}
+    .race-section.is-collapsed .list-header,
+    .race-section.is-collapsed .horse-list,
+    .race-section.is-collapsed .kaksari-box {{
+      display: none;
+    }}
+    .race-section.is-collapsed .race-header {{
+      border-bottom: none;
+      padding: 0.62rem 1rem;
+    }}
+    .nav-pill.is-dimmed {{ opacity: 0.52; }}
     .race-odds-ts, .kaksari-ts {{
       font-size: 0.74rem;
       font-weight: 600;
@@ -1451,6 +1498,9 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       <div class="controls-bar">
         <button id="refresh-odds-btn" type="button" class="refresh-btn" onclick="refreshLiveOdds()">
           Päivitä kertoimet ja peliprosentit
+        </button>
+        <button id="toggle-finished-btn" type="button" class="toggle-finished-btn" onclick="toggleAllFinishedRaces()">
+          Piilota ajetut lähdöt
         </button>
         <span id="refresh-status" class="refresh-status">Haetaan tuoreita peliprosentteja ja kertoimia...</span>
       </div>
@@ -2363,6 +2413,154 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       }}
       const btn = sec.querySelector(".race-refresh-btn");
       if (btn) btn.remove();
+      const state = loadHiddenRacesState();
+      if (state.hideFinished) {{
+        setRaceCollapsedState(raceNum, true, false);
+        state.collapsed[String(raceNum)] = true;
+        saveHiddenRacesState(state);
+      }}
+      updateToggleFinishedButtonUI();
+    }}
+
+    function hiddenRacesStorageKey() {{
+      const d = String(RAVI_CONFIG.date_str || "");
+      const t = String(RAVI_CONFIG.track_name || "").trim();
+      return `ravi_hidden_races_${{d}}_${{t}}`;
+    }}
+
+    function loadHiddenRacesState() {{
+      try {{
+        const raw = localStorage.getItem(hiddenRacesStorageKey());
+        if (raw) {{
+          const obj = JSON.parse(raw);
+          if (obj && typeof obj === "object") {{
+            return {{
+              hideFinished: Boolean(obj.hideFinished),
+              collapsed: (obj.collapsed && typeof obj.collapsed === "object") ? obj.collapsed : {{}}
+            }};
+          }}
+        }}
+      }} catch (_) {{}}
+      return {{ hideFinished: false, collapsed: {{}} }};
+    }}
+
+    function saveHiddenRacesState(state) {{
+      try {{
+        localStorage.setItem(hiddenRacesStorageKey(), JSON.stringify({{
+          hideFinished: Boolean(state?.hideFinished),
+          collapsed: state?.collapsed || {{}}
+        }}));
+      }} catch (_) {{}}
+    }}
+
+    function isRaceDoneOrHasResult(raceNum) {{
+      if (isRaceFinished(raceNum)) return true;
+      const sec = document.getElementById(`race-${{raceNum}}`);
+      if (sec && sec.classList.contains("race-finished")) return true;
+      const rk = `${{RAVI_CONFIG.date_str}}_${{RAVI_CONFIG.track_name}}_L${{raceNum}}`;
+      const out = runtimeSettledOutcomes[rk];
+      if (out && Array.isArray(out.top2_pair) && out.top2_pair.length >= 2) return true;
+      return false;
+    }}
+
+    function setRaceCollapsedState(raceNum, collapsed, persist = true) {{
+      const rkey = String(raceNum);
+      const sec = document.getElementById(`race-${{rkey}}`);
+      const btn = document.getElementById(`race-toggle-${{rkey}}`);
+      if (sec) {{
+        sec.classList.toggle("is-collapsed", Boolean(collapsed));
+      }}
+      if (btn) {{
+        btn.textContent = collapsed ? "Näytä" : "Piilota";
+        btn.setAttribute("aria-expanded", String(!collapsed));
+      }}
+      const navPill = document.querySelector(`.nav-pill[href="#race-${{rkey}}"]`);
+      if (navPill) {{
+        navPill.classList.toggle("is-dimmed", Boolean(collapsed));
+      }}
+      if (persist) {{
+        const state = loadHiddenRacesState();
+        if (collapsed) state.collapsed[rkey] = true;
+        else delete state.collapsed[rkey];
+        saveHiddenRacesState(state);
+        updateToggleFinishedButtonUI();
+      }}
+    }}
+
+    function toggleRaceCollapsed(raceNum) {{
+      const sec = document.getElementById(`race-${{raceNum}}`);
+      const nextCollapsed = !(sec && sec.classList.contains("is-collapsed"));
+      setRaceCollapsedState(raceNum, nextCollapsed, true);
+    }}
+
+    function updateToggleFinishedButtonUI() {{
+      const btn = document.getElementById("toggle-finished-btn");
+      if (!btn) return;
+      const state = loadHiddenRacesState();
+      const finishedNums = Array.from(document.querySelectorAll(".race-section[data-race]"))
+        .map(el => el.dataset.race)
+        .filter(rn => rn && isRaceDoneOrHasResult(rn));
+      const allFinishedCollapsed = finishedNums.length > 0 && finishedNums.every(rn => {{
+        const s = document.getElementById(`race-${{rn}}`);
+        return Boolean(s && s.classList.contains("is-collapsed"));
+      }});
+      const showExpand = Boolean(state.hideFinished || allFinishedCollapsed);
+      btn.textContent = showExpand ? "Näytä kaikki lähdöt" : "Piilota ajetut lähdöt";
+      btn.classList.toggle("is-active", showExpand);
+    }}
+
+    function toggleAllFinishedRaces() {{
+      const btn = document.getElementById("toggle-finished-btn");
+      const statusEl = document.getElementById("refresh-status");
+      const state = loadHiddenRacesState();
+      const allRaceEls = Array.from(document.querySelectorAll(".race-section[data-race]"));
+      const finishedNums = allRaceEls
+        .map(el => el.dataset.race)
+        .filter(rn => rn && isRaceDoneOrHasResult(rn));
+      const isShowingAllTrigger = Boolean(btn && btn.classList.contains("is-active"));
+
+      if (isShowingAllTrigger) {{
+        state.hideFinished = false;
+        state.collapsed = {{}};
+        for (const el of allRaceEls) {{
+          setRaceCollapsedState(el.dataset.race, false, false);
+        }}
+        saveHiddenRacesState(state);
+        updateToggleFinishedButtonUI();
+      }} else {{
+        state.hideFinished = true;
+        for (const rn of finishedNums) {{
+          state.collapsed[String(rn)] = true;
+          setRaceCollapsedState(rn, true, false);
+        }}
+        saveHiddenRacesState(state);
+        updateToggleFinishedButtonUI();
+        if (finishedNums.length === 0 && statusEl) {{
+          statusEl.className = "refresh-status warn";
+          statusEl.textContent = "Ei vielä ajettuja lähtöjä – ne piilotetaan automaattisesti valmistuttuaan.";
+        }}
+      }}
+    }}
+
+    function applySavedRaceVisibility() {{
+      const state = loadHiddenRacesState();
+      const allRaceEls = Array.from(document.querySelectorAll(".race-section[data-race]"));
+      let changed = false;
+      for (const el of allRaceEls) {{
+        const rn = String(el.dataset.race || "");
+        if (!rn) continue;
+        let shouldCollapse = Boolean(state.collapsed[rn]);
+        if (state.hideFinished && isRaceDoneOrHasResult(rn)) {{
+          shouldCollapse = true;
+          if (!state.collapsed[rn]) {{
+            state.collapsed[rn] = true;
+            changed = true;
+          }}
+        }}
+        setRaceCollapsedState(rn, shouldCollapse, false);
+      }}
+      if (changed) saveHiddenRacesState(state);
+      updateToggleFinishedButtonUI();
     }}
 
     async function ensureOpeningOddsLoaded() {{
@@ -3148,10 +3346,13 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     }}
 
     document.addEventListener("DOMContentLoaded", () => {{
+      applySavedRaceVisibility();
       syncBetCheckboxesFromStorage();
       updateLiveTrackerUI();
       refreshLiveOdds().finally(() => {{
-        refreshSettledOutcomesForTracker();
+        refreshSettledOutcomesForTracker().finally(() => {{
+          applySavedRaceVisibility();
+        }});
       }});
     }});
   </script>
