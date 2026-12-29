@@ -187,7 +187,9 @@ class TestRaviavustaja(unittest.TestCase):
             content = out.read_text(encoding="utf-8")
             self.assertIn("Raviavustaja – Vermo", content)
             self.assertIn("YLLÄTTÄJÄ", content)
-            self.assertIn("KERROIN LASKUSSA", content)
+            self.assertNotIn("KERROIN LASKUSSA", content)
+            self.assertNotIn("badge-drop", content)
+            self.assertIn("avaus 12.00", content)
             self.assertIn("Kerroin: 8.50", content)
             self.assertIn("Kerroin: 4.00 (impl. 25.0 %)", content)
             self.assertIn("Ajettu", content)
@@ -395,14 +397,18 @@ class TestRaviavustaja(unittest.TestCase):
             _apply_opening_odds(report1, opening_file)
             self.assertFalse(report1.race_analyses[0].analyses[0].is_odds_dropping)
 
-            # Toisella ajolla samana päivänä kerroin laskenut 12.0 -> 8.5 (-29.2 %)
+            # Toisella ajolla samana päivänä avauskerroin ja -29.2 % erotus tallentuvat neutraalina infona ilman KERROIN LASKUSSA -liputusta
             card.races[0].runners[0].win_odds = 8.5
             report2 = build_daily_report(card, analyze_race_card(card))
             _apply_opening_odds(report2, opening_file)
             h0 = report2.race_analyses[0].analyses[0]
             self.assertEqual(h0.opening_win_odds, 12.0)
-            self.assertTrue(h0.is_odds_dropping)
+            self.assertFalse(h0.is_odds_dropping)
             self.assertGreater(h0.odds_drop_pct or 0.0, 25.0)
+            from upset_detector import extract_statistical_highlights
+
+            hl = extract_statistical_highlights(report2.race_analyses, report2.upsets)
+            self.assertFalse(any("KERROIN LASKUSSA" in item for item in hl))
 
     def test_mailer_sends_with_mocked_smtp(self) -> None:
         card = build_demo_race_card(target_date="2026-07-15", track_name="Vermo", use_live_weather=False)
@@ -1051,6 +1057,8 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertIn("toggleRaceCollapsed(", html_out)
             self.assertIn("applySavedRaceVisibility", html_out)
             self.assertIn("ravi_hidden_races_", html_out)
+            self.assertIn("max-width: 960px", html_out)
+            self.assertIn("flex-wrap: wrap", html_out)
             for ra in analyses:
                 self.assertIn(f'id="race-toggle-{ra.race.race_number}"', html_out)
             for ra in analyses:

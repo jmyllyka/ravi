@@ -340,14 +340,6 @@ def extract_statistical_highlights(
         for h in ra.analyses:
             if h.scratched:
                 continue
-            if h.is_odds_dropping and h.opening_win_odds and h.win_odds:
-                candidates.append(
-                    (
-                        (h.odds_drop_pct or 25.0) + 10.0,
-                        f"L{h.race_number} #{h.program_number} {h.horse_name}: KERROIN LASKUSSA "
-                        f"({h.opening_win_odds:.2f} → {h.win_odds:.2f}, -{h.odds_drop_pct:.1f} %).",
-                    )
-                )
             if h.comment_score == 2 and h.trainer_is_reliable and h.comment_summary:
                 candidates.append(
                     (

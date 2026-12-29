@@ -41,8 +41,6 @@ def _render_badges_html(h: HorseAnalysis) -> str:
     badges: List[str] = []
     if h.is_upset:
         badges.append('<span class="badge-upset">YLLÄTTÄJÄ</span>')
-    if h.is_odds_dropping:
-        badges.append('<span class="badge-drop">KERROIN LASKUSSA</span>')
     if h.is_v_banker:
         badges.append('<span class="badge-v-banker">🔒 VARMA-EHDOKAS</span>')
     if h.is_v_idea:
@@ -99,11 +97,6 @@ def _render_factor_rows(h: HorseAnalysis) -> str:
         if h.is_upset
         else '<div class="upset-callout" hidden></div>'
     )
-    drop_box = (
-        f'<div class="drop-callout"><strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut {open_str} → {odds_str} (-{h.odds_drop_pct:.1f} %).</div>'
-        if h.is_odds_dropping and h.odds_drop_pct is not None
-        else '<div class="drop-callout" hidden></div>'
-    )
     score_badge_map = {
         2: ("+2 Huippukunto", "cscore-pos2"),
         1: ("+1 Toiveikas", "cscore-pos1"),
@@ -133,7 +126,6 @@ def _render_factor_rows(h: HorseAnalysis) -> str:
 
     return f"""
       {upset_box}
-      {drop_box}
       {comment_box}
       <div class="meta-strip">
         <span>Lähtörata: <strong>{h.post_position}</strong> ({h.distance_m} m{f', +{h.handicap_m}m' if h.handicap_m else ''})</span>
@@ -156,7 +148,7 @@ def _render_horse_row(h: HorseAnalysis, start_method: str) -> str:
     - Hevosen nimi
     - Ohjastaja
     - Ennuste-% | Pelattu-% (Toto4/5/65/75/76 tai Voittaja) | Kerroin
-    - Mahdolliset YLLÄTTÄJÄ-, KERROIN LASKUSSA- ja POISSA-korostusmerkit
+    - Mahdolliset YLLÄTTÄJÄ- ja POISSA-korostusmerkit
     """
     row_id = f"r{h.race_number}-h{h.program_number}"
     signals_joined = ", ".join(h.positive_signals)
@@ -204,8 +196,6 @@ def _render_horse_row(h: HorseAnalysis, start_method: str) -> str:
     card_classes = ["horse-card"]
     if h.is_upset:
         card_classes.append("is-upset")
-    if h.is_odds_dropping:
-        card_classes.append("is-dropping")
     share_text = _format_share_text(h)
     tip_preview = (
         f'<div class="horse-tip-line">💬 Vihje/Juoksu: {_esc(h.comment_summary)}</div>'
@@ -755,19 +745,28 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+      max-width: 100%;
       transition: background 0.15s ease;
     }}
     .refresh-btn:hover {{ background: #0f766e; }}
     .refresh-btn:disabled {{ opacity: 0.65; cursor: wait; }}
     .toggle-finished-btn {{
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.18);
       color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.34);
       border-radius: 8px;
       padding: 0.42rem 0.85rem;
       font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      white-space: nowrap;
+      max-width: 100%;
       transition: background 0.15s ease, border-color 0.15s ease;
     }}
     .toggle-finished-btn:hover {{ background: rgba(255, 255, 255, 0.24); }}
@@ -857,11 +856,14 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     }}
     .race-meta {{
       display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.45rem 0.6rem;
       font-size: 0.82rem;
       color: var(--muted);
       font-weight: 500;
+      max-width: 100%;
     }}
     .race-status-pill.finished {{
       display: inline-block;
@@ -882,11 +884,15 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       background: #ffffff;
       color: var(--accent);
       border-radius: 6px;
-      padding: 0.16rem 0.48rem;
+      padding: 0.18rem 0.5rem;
       font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
       line-height: 1.1;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       transition: background 0.12s ease, transform 0.2s ease;
     }}
     .race-refresh-btn:hover {{ background: var(--accent-soft); }}
@@ -896,11 +902,16 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       background: #ffffff;
       color: #475569;
       border-radius: 6px;
-      padding: 0.18rem 0.52rem;
-      font-size: 0.76rem;
+      padding: 0.22rem 0.58rem;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
       line-height: 1.15;
+      flex-shrink: 0;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       transition: background 0.12s ease, color 0.12s ease;
     }}
     .race-toggle-btn:hover {{ background: #f1f5f9; color: #0f172a; }}
@@ -1032,16 +1043,6 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     .badge-upset {{
       display: inline-block;
       background: #ea580c;
-      color: #fff;
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 0.18rem 0.48rem;
-      border-radius: 999px;
-      letter-spacing: 0.03em;
-    }}
-    .badge-drop {{
-      display: inline-block;
-      background: #2563eb;
       color: #fff;
       font-size: 0.68rem;
       font-weight: 800;
@@ -1464,7 +1465,36 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       font-size: 0.78rem;
     }}
 
+    @media (max-width: 960px) {{
+      .race-header {{
+        align-items: flex-start;
+      }}
+      .race-meta {{
+        width: 100%;
+        justify-content: flex-start;
+      }}
+      .race-toggle-btn {{
+        margin-left: auto;
+      }}
+    }}
+
     @media (max-width: 780px) {{
+      .top-bar {{
+        position: static;
+        padding: 0.8rem 0.9rem 0.9rem;
+      }}
+      .controls-bar {{
+        gap: 0.45rem 0.55rem;
+      }}
+      .refresh-btn, .toggle-finished-btn {{
+        font-size: 0.82rem;
+        padding: 0.44rem 0.78rem;
+        min-height: 36px;
+      }}
+      .race-toggle-btn {{
+        min-height: 30px;
+        padding: 0.24rem 0.65rem;
+      }}
       .list-header {{ display: none; }}
       .horse-row {{
         grid-template-columns: 1.8rem 1fr auto;
@@ -1710,16 +1740,14 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     function applyRunnerUpdate(cardEl, marketPct, poolLabel, winOdds, openingOdds, isScratched) {{
       if (isScratched) {{
         cardEl.classList.add("scratched");
-        cardEl.classList.remove("is-upset", "is-dropping");
+        cardEl.classList.remove("is-upset");
         cardEl.dataset.forecast = "0.0";
         const pctEl = cardEl.querySelector(".col-pct");
         const badgeEl = cardEl.querySelector(".col-badge");
         const upsetEl = cardEl.querySelector(".upset-callout");
-        const dropEl = cardEl.querySelector(".drop-callout");
         if (pctEl) pctEl.textContent = "Ennuste: 0.0 % | POISSA";
         if (badgeEl) badgeEl.innerHTML = '<span class="badge-scratched">POISSA</span>';
         if (upsetEl) upsetEl.hidden = true;
-        if (dropEl) dropEl.hidden = true;
         return false;
       }}
       cardEl.classList.remove("scratched");
@@ -1759,10 +1787,8 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       }}
 
       let dropPct = null;
-      let isDropping = false;
       if (effOpening && winOdds && winOdds > 0) {{
         dropPct = (effOpening - winOdds) / effOpening * 100.0;
-        isDropping = dropPct > (RAVI_CONFIG.odds_drop_threshold_pct || 25.0);
       }}
 
       const metaShare = cardEl.querySelector(".meta-share");
@@ -1804,19 +1830,6 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       }} else {{
         cardEl.classList.remove("is-upset");
         if (calloutEl) calloutEl.hidden = true;
-      }}
-
-      const dropCallout = cardEl.querySelector(".drop-callout");
-      if (isDropping && dropPct !== null) {{
-        cardEl.classList.add("is-dropping");
-        badgeParts.push('<span class="badge-drop">KERROIN LASKUSSA</span>');
-        if (dropCallout) {{
-          dropCallout.hidden = false;
-          dropCallout.innerHTML = `<strong>KERROIN LASKUSSA:</strong> Voittajakerroin pudonnut ${{Number(effOpening).toFixed(2)}} → ${{oddsTxt}} (-${{dropPct.toFixed(1)}} %).`;
-        }}
-      }} else {{
-        cardEl.classList.remove("is-dropping");
-        if (dropCallout) dropCallout.hidden = true;
       }}
 
       const badgeEl = cardEl.querySelector(".col-badge");

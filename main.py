@@ -55,7 +55,7 @@ logger = logging.getLogger("raviavustaja")
 def _apply_opening_odds(report: Any, opening_path: Path, drop_threshold_pct: float = 25.0) -> None:
     """
     Lue tai tallenna päivän ensimmäiset voittajakertoimet tiedostoon opening_odds.json
-    ja merkitse yli 25 % pudonneet kertoimet tägillä KERROIN LASKUSSA.
+    neutraalina avauskerroin-infona (ilman KERROIN LASKUSSA -hälytystä).
     """
     card = report.race_card
     existing: Dict[str, Any] = {}
@@ -88,8 +88,7 @@ def _apply_opening_odds(report: Any, opening_path: Path, drop_threshold_pct: flo
                 if h.win_odds and h.win_odds > 0:
                     drop_pct = (opening - h.win_odds) / opening * 100.0
                     h.odds_drop_pct = round(drop_pct, 1)
-                    if drop_pct > drop_threshold_pct:
-                        h.is_odds_dropping = True
+            h.is_odds_dropping = False
         races_map[r_key] = race_openings
 
     payload = {
