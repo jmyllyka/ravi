@@ -27,7 +27,7 @@
       "distance_m": 2100,
       "start_method": "volt",
       "prize_eur": 1000,
-      "race_status": "OPEN",
+      "race_status": "OFFICIAL",
       "toto_pool_name": null,
       "toto_pool_id": null,
       "kaksari_pool_id": 228818771,
@@ -1248,7 +1248,32 @@
           ]
         }
       ],
-      "outcome": null
+      "outcome": {
+        "winner": 10,
+        "top2_pair": [
+          5,
+          10
+        ],
+        "placements": {
+          "10": 1,
+          "5": 2,
+          "3": 3,
+          "6": 4,
+          "2": 5,
+          "7": 6
+        },
+        "gallops": {
+          "7": true,
+          "1": true
+        },
+        "dq_codes": {
+          "1": "hpl",
+          "4": "k",
+          "8": "hva"
+        },
+        "kaksari_payout": 113.56,
+        "hippos_enriched": true
+      }
     },
     {
       "race_number": 2,

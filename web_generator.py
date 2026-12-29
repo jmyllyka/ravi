@@ -1479,27 +1479,182 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       panel.hidden = expanded;
     }}
 
+    const CORS_PROXY_COOLDOWN_ROUTES = new Set();
+    let directCorsBlocked = false;
+    let preferredCorsRouteId = null;
+    let nextExternalFetchAt = 0;
+
+    function sleepMs(ms) {{
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }}
+
+    async function paceExternalFetch(minGapMs = 180) {{
+      const now = Date.now();
+      const waitMs = Math.max(0, nextExternalFetchAt - now);
+      nextExternalFetchAt = Math.max(now, nextExternalFetchAt) + minGapMs;
+      if (waitMs > 0) await sleepMs(waitMs);
+    }}
+
+    function summarizeFetchError(err) {{
+      if (!err) return "Tuntematon virhe";
+      if (err.shortReason) return String(err.shortReason);
+      if (err.name === "AbortError") return "Aikakatkaisu";
+      const msg = String(err.message || err);
+      const mStatus = msg.match(/HTTP\\s*(\\d{{3}})/i);
+      if (mStatus) return `HTTP ${{mStatus[1]}}`;
+      if (/cors|failed to fetch|networkerror|load failed/i.test(msg)) return "CORS / Verkkoyhteys";
+      if (/timeout|aikakatkaisu/i.test(msg)) return "Aikakatkaisu";
+      return "Yhteysvirhe";
+    }}
+
+    function buildCorsCandidateRoutes(freshUrl) {{
+      const enc = encodeURIComponent(freshUrl);
+      const baseRoutes = [
+        {{ id: "direct", label: "Suora", url: freshUrl, timeoutMs: 4500, isProxy: false, wrapper: "raw" }},
+        {{ id: "allorigins_raw", label: "AllOrigins Raw", url: `https://api.allorigins.win/raw?url=${{enc}}`, timeoutMs: 12000, isProxy: true, wrapper: "raw" }},
+        {{ id: "allorigins_get", label: "AllOrigins JSON", url: `https://api.allorigins.win/get?url=${{enc}}`, timeoutMs: 12000, isProxy: true, wrapper: "allorigins_get" }},
+        {{ id: "codetabs", label: "CodeTabs", url: `https://api.codetabs.com/v1/proxy?quest=${{enc}}`, timeoutMs: 8500, isProxy: true, wrapper: "raw" }},
+        {{ id: "corsproxy_io", label: "CorsProxy.io", url: `https://corsproxy.io/?url=${{enc}}`, timeoutMs: 5500, isProxy: true, wrapper: "raw" }},
+      ];
+      let customProxy = "";
+      try {{
+        customProxy = String(RAVI_CONFIG.custom_cors_proxy || localStorage.getItem("ravi_custom_cors_proxy") || "").trim();
+      }} catch (_) {{}}
+      if (customProxy) {{
+        const proxyUrl = customProxy.includes("{{url}}")
+          ? customProxy.replace("{{url}}", enc)
+          : `${{customProxy}}${{customProxy.endsWith("=") || customProxy.endsWith("/") || customProxy.endsWith("?") ? "" : "?url="}}${{enc}}`;
+        baseRoutes.splice(1, 0, {{ id: "custom", label: "Oma proxy", url: proxyUrl, timeoutMs: 10000, isProxy: true, wrapper: "raw" }});
+      }}
+      const isHttpOrigin = typeof window !== "undefined" && /^https?:/i.test(window.location?.protocol || "");
+      const isLocalHost = typeof window !== "undefined" && /^(localhost|127\\.0\\.0\\.1)$/i.test(window.location?.hostname || "");
+      const filtered = baseRoutes.filter(r => {{
+        if (r.id === "direct" && directCorsBlocked && isHttpOrigin && !isLocalHost) return false;
+        if (CORS_PROXY_COOLDOWN_ROUTES.has(r.id)) return false;
+        return true;
+      }});
+      if (preferredCorsRouteId) {{
+        const prefIdx = filtered.findIndex(r => r.id === preferredCorsRouteId);
+        if (prefIdx > 1) {{
+          const [prefRoute] = filtered.splice(prefIdx, 1);
+          const insertIdx = filtered[0]?.id === "direct" ? 1 : 0;
+          filtered.splice(insertIdx, 0, prefRoute);
+        }}
+      }}
+      return filtered;
+    }}
+
     async function fetchJsonWithCorsFallback(targetUrl) {{
       const sep = targetUrl.includes("?") ? "&" : "?";
       const freshUrl = `${{targetUrl}}${{sep}}_=${{Date.now()}}`;
-      const candidates = [
-        freshUrl,
-        "https://corsproxy.io/?" + encodeURIComponent(freshUrl),
-        "https://api.allorigins.win/raw?url=" + encodeURIComponent(freshUrl)
-      ];
-      for (const url of candidates) {{
+      const candidates = buildCorsCandidateRoutes(freshUrl);
+      const attemptLogs = [];
+      let sawDirectCors = false;
+      let sawProxy403 = false;
+      let saw429 = false;
+      let sawTimeout = false;
+      let lastUpstreamStatus = null;
+
+      for (const route of candidates) {{
+        if (route.isProxy) {{
+          await paceExternalFetch(180);
+        }}
         const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), 8000);
+        const tid = setTimeout(() => ctrl.abort(), route.timeoutMs || 9000);
         try {{
-          const resp = await fetch(url, {{ cache: "no-store", signal: ctrl.signal }});
-          if (!resp.ok) continue;
-          return await resp.json();
-        }} catch (_) {{
+          const resp = await fetch(route.url, {{ cache: "no-store", signal: ctrl.signal }});
+          if (!resp.ok) {{
+            const code = resp.status;
+            attemptLogs.push(`${{route.label}}: HTTP ${{code}}`);
+            if (code === 429) saw429 = true;
+            if (route.isProxy && (code === 401 || code === 403)) {{
+              sawProxy403 = true;
+              CORS_PROXY_COOLDOWN_ROUTES.add(route.id);
+            }}
+            if (!route.isProxy || (code !== 401 && code !== 403)) {{
+              lastUpstreamStatus = code;
+            }}
+            continue;
+          }}
+
+          const rawText = await resp.text();
+          let parsed;
+          try {{
+            parsed = JSON.parse(rawText);
+          }} catch (_) {{
+            const isHtml = /^\\s*</.test(rawText);
+            attemptLogs.push(`${{route.label}}: ${{isHtml ? "HTML-vastaus (ei JSON)" : "Virheellinen JSON"}}`);
+            continue;
+          }}
+
+          if (route.wrapper === "allorigins_get") {{
+            const upCode = Number(parsed?.status?.http_code || 0);
+            if (upCode >= 400) {{
+              attemptLogs.push(`${{route.label}}: HTTP ${{upCode}}`);
+              if (upCode === 429) saw429 = true;
+              lastUpstreamStatus = upCode;
+              continue;
+            }}
+            if (typeof parsed?.contents !== "string") {{
+              attemptLogs.push(`${{route.label}}: Tyhjä sisältö`);
+              continue;
+            }}
+            try {{
+              parsed = JSON.parse(parsed.contents);
+            }} catch (_) {{
+              attemptLogs.push(`${{route.label}}: Sisältö ei ole JSON`);
+              continue;
+            }}
+          }}
+
+          if (parsed && parsed.error && !parsed.collection && !parsed.odds && !parsed.results) {{
+            attemptLogs.push(`${{route.label}}: Proxy-virhe (${{String(parsed.error).slice(0, 40)}})`);
+            if (route.isProxy && /key|auth|forbidden/i.test(String(parsed.error))) {{
+              CORS_PROXY_COOLDOWN_ROUTES.add(route.id);
+              sawProxy403 = true;
+            }}
+            continue;
+          }}
+
+          if (route.isProxy) preferredCorsRouteId = route.id;
+          return parsed;
+        }} catch (err) {{
+          if (err && err.name === "AbortError") {{
+            sawTimeout = true;
+            attemptLogs.push(`${{route.label}}: Aikakatkaisu`);
+          }} else if (!route.isProxy) {{
+            directCorsBlocked = true;
+            sawDirectCors = true;
+            attemptLogs.push(`${{route.label}}: CORS-esto`);
+          }} else {{
+            attemptLogs.push(`${{route.label}}: ${{err?.message || "Verkkovirhe"}}`);
+          }}
         }} finally {{
           clearTimeout(tid);
         }}
       }}
-      throw new Error("Rajapintahaku epäonnistui: " + targetUrl);
+
+      let shortReason = "Yhteysvirhe";
+      if (lastUpstreamStatus === 404 || lastUpstreamStatus === 410) {{
+        shortReason = `Suljettu / HTTP ${{lastUpstreamStatus}}`;
+      }} else if (saw429 || lastUpstreamStatus === 429) {{
+        shortReason = "HTTP 429 (ruuhka)";
+      }} else if (sawDirectCors && sawProxy403) {{
+        shortReason = "HTTP 403 / CORS";
+      }} else if (lastUpstreamStatus) {{
+        shortReason = `HTTP ${{lastUpstreamStatus}}`;
+      }} else if (sawTimeout) {{
+        shortReason = "Aikakatkaisu";
+      }} else if (sawDirectCors) {{
+        shortReason = "CORS-esto";
+      }}
+
+      const finalErr = new Error(`Rajapintahaku epäonnistui (${{shortReason}}): ${{attemptLogs.join(" | ")}}`);
+      finalErr.shortReason = shortReason;
+      finalErr.httpStatus = lastUpstreamStatus;
+      finalErr.isClosedPool = (lastUpstreamStatus === 404 || lastUpstreamStatus === 410);
+      finalErr.details = attemptLogs.join(" | ");
+      throw finalErr;
     }}
 
     function applyRunnerUpdate(cardEl, marketPct, poolLabel, winOdds, openingOdds, isScratched) {{
@@ -2474,18 +2629,24 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       if (pill) pill.textContent = `Yllättäjiä: ${{upsetCount}}`;
     }}
 
-    function setRaceUpdatedTimestamp(raceNum, state = "live", labelOverride = "", targetId = "") {{
+    function setRaceUpdatedTimestamp(raceNum, state = "live", labelOverride = "", targetId = "", titleTooltip = "") {{
       const timeStr = new Date().toLocaleTimeString("fi-FI", {{ hour: "2-digit", minute: "2-digit" }});
       const text = labelOverride || (
         state === "error"
           ? `Päivitysvirhe (${{timeStr}})`
-          : state === "waiting"
-            ? `Odottaa kertoimia (${{timeStr}})`
-            : state === "cache"
-              ? `Välimuisti (${{timeStr}})`
-              : `Kertoimet päivitetty ${{timeStr}}`
+          : state === "finished"
+            ? `Ajettu (${{timeStr}})`
+            : state === "waiting"
+              ? `Odottaa kertoimia (${{timeStr}})`
+              : state === "cache"
+                ? `Välimuisti (${{timeStr}})`
+                : `Kertoimet päivitetty ${{timeStr}}`
       );
-      const clsState = state === "error" ? "is-err" : ((state === "cache" || state === "waiting") ? "is-warn" : "is-fresh");
+      const clsState = state === "error"
+        ? "is-err"
+        : (state === "finished"
+          ? "is-warn"
+          : ((state === "cache" || state === "waiting") ? "is-warn" : "is-fresh"));
       const targets = targetId ? [targetId] : [`race-ts-${{raceNum}}`, `kaksari-ts-${{raceNum}}`];
       for (const id of targets) {{
         const el = document.getElementById(id);
@@ -2493,6 +2654,80 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         el.classList.remove("is-fresh", "is-warn", "is-err");
         el.classList.add(clsState);
         el.textContent = text;
+        if (titleTooltip) el.title = titleTooltip;
+        else el.removeAttribute("title");
+      }}
+    }}
+
+    let cachedOddsJsonPromise = null;
+
+    async function loadCachedOddsJson(forceReload = false) {{
+      if (forceReload || !cachedOddsJsonPromise) {{
+        cachedOddsJsonPromise = fetch("./toto_odds.json?t=" + Date.now(), {{ cache: "no-store" }})
+          .then(resp => (resp.ok ? resp.json() : null))
+          .catch(() => null);
+      }}
+      return await cachedOddsJsonPromise;
+    }}
+
+    function applyCachedRaceFallback(rn, cached, errReason = "") {{
+      if (!cached || !cached.races) return false;
+      const rkey = String(rn);
+      const rObj = cached.races[rkey];
+      if (!rObj) return false;
+      if (rObj.kaksari_odds) globalKaksariByRace[rkey] = rObj.kaksari_odds;
+      for (const [runnerNum, runner] of Object.entries(rObj.runners || {{}})) {{
+        const key = `${{rkey}}-${{runnerNum}}`;
+        const hasToto = runner.toto_pool_name && runner.toto_pool_pct !== null && runner.toto_pool_pct !== undefined;
+        const winOdds = runner.win_odds || null;
+        const impliedPct = winOdds && winOdds > 0 ? (100.0 / Number(winOdds)) : Number(runner.betting_share_pct || 0);
+        globalRunnerData[key] = {{
+          pct: hasToto ? Number(runner.toto_pool_pct) : impliedPct,
+          label: hasToto ? runner.toto_pool_name : "Voittaja",
+          odds: winOdds,
+          openingOdds: runner.opening_win_odds || null,
+          scratched: Boolean(runner.scratched)
+        }};
+      }}
+      rescaleRaceForecasts(rkey, globalRunnerData);
+      document.querySelectorAll(`.horse-card[data-race="${{rkey}}"][data-runner]`).forEach(cardEl => {{
+        const upd = globalRunnerData[`${{rkey}}-${{cardEl.dataset.runner}}`];
+        if (upd) applyRunnerUpdate(cardEl, upd.pct, upd.label, upd.odds, upd.openingOdds, upd.scratched);
+      }});
+      updateRaceKaksari(rkey, globalKaksariByRace[rkey] || {{}});
+      const cTime = cached.updated_at || "";
+      const note = errReason ? ` · live: ${{errReason}}` : "";
+      const lbl = cTime ? `Välimuisti (${{cTime}}${{note}})` : `Välimuisti${{errReason ? ` (${{errReason}})` : ""}}`;
+      setRaceUpdatedTimestamp(rkey, "cache", lbl);
+      return true;
+    }}
+
+    async function syncCardRaceStatuses() {{
+      const racesMeta = RAVI_CONFIG.races_meta || {{}};
+      if (!RAVI_CONFIG.card_id) return {{ ok: false, errReason: "", errDetails: "" }};
+      try {{
+        const racesResp = await fetchJsonWithCorsFallback(
+          `https://www.veikkaus.fi/api/toto-info/v1/card/${{RAVI_CONFIG.card_id}}/races`
+        );
+        for (const r of racesResp.collection || []) {{
+          const rkey = String(r.number || r.raceNumber || "");
+          if (rkey && racesMeta[rkey]) {{
+            const liveStatus = String(r.raceStatus || r.status || racesMeta[rkey].status || "OPEN").toUpperCase();
+            racesMeta[rkey].status = liveStatus;
+            const sec = document.getElementById(`race-${{rkey}}`);
+            if (sec) sec.dataset.status = liveStatus;
+            if (r.startTime) {{
+              racesMeta[rkey].start_ms = Number(r.startTime);
+              if (sec) sec.dataset.startMs = String(r.startTime);
+              updateRaceStartTimeDisplay(rkey, r.startTime);
+            }}
+          }}
+        }}
+        return {{ ok: true, errReason: "", errDetails: "" }};
+      }} catch (err) {{
+        const reason = summarizeFetchError(err);
+        console.warn(`Lähtötilojen tarkistus epäonnistui (${{reason}}):`, err);
+        return {{ ok: false, errReason: reason, errDetails: err?.details || "" }};
       }}
     }}
 
@@ -2500,13 +2735,22 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       const rkey = String(raceNum);
       try {{
         const meta = (RAVI_CONFIG.races_meta || {{}})[rkey] || {{}};
+        if (isRaceFinished(rkey)) {{
+          markRaceFinished(rkey);
+          setRaceUpdatedTimestamp(rkey, "finished");
+          return {{ ok: true, finished: true, errReason: "" }};
+        }}
+
         const tasks = [];
         let anyLiveOk = false;
         let hadNetworkError = false;
+        let closedPoolDetected = false;
+        let lastErrReason = "";
+        let lastErrDetails = "";
         let hasWinOrTotoValues = false;
         let hasKaksariValues = false;
 
-        // 1. Monilähtöpeli (Toto4/5/65/75/76) – jaettu promise-välimuisti rinnakkaiskutsuille
+        // 1. Monilähtöpeli (Toto4/5/65/75/76) – jaettu promise-välimuisti
         if (meta.toto_pool_id) {{
           tasks.push((async () => {{
             try {{
@@ -2538,7 +2782,10 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
               anyLiveOk = true;
             }} catch (err) {{
               hadNetworkError = true;
-              console.error(`Lähdön L${{rkey}} monilähtöpelin haku epäonnistui:`, err);
+              lastErrReason = summarizeFetchError(err);
+              lastErrDetails = err?.details || String(err);
+              if (err?.isClosedPool) closedPoolDetected = true;
+              console.error(`Lähdön L${{rkey}} monilähtöpelin haku epäonnistui (${{lastErrReason}}):`, err);
             }}
           }})());
         }}
@@ -2549,6 +2796,10 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
             try {{
               const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${{meta.win_pool_id}}/odds`;
               const data = await fetchJsonWithCorsFallback(apiUrl);
+              const poolStatus = String(data.poolStatus || data.status || "").toUpperCase();
+              if (poolStatus === "FINAL" || poolStatus === "CLOSED" || poolStatus === "CANCELLED") {{
+                closedPoolDetected = true;
+              }}
               for (const item of data.odds || []) {{
                 const key = `${{rkey}}-${{item.runnerNumber}}`;
                 const rawOdd = item.probableOdds ?? item.probable ?? item.odds;
@@ -2576,7 +2827,10 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
               anyLiveOk = true;
             }} catch (err) {{
               hadNetworkError = true;
-              console.error(`Lähdön L${{rkey}} voittajakertoimien haku epäonnistui:`, err);
+              lastErrReason = summarizeFetchError(err);
+              lastErrDetails = err?.details || String(err);
+              if (err?.isClosedPool) closedPoolDetected = true;
+              console.error(`Lähdön L${{rkey}} voittajakertoimien haku epäonnistui (${{lastErrReason}}):`, err);
             }}
           }})());
         }}
@@ -2587,6 +2841,10 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
             try {{
               const apiUrl = `https://www.veikkaus.fi/api/toto-info/v1/pool/${{meta.kaksari_pool_id}}/odds`;
               const data = await fetchJsonWithCorsFallback(apiUrl);
+              const poolStatus = String(data.poolStatus || data.status || "").toUpperCase();
+              if (poolStatus === "FINAL" || poolStatus === "CLOSED" || poolStatus === "CANCELLED") {{
+                closedPoolDetected = true;
+              }}
               const pairMap = {{}};
               for (const item of data.odds || []) {{
                 if (item.scratched || item.nonRunner || item.status === "SCRATCHED" || item.status === "NON_RUNNER") continue;
@@ -2609,8 +2867,12 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
               if (Object.keys(pairMap).length > 0) hasKaksariValues = true;
               anyLiveOk = true;
             }} catch (err) {{
-              // Aamupäivällä ennen pelin avausta pool-osoite voi palauttaa tyhjän/404; merkitään odottavaksi jos muut kohteet kunnossa
-              console.warn(`Lähdön L${{rkey}} kaksarikertoimia ei vielä saatavilla:`, err);
+              if (err?.isClosedPool) closedPoolDetected = true;
+              if (!lastErrReason) {{
+                lastErrReason = summarizeFetchError(err);
+                lastErrDetails = err?.details || String(err);
+              }}
+              console.warn(`Lähdön L${{rkey}} kaksarikertoimia ei saatavilla (${{summarizeFetchError(err)}}):`, err);
             }}
           }})());
         }}
@@ -2639,6 +2901,14 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
             console.error(`Virhe lähdön L${{rkey}} laskennassa/näkymässä:`, domErr);
           }}
         }}
+
+        if (closedPoolDetected && (!anyLiveOk || isRaceFinished(rkey))) {{
+          meta.status = "FINISHED";
+          markRaceFinished(rkey);
+          setRaceUpdatedTimestamp(rkey, "finished");
+          return {{ ok: true, finished: true, errReason: "" }};
+        }}
+
         if (anyLiveOk) {{
           if (!hasWinOrTotoValues && !hasKaksariValues) {{
             setRaceUpdatedTimestamp(rkey, "waiting");
@@ -2650,41 +2920,76 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
               setRaceUpdatedTimestamp(rkey, "waiting", "", `kaksari-ts-${{rkey}}`);
             }}
           }}
-        }} else if (!hadNetworkError || tasks.length === 0) {{
-          setRaceUpdatedTimestamp(rkey, "waiting");
-        }} else {{
-          setRaceUpdatedTimestamp(rkey, "error");
+          return {{ ok: true, finished: false, errReason: "" }};
         }}
-        return anyLiveOk;
+
+        if (!hadNetworkError || tasks.length === 0) {{
+          setRaceUpdatedTimestamp(rkey, "waiting");
+          return {{ ok: true, finished: false, errReason: "" }};
+        }}
+
+        // Live-haku epäonnistui -> tarkistetaan vielä josko lähtö on jo päättynyt, muuten välimuisti + selkeä virhesyy
+        const reasonTxt = lastErrReason || "Yhteysvirhe";
+        const timeStr = new Date().toLocaleTimeString("fi-FI", {{ hour: "2-digit", minute: "2-digit" }});
+        setRaceUpdatedTimestamp(rkey, "error", `Päivitysvirhe (${{reasonTxt}}) (${{timeStr}})`, "", lastErrDetails);
+        return {{ ok: false, finished: false, errReason: reasonTxt, errDetails: lastErrDetails }};
       }} catch (raceErr) {{
-        console.error(`Lähdön L${{rkey}} päivitys keskeytyi virheeseen:`, raceErr);
-        setRaceUpdatedTimestamp(rkey, "error");
-        return false;
+        const reasonTxt = summarizeFetchError(raceErr);
+        const timeStr = new Date().toLocaleTimeString("fi-FI", {{ hour: "2-digit", minute: "2-digit" }});
+        console.error(`Lähdön L${{rkey}} päivitys keskeytyi virheeseen (${{reasonTxt}}):`, raceErr);
+        setRaceUpdatedTimestamp(rkey, "error", `Päivitysvirhe (${{reasonTxt}}) (${{timeStr}})`, "", raceErr?.details || String(raceErr));
+        return {{ ok: false, finished: false, errReason: reasonTxt }};
       }}
     }}
 
     async function refreshSingleRace(raceNum, btnEl) {{
       const statusEl = document.getElementById("refresh-status");
       if (btnEl) btnEl.disabled = true;
-      let ok = false;
+      let res = {{ ok: false, finished: false, errReason: "" }};
       try {{
         await ensureOpeningOddsLoaded();
+        await syncCardRaceStatuses();
+        if (isRaceFinished(raceNum)) {{
+          markRaceFinished(raceNum);
+          setRaceUpdatedTimestamp(raceNum, "finished");
+          if (statusEl) {{
+            statusEl.className = "refresh-status warn";
+            statusEl.textContent = `Lähtö L${{raceNum}} on jo ajettu.`;
+          }}
+          return;
+        }}
         await ensurePoolIdsDiscovered();
-        ok = await fetchAndRenderRace(raceNum, true);
+        res = await fetchAndRenderRace(raceNum, true);
+        if (!res.ok) {{
+          const cached = await loadCachedOddsJson(false);
+          if (applyCachedRaceFallback(raceNum, cached, res.errReason)) {{
+            res.usedCache = true;
+            res.cacheTime = cached?.updated_at || "";
+          }}
+        }}
       }} catch (err) {{
-        console.error(`Lähdön L${{raceNum}} yksittäispäivitys epäonnistui:`, err);
-        setRaceUpdatedTimestamp(raceNum, "error");
+        const rsn = summarizeFetchError(err);
+        const timeStr = new Date().toLocaleTimeString("fi-FI", {{ hour: "2-digit", minute: "2-digit" }});
+        console.error(`Lähdön L${{raceNum}} yksittäispäivitys epäonnistui (${{rsn}}):`, err);
+        setRaceUpdatedTimestamp(raceNum, "error", `Päivitysvirhe (${{rsn}}) (${{timeStr}})`, "", err?.details || String(err));
+        res = {{ ok: false, finished: false, errReason: rsn }};
       }} finally {{
         if (btnEl) btnEl.disabled = false;
       }}
       if (statusEl) {{
         const nowStr = new Date().toLocaleTimeString("fi-FI", {{ hour: "2-digit", minute: "2-digit" }});
-        if (ok) {{
+        if (res.finished) {{
+          statusEl.className = "refresh-status warn";
+          statusEl.textContent = `Lähtö L${{raceNum}} on jo ajettu.`;
+        }} else if (res.ok) {{
           statusEl.className = "refresh-status ok";
           statusEl.textContent = `Lähtö L${{raceNum}} päivitetty klo ${{nowStr}} (Veikkaus Live)`;
+        }} else if (res.usedCache) {{
+          statusEl.className = "refresh-status warn";
+          statusEl.textContent = `L${{raceNum}} live estyi (${{res.errReason || "Yhteysvirhe"}}) – käytetään välimuistia (${{res.cacheTime || nowStr}})`;
         }} else {{
           statusEl.className = "refresh-status err";
-          statusEl.textContent = `Virhe lähdön L${{raceNum}} päivityksessä – tarkista yhteys.`;
+          statusEl.textContent = `Päivitysvirhe (${{res.errReason || "Yhteysvirhe"}}) lähdössä L${{raceNum}}`;
         }}
       }}
     }}
@@ -2700,33 +3005,12 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
 
       try {{
         Object.keys(totoPoolCache).forEach(k => delete totoPoolCache[k]);
+        cachedOddsJsonPromise = null;
         await ensureOpeningOddsLoaded();
 
         // 0. Haetaan lähtöjen tuoreet tilat (OPEN / OFFICIAL / FINISHED / CLOSED) ja päivittynyt startTime
         const racesMeta = RAVI_CONFIG.races_meta || {{}};
-        if (RAVI_CONFIG.card_id) {{
-          try {{
-            const racesResp = await fetchJsonWithCorsFallback(
-              `https://www.veikkaus.fi/api/toto-info/v1/card/${{RAVI_CONFIG.card_id}}/races`
-            );
-            for (const r of racesResp.collection || []) {{
-              const rkey = String(r.number || r.raceNumber || "");
-              if (rkey && racesMeta[rkey]) {{
-                const liveStatus = String(r.raceStatus || r.status || racesMeta[rkey].status || "OPEN").toUpperCase();
-                racesMeta[rkey].status = liveStatus;
-                const sec = document.getElementById(`race-${{rkey}}`);
-                if (sec) sec.dataset.status = liveStatus;
-                if (r.startTime) {{
-                  racesMeta[rkey].start_ms = Number(r.startTime);
-                  if (sec) sec.dataset.startMs = String(r.startTime);
-                  updateRaceStartTimeDisplay(rkey, r.startTime);
-                }}
-              }}
-            }}
-          }} catch (err) {{
-            console.error("Lähtötilojen tarkistus epäonnistui:", err);
-          }}
-        }}
+        const statusSync = await syncCardRaceStatuses();
 
         const allRaceNums = Object.keys(racesMeta).map(n => parseInt(n, 10)).sort((a, b) => a - b);
         const openRaces = [];
@@ -2760,94 +3044,102 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         const nowTime = () => new Date().toLocaleTimeString("fi-FI", {{ hour: "2-digit", minute: "2-digit" }});
 
         // PRIORITEETTI 1: Haetaan seuraavaksi starttaava lähtö heti
-        let nextOk = false;
+        let nextRes = {{ ok: false, finished: false, errReason: "" }};
         try {{
-          nextOk = await fetchAndRenderRace(nextRace, true);
+          nextRes = await fetchAndRenderRace(nextRace, true);
         }} catch (err) {{
-          console.error(`Seuraavan lähdön L${{nextRace}} päivitys epäonnistui:`, err);
-          setRaceUpdatedTimestamp(nextRace, "error");
+          const rsn = summarizeFetchError(err);
+          const tStr = nowTime();
+          console.error(`Seuraavan lähdön L${{nextRace}} päivitys epäonnistui (${{rsn}}):`, err);
+          setRaceUpdatedTimestamp(nextRace, "error", `Päivitysvirhe (${{rsn}}) (${{tStr}})`, "", err?.details || String(err));
+          nextRes = {{ ok: false, finished: false, errReason: rsn }};
         }}
 
-        if (nextOk && statusEl) {{
+        if (nextRes.ok && statusEl) {{
           statusEl.className = "refresh-status ok";
           statusEl.textContent = remainingRaces.length > 0
-            ? `Seuraava lähtö (L${{nextRace}}) päivitetty klo ${{nowTime()}} – päivitetään loput rinnakkain...`
+            ? `Seuraava lähtö (L${{nextRace}}) päivitetty klo ${{nowTime()}} – päivitetään loput porrastetusti (0/${{remainingRaces.length}})...`
             : `Seuraava lähtö (L${{nextRace}}) päivitetty klo ${{nowTime()}} (Veikkaus Live)`;
         }}
 
-        // PRIORITEETTI 2: Loput tulevat lähdöt rinnakkain Promise.allSettled -kutsuina ja jokainen omassa try/catchissa
-        let bgOk = false;
+        // PRIORITEETTI 2: Loput tulevat lähdöt porrastetusti (180 ms viiveellä HTTP 429 / aikakatkaisun välttämiseksi), kukin omassa try/catchissa
+        const bgResults = [];
         if (remainingRaces.length > 0) {{
           const settled = await Promise.allSettled(
-            remainingRaces.map(async rn => {{
+            remainingRaces.map(async (rn, idx) => {{
               try {{
-                return await fetchAndRenderRace(rn, false);
+                if (idx > 0) await sleepMs(idx * 200);
+                const rRes = await fetchAndRenderRace(rn, false);
+                if (statusEl && (nextRes.ok || rRes.ok)) {{
+                  statusEl.textContent = `Päivitetään avoimia lähtöjä porrastetusti (${{idx + 1}}/${{remainingRaces.length}})...`;
+                }}
+                return rRes;
               }} catch (err) {{
-                console.error(`Lähdön L${{rn}} rinnakkaispäivitys epäonnistui:`, err);
-                setRaceUpdatedTimestamp(rn, "error");
-                return false;
+                const rsn = summarizeFetchError(err);
+                const tStr = nowTime();
+                console.error(`Lähdön L${{rn}} päivitys epäonnistui (${{rsn}}):`, err);
+                setRaceUpdatedTimestamp(rn, "error", `Päivitysvirhe (${{rsn}}) (${{tStr}})`, "", err?.details || String(err));
+                return {{ ok: false, finished: false, errReason: rsn }};
               }}
             }})
           );
-          bgOk = settled.some(res => res.status === "fulfilled" && Boolean(res.value));
-        }}
-
-        // Jos suora live-haku epäonnistui kokonaan, haetaan avoimille lähdöille paikallinen toto_odds.json varalta
-        let cacheTime = "";
-        if (!nextOk && !bgOk) {{
-          try {{
-            const resp = await fetch("./toto_odds.json?t=" + Date.now(), {{ cache: "no-store" }});
-            if (resp.ok) {{
-              const cached = await resp.json();
-              cacheTime = cached.updated_at || "";
-              for (const rn of openRaces) {{
-                try {{
-                  const rkey = String(rn);
-                  const rObj = (cached.races || {{}})[rkey];
-                  if (!rObj) continue;
-                  if (rObj.kaksari_odds) globalKaksariByRace[rkey] = rObj.kaksari_odds;
-                  for (const [runnerNum, runner] of Object.entries(rObj.runners || {{}})) {{
-                    const key = `${{rkey}}-${{runnerNum}}`;
-                    const hasToto = runner.toto_pool_name && runner.toto_pool_pct !== null && runner.toto_pool_pct !== undefined;
-                    const winOdds = runner.win_odds || null;
-                    const impliedPct = winOdds && winOdds > 0 ? (100.0 / Number(winOdds)) : Number(runner.betting_share_pct || 0);
-                    globalRunnerData[key] = {{
-                      pct: hasToto ? Number(runner.toto_pool_pct) : impliedPct,
-                      label: hasToto ? runner.toto_pool_name : "Voittaja",
-                      odds: winOdds,
-                      openingOdds: runner.opening_win_odds || null,
-                      scratched: Boolean(runner.scratched)
-                    }};
-                  }}
-                  rescaleRaceForecasts(rkey, globalRunnerData);
-                  document.querySelectorAll(`.horse-card[data-race="${{rkey}}"][data-runner]`).forEach(cardEl => {{
-                    const upd = globalRunnerData[`${{rkey}}-${{cardEl.dataset.runner}}`];
-                    if (upd) applyRunnerUpdate(cardEl, upd.pct, upd.label, upd.odds, upd.openingOdds, upd.scratched);
-                  }});
-                  updateRaceKaksari(rkey, globalKaksariByRace[rkey] || {{}});
-                  setRaceUpdatedTimestamp(rkey, "cache", cacheTime ? `Välimuisti (${{cacheTime}})` : "");
-                }} catch (cacheRaceErr) {{
-                  console.error(`Välimuistipäivitys epäonnistui lähdölle L${{rn}}:`, cacheRaceErr);
-                }}
-              }}
-              updateUpsetCounter();
-              updateVGameSystem();
-            }}
-          }} catch (cacheErr) {{
-            console.error("Paikallisen toto_odds.json-välimuistin haku epäonnistui:", cacheErr);
+          for (let i = 0; i < remainingRaces.length; i++) {{
+            const s = settled[i];
+            bgResults.push({{
+              rn: remainingRaces[i],
+              res: s.status === "fulfilled" ? (s.value || {{ ok: false, errReason: "Yhteysvirhe" }}) : {{ ok: false, errReason: summarizeFetchError(s.reason) }}
+            }});
           }}
         }}
 
+        // Yksittäisten epäonnistuneiden avoimien lähtöjen varahaku paikallisesta toto_odds.jsonista
+        const failedEntries = [];
+        if (!nextRes.ok) failedEntries.push({{ rn: nextRace, res: nextRes }});
+        for (const item of bgResults) {{
+          if (!item.res.ok) failedEntries.push(item);
+        }}
+
+        let cacheTime = "";
+        let cacheUsedCount = 0;
+        if (failedEntries.length > 0) {{
+          const cached = await loadCachedOddsJson(false);
+          if (cached) {{
+            cacheTime = cached.updated_at || "";
+            for (const entry of failedEntries) {{
+              try {{
+                if (applyCachedRaceFallback(entry.rn, cached, entry.res.errReason || statusSync.errReason || "")) {{
+                  cacheUsedCount += 1;
+                }}
+              }} catch (cacheRaceErr) {{
+                console.error(`Välimuistipäivitys epäonnistui lähdölle L${{entry.rn}}:`, cacheRaceErr);
+              }}
+            }}
+            if (cacheUsedCount > 0) {{
+              updateUpsetCounter();
+              updateVGameSystem();
+            }}
+          }}
+        }}
+
+        const liveSuccessCount = (nextRes.ok && !nextRes.finished ? 1 : 0) + bgResults.filter(x => x.res.ok && !x.res.finished).length;
+        const firstErrReason = failedEntries.find(x => x.res.errReason)?.res.errReason || statusSync.errReason || "Yhteysvirhe";
+
         if (statusEl) {{
-          if (nextOk || bgOk) {{
+          if (liveSuccessCount > 0 && failedEntries.length === 0) {{
             statusEl.className = "refresh-status ok";
             statusEl.textContent = `Tulevat lähdöt päivitetty klo ${{nowTime()}} (seuraava: L${{nextRace}}, Veikkaus Live)`;
-          }} else if (cacheTime) {{
+          }} else if (liveSuccessCount > 0 && cacheUsedCount > 0) {{
             statusEl.className = "refresh-status warn";
-            statusEl.textContent = `Veikkauksen rajapinta ei vastannut – käytetään välimuistia (${{cacheTime}})`;
+            statusEl.textContent = `${{liveSuccessCount}} lähtöä Live, ${{cacheUsedCount}} välimuistista (${{firstErrReason}}) klo ${{nowTime()}}`;
+          }} else if (liveSuccessCount > 0) {{
+            statusEl.className = "refresh-status warn";
+            statusEl.textContent = `${{liveSuccessCount}} lähtöä päivitetty Live, osassa virhe (${{firstErrReason}}) klo ${{nowTime()}}`;
+          }} else if (cacheUsedCount > 0) {{
+            statusEl.className = "refresh-status warn";
+            statusEl.textContent = `Live-haku estyi (${{firstErrReason}}) – käytetään välimuistia (${{cacheTime || nowTime()}})`;
           }} else {{
             statusEl.className = "refresh-status err";
-            statusEl.textContent = "Virhe: Veikkauksen rajapinta ei vastaa juuri nyt. Kokeile hetken kuluttua uudelleen.";
+            statusEl.textContent = `Päivitysvirhe (${{firstErrReason}}): Veikkauksen rajapinta ei vastaa. Kokeile hetken kuluttua.`;
           }}
         }}
       }} finally {{

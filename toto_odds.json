@@ -32,7 +32,7 @@
       },
       "toto_pool_name": null,
       "toto_pool_id": null,
-      "race_status": "OPEN",
+      "race_status": "OFFICIAL",
       "start_timestamp_ms": 1798560420000,
       "runners": {
         "1": {
@@ -254,6 +254,16 @@
           "opening_win_odds": 2.98,
           "odds_drop_pct": 34.6,
           "is_odds_dropping": true,
+          "toto_pool_name": null,
+          "toto_pool_pct": null,
+          "scratched": false
+        },
+        "9": {
+          "betting_share_pct": 31.23,
+          "win_odds": 2.78,
+          "opening_win_odds": 2.98,
+          "odds_drop_pct": 6.7,
+          "is_odds_dropping": false,
           "toto_pool_name": null,
           "toto_pool_pct": null,
           "scratched": false
@@ -1225,6 +1235,36 @@
           "opening_win_odds": 23.49,
           "odds_drop_pct": 27.1,
           "is_odds_dropping": true,
+          "toto_pool_name": null,
+          "toto_pool_pct": null,
+          "scratched": false
+        },
+        "7": {
+          "betting_share_pct": 11.49,
+          "win_odds": 7.56,
+          "opening_win_odds": 19.14,
+          "odds_drop_pct": 60.5,
+          "is_odds_dropping": true,
+          "toto_pool_name": null,
+          "toto_pool_pct": null,
+          "scratched": false
+        },
+        "8": {
+          "betting_share_pct": 5.75,
+          "win_odds": 15.13,
+          "opening_win_odds": 9.57,
+          "odds_drop_pct": -58.1,
+          "is_odds_dropping": false,
+          "toto_pool_name": null,
+          "toto_pool_pct": null,
+          "scratched": false
+        },
+        "9": {
+          "betting_share_pct": 4.79,
+          "win_odds": 18.16,
+          "opening_win_odds": 23.49,
+          "odds_drop_pct": 22.7,
+          "is_odds_dropping": false,
           "toto_pool_name": null,
           "toto_pool_pct": null,
           "scratched": false

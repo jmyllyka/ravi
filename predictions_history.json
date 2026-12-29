@@ -264,7 +264,32 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 10,
+            "top2_pair": [
+              5,
+              10
+            ],
+            "placements": {
+              "10": 1,
+              "5": 2,
+              "3": 3,
+              "6": 4,
+              "2": 5,
+              "7": 6
+            },
+            "gallops": {
+              "7": true,
+              "1": true
+            },
+            "dq_codes": {
+              "1": "hpl",
+              "4": "k",
+              "8": "hva"
+            },
+            "kaksari_payout": 113.56,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 2,
@@ -414,7 +439,7 @@
               "win_odds": 20.98,
               "opening_win_odds": 5.22,
               "scratched": false,
-              "is_upset": true,
+              "is_upset": false,
               "comment_score": null,
               "positive_signals": [
                 "vahva perusvire",
@@ -1396,7 +1421,7 @@
               "horse_name": "Silence Shotgun",
               "driver_name": "Niko Riekkinen",
               "forecast_pct": 5.3,
-              "betting_share_pct": 1.02,
+              "betting_share_pct": 0.98,
               "toto_pool_name": "Toto5",
               "toto_pool_pct": 0.54,
               "win_odds": 85.14,
