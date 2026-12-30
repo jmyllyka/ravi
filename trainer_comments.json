@@ -8732,10 +8732,10 @@
       "score": 1,
       "summary": "🔥 tuli viimeksi kuudennesta ulkoa päätöskierroksen 14,4 ja oli hyvä. On iskussa, mutta ei pysty hyödyntämään lähtöpaikkaansa.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -8748,10 +8748,10 @@
       "score": 1,
       "summary": "pakitti välistatissa kuudenteen sisälle ja seuraili ok. Huippuvire on ollut hakusessa ja pitää parantaa, jos mielii ihan kärkeen.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -8764,10 +8764,10 @@
       "score": 0,
       "summary": "oli viimeksi ok kolmannesta ulkoa. Vire tuntuisi olevan pienessä nousussa ja parhaimmillaan riittäisi.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -8780,10 +8780,10 @@
       "score": 1,
       "summary": "🔥 kiri viimeksi hyvin johtavan takaa. Samantyylinen reissu olisi varmasti taas toiveissa ja sellaisen jälkeen pystyy tässäkin ykköseksi.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 1,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-30",
@@ -8796,10 +8796,10 @@
       "score": 1,
       "summary": "🔥 oli viimeksi asiallinen toisesta ulkoa. Päätöskierros sujui 14,6 ja viimeinen puolikas 13,1.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 2,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-30",
@@ -8812,10 +8812,10 @@
       "score": 0,
       "summary": "oli toissakerralla asiallinen viidennestä sisältä / neljännestä ulkoa. Juoksun suosiessa pikkusaumat.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 3,
+      "top2_hit": false,
+      "top3_hit": true
     },
     {
       "date": "2026-12-30",
@@ -8828,10 +8828,10 @@
       "score": 0,
       "summary": "palaa pieneltä paussilta. Esim.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -8844,10 +8844,10 @@
       "score": 0,
       "summary": "jäi välistartissa piippuhyllyltä kuudenteen ulos, mutta tuli kyllä asiallisesti loppua.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -8860,10 +8860,10 @@
       "score": 2,
       "summary": "🔥 laukkasi välistartissa lähtösuoralla, mutta pääsi takasuoralla etenemään keulaan asti.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -8876,10 +8876,10 @@
       "score": 1,
       "summary": "palaa tauolta ja valmentaja hyppää kyytiin. Parhaimmillaan voisi vähän menestyä, mutta todennäköisesti tarvitsee startteja alle.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -8892,10 +8892,10 @@
       "score": 0,
       "summary": "oli viimeksi ok neljännestä sisältä. Voi seurailla tässä kärjen tuntumaan, mutta ihan voitto on tiukassa.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 3,
+      "top2_hit": false,
+      "top3_hit": true
     },
     {
       "date": "2026-12-30",
@@ -8908,10 +8908,10 @@
       "score": 0,
       "summary": "palaa tauolta. Väläyttelee välillä ja esim.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -8924,10 +8924,10 @@
       "score": 0,
       "summary": "oli viimeksi hyvä 75-finaalissa ja ei päässyt tulemaan täysin vapaasti. On vireessä, mutta on enemmän seurailija.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -8940,10 +8940,10 @@
       "score": 1,
       "summary": "juoksi välistartissa neljännessä ulkona ja kaukana kärjestä. Kiersi toiseen ulos ja teki ok suorituksen.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 2,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-30",
@@ -8956,10 +8956,10 @@
       "score": 0,
       "summary": "palaa paussilta. Viimeiseen kisaan oli ok, kun avasi uudesta tallista.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -8972,10 +8972,10 @@
       "score": 1,
       "summary": "Varmaa ei voi sanoa, mutta jäi ehkä pussiin. Avaakin reippaasti ja kärkkyy suosikin epäonnea.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 1,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-30",
@@ -8988,10 +8988,10 @@
       "score": 0,
       "summary": "laukkasi viimeksi viimeisellä takasuoralla, mutta oli muuten ok. Kuski vaihtuu kokemattomampaan ja tuskin kiertää kaikkia.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -9724,10 +9724,10 @@
       "score": 0,
       "summary": "jää pois",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     }
   ]
 }
