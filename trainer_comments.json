@@ -9468,10 +9468,10 @@
       "score": 1,
       "summary": "Toissakerralla jäi pussiin vastaavista asemista. On kova kiritykki ja kilpailee huippuiskussa.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 1,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-30",
@@ -9484,10 +9484,10 @@
       "score": 1,
       "summary": "oli viimeksi asiallinen toisesta ulkoa. Parantaa hiljalleen ja paikka on paras mahdollinen.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -9500,10 +9500,10 @@
       "score": 1,
       "summary": "oli viimeksi ok toisesta ulkoa. Avaa kovaa ja juoksu onnistunee.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -9516,10 +9516,10 @@
       "score": 1,
       "summary": "palaa paussilta ja on hankala arvioida. Hyvänä ollessaan riittää kyllä ja osaa nykyään avatakin hyvin.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 3,
+      "top2_hit": false,
+      "top3_hit": true
     },
     {
       "date": "2026-12-30",
@@ -9532,10 +9532,10 @@
       "score": 0,
       "summary": "tuli viimeksi neljännestä sisältä hyvin loppua ja on selkeässä nousussa. Voi jossain kohtaa järjestää yllätyksen, kun juoksu oikein suosii.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -9548,10 +9548,10 @@
       "score": 0,
       "summary": "oli viimeksi hyvä viidennestä ulkoa ja on ollut muutenkin iskussa. Tässä vaaditaan tuuriakin, mutta ei ole täysin ulkona.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 2,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-30",
@@ -9564,10 +9564,10 @@
       "score": 2,
       "summary": "🔥 oli viimeksi todella vakuuttava johtavan rinnalta. Saanee nyt kunnioitusta, vaikka niin piti toki viime kerrallakin.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -9580,10 +9580,10 @@
       "score": 0,
       "summary": "jää pois",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -9596,10 +9596,10 @@
       "score": 0,
       "summary": "oli viimeksi hyvä neljännestä ulkoa. Takarivi on selkeä miinus.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -9612,10 +9612,10 @@
       "score": 1,
       "summary": "Pussiin jäämisen vaara on, mutta on pieni lähtö, joten ei niin paha ole. Hyviä hevosia on vastassa ja samoja, joita Morison on kohdannut.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 2,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-30",
@@ -9628,10 +9628,10 @@
       "score": 0,
       "summary": "oli viimeksi ok kolmannesta sisältä, mutta köysi venyi. On monena vuonna parantanut yhtäkkiä, mutta ajankohdan ennustaminen ei ole helppoa.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -9644,10 +9644,10 @@
       "score": 0,
       "summary": "oli viimeksi asiallinen johtavan takaa. Juossee taas lopulta johtavan takana ja liftaa korkealle.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -9660,10 +9660,10 @@
       "score": 1,
       "summary": "jää pois. [Tallikommentti] Antti Tupamäki (28.12.) ”Teki ihan hyvän kokeen.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -9676,10 +9676,10 @@
       "score": 0,
       "summary": "jää pois",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2026-12-30",
@@ -9692,10 +9692,10 @@
       "score": 1,
       "summary": "🔥 palaa paussilta ja virettä ei voi tietää. Viime kisat olivat Suur-Hollola ja Nordic King, eli on juossut aivan eri tason lähtöjä.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 1,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2026-12-30",
@@ -9708,10 +9708,10 @@
       "score": 0,
       "summary": "oli viimeksi hyvä kolmannesta sisältä. On siis ihan iskussa.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 3,
+      "top2_hit": false,
+      "top3_hit": true
     },
     {
       "date": "2026-12-30",

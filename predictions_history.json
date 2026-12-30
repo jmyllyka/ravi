@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-30 20:45:58",
+  "updated_at": "2026-12-30 21:44:38",
   "cards": [
     {
       "date_str": "2026-12-30",
       "track_name": "Jokimaa",
       "card_id": 443846418,
       "track_condition": "hyvä",
-      "updated_at": "2026-12-30 20:45:58",
+      "updated_at": "2026-12-30 21:44:38",
       "races": [
         {
           "race_number": 1,
@@ -1748,7 +1748,7 @@
           "start_time": "20:44",
           "distance_m": 2140,
           "start_method": "auto",
-          "race_status": "CLOSED",
+          "race_status": "OFFICIAL",
           "prediction_locked": true,
           "predicted_at": "2026-12-30 19:42:09",
           "is_novice": false,
@@ -1998,8 +1998,8 @@
           "start_time": "21:04",
           "distance_m": 2140,
           "start_method": "auto",
-          "race_status": "OPEN",
-          "prediction_locked": false,
+          "race_status": "OFFICIAL",
+          "prediction_locked": true,
           "predicted_at": "2026-12-30 20:45:58",
           "is_novice": false,
           "kaksari_tier_key": "strong",
