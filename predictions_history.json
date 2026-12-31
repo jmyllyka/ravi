@@ -1,6 +1,2290 @@
 {
-  "updated_at": "2026-12-30 21:44:38",
+  "updated_at": "2026-12-31 13:42:49",
   "cards": [
+    {
+      "date_str": "2027-01-01",
+      "track_name": "Killeri",
+      "card_id": 443855504,
+      "track_condition": "raskas",
+      "updated_at": "2026-12-31 13:42:49",
+      "races": [
+        {
+          "race_number": 1,
+          "race_id": 3477790720,
+          "start_time": "13:07",
+          "distance_m": 2140,
+          "start_method": "volt",
+          "race_status": "OPEN",
+          "prediction_locked": false,
+          "predicted_at": "2026-12-31 13:42:49",
+          "is_novice": false,
+          "kaksari_tier_key": "skip",
+          "toto_pool_name": null,
+          "v_bankers": [],
+          "v_ideas": [],
+          "v_overbets": [],
+          "kaksari_pool_id": 228834696,
+          "kaksari_picks": [],
+          "runners": [
+            {
+              "program_number": 1,
+              "horse_name": "Lumi-Vikke",
+              "driver_name": "Harri Kotilainen",
+              "forecast_pct": 24.6,
+              "betting_share_pct": 16.68,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "juoksurataetu voltissa"
+              ],
+              "factor_scores": {
+                "form": -0.364,
+                "layoff": -0.042,
+                "shoeing": 0.0,
+                "home_driver": 0.057,
+                "post_position": 0.181,
+                "weather_season": -0.035
+              }
+            },
+            {
+              "program_number": 2,
+              "horse_name": "Trumpetti",
+              "driver_name": "Niclas Lahtinen",
+              "forecast_pct": 12.0,
+              "betting_share_pct": 38.46,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": 2.26,
+              "opening_win_odds": 2.26,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": -0.516,
+                "layoff": 0.042,
+                "shoeing": 0.0,
+                "home_driver": -0.204,
+                "post_position": -0.186,
+                "weather_season": 0.056
+              }
+            },
+            {
+              "program_number": 3,
+              "horse_name": "Unnon Caikuva",
+              "driver_name": "Ville Uosukainen",
+              "forecast_pct": 12.3,
+              "betting_share_pct": 7.14,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": -0.67,
+                "layoff": 0.042,
+                "shoeing": 0.0,
+                "home_driver": -0.21,
+                "post_position": -0.117,
+                "weather_season": 0.168
+              }
+            },
+            {
+              "program_number": 4,
+              "horse_name": "Ikuinen Vappu",
+              "driver_name": "Esa Holopainen",
+              "forecast_pct": 11.5,
+              "betting_share_pct": 42.31,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": 2.05,
+              "opening_win_odds": 2.05,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.747,
+                "layoff": 0.042,
+                "shoeing": 0.0,
+                "home_driver": -0.005,
+                "post_position": -0.135,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 5,
+              "horse_name": "Vallankumous",
+              "driver_name": "Hannu Hietanen",
+              "forecast_pct": 20.6,
+              "betting_share_pct": 11.54,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": 7.54,
+              "opening_win_odds": 7.54,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": -0.327,
+                "layoff": 0.042,
+                "shoeing": 0.0,
+                "home_driver": 0.001,
+                "post_position": -0.236,
+                "weather_season": 0.168
+              }
+            },
+            {
+              "program_number": 6,
+              "horse_name": "Tähtönen",
+              "driver_name": "Kalevi Lehkonen",
+              "forecast_pct": 6.4,
+              "betting_share_pct": 9.52,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.769,
+                "layoff": 0.042,
+                "shoeing": 0.0,
+                "home_driver": -0.216,
+                "post_position": -0.387,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 7,
+              "horse_name": "Vouti Jaakko",
+              "driver_name": "Jarmo Saarela",
+              "forecast_pct": 12.6,
+              "betting_share_pct": 7.69,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": 11.31,
+              "opening_win_odds": 11.31,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": -0.197,
+                "layoff": -0.336,
+                "shoeing": 0.0,
+                "home_driver": -0.08,
+                "post_position": -0.319,
+                "weather_season": 0.168
+              }
+            }
+          ],
+          "outcome": null
+        },
+        {
+          "race_number": 2,
+          "race_id": 3477790727,
+          "start_time": "13:27",
+          "distance_m": 2140,
+          "start_method": "auto",
+          "race_status": "OPEN",
+          "prediction_locked": false,
+          "predicted_at": "2026-12-31 13:42:49",
+          "is_novice": true,
+          "kaksari_tier_key": "skip",
+          "toto_pool_name": null,
+          "v_bankers": [],
+          "v_ideas": [],
+          "v_overbets": [],
+          "kaksari_pool_id": 228834843,
+          "kaksari_picks": [],
+          "runners": [
+            {
+              "program_number": 1,
+              "horse_name": "Rate For Evigt",
+              "driver_name": "Jarmo Saarela",
+              "forecast_pct": 18.3,
+              "betting_share_pct": 25.0,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": 3.48,
+              "opening_win_odds": 3.48,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": -0.147,
+                "layoff": 0.026,
+                "shoeing": 0.0,
+                "home_driver": -0.055,
+                "post_position": 0.132,
+                "weather_season": 0.096
+              }
+            },
+            {
+              "program_number": 2,
+              "horse_name": "Caramel's Tiger",
+              "driver_name": "Elina Leinonen",
+              "forecast_pct": 12.9,
+              "betting_share_pct": 25.0,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": 3.48,
+              "opening_win_odds": 3.48,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "lähtörataetu",
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": -0.574,
+                "layoff": 0.007,
+                "shoeing": 0.0,
+                "home_driver": -0.033,
+                "post_position": 0.264,
+                "weather_season": 0.096
+              }
+            },
+            {
+              "program_number": 3,
+              "horse_name": "Lunatic Devil",
+              "driver_name": "Sami Vehviläinen",
+              "forecast_pct": 4.9,
+              "betting_share_pct": 13.09,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "lähtörataetu"
+              ],
+              "factor_scores": {
+                "form": -1.328,
+                "layoff": 0.026,
+                "shoeing": 0.0,
+                "home_driver": -0.064,
+                "post_position": 0.308,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 4,
+              "horse_name": "BWT Immortal",
+              "driver_name": "Jani Ripatti",
+              "forecast_pct": 8.3,
+              "betting_share_pct": 10.71,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "lähtörataetu"
+              ],
+              "factor_scores": {
+                "form": -0.752,
+                "layoff": 0.026,
+                "shoeing": 0.0,
+                "home_driver": -0.144,
+                "post_position": 0.264,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 5,
+              "horse_name": "Amiraal Hawk",
+              "driver_name": "Tiia Vehviläinen",
+              "forecast_pct": 30.3,
+              "betting_share_pct": 9.52,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": 0.182,
+                "layoff": 0.026,
+                "shoeing": 0.0,
+                "home_driver": 0.017,
+                "post_position": 0.154,
+                "weather_season": 0.096
+              }
+            },
+            {
+              "program_number": 6,
+              "horse_name": "Moon Knight",
+              "driver_name": "Kari Torppa",
+              "forecast_pct": 14.0,
+              "betting_share_pct": 13.09,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.093,
+                "layoff": 0.026,
+                "shoeing": 0.0,
+                "home_driver": -0.106,
+                "post_position": -0.044,
+                "weather_season": 0.048
+              }
+            },
+            {
+              "program_number": 7,
+              "horse_name": "Club Nord Chef",
+              "driver_name": "Esa Holopainen",
+              "forecast_pct": 11.3,
+              "betting_share_pct": 50.0,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": 1.74,
+              "opening_win_odds": 1.74,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": -0.308,
+                "layoff": 0.026,
+                "shoeing": 0.0,
+                "home_driver": 0.034,
+                "post_position": -0.198,
+                "weather_season": 0.096
+              }
+            }
+          ],
+          "outcome": null
+        },
+        {
+          "race_number": 3,
+          "race_id": 3477790734,
+          "start_time": "13:47",
+          "distance_m": 2140,
+          "start_method": "auto",
+          "race_status": "OPEN",
+          "prediction_locked": false,
+          "predicted_at": "2026-12-31 13:42:49",
+          "is_novice": false,
+          "kaksari_tier_key": "strong",
+          "toto_pool_name": null,
+          "v_bankers": [],
+          "v_ideas": [],
+          "v_overbets": [],
+          "kaksari_pool_id": 228834850,
+          "kaksari_picks": [],
+          "runners": [
+            {
+              "program_number": 1,
+              "horse_name": "Damon Hill Treb (IT)",
+              "driver_name": "Esa Holopainen",
+              "forecast_pct": 9.7,
+              "betting_share_pct": 21.43,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": 4.06,
+              "opening_win_odds": 4.06,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.472,
+                "layoff": 0.01,
+                "shoeing": 0.0,
+                "home_driver": -0.005,
+                "post_position": 0.148,
+                "weather_season": -0.1
+              }
+            },
+            {
+              "program_number": 2,
+              "horse_name": "Top Class Kemp",
+              "driver_name": "Tiia Vehviläinen",
+              "forecast_pct": 13.1,
+              "betting_share_pct": 5.88,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "lähtörataetu"
+              ],
+              "factor_scores": {
+                "form": -0.456,
+                "layoff": 0.01,
+                "shoeing": 0.0,
+                "home_driver": -0.018,
+                "post_position": 0.296,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 3,
+              "horse_name": "Coktail Cake",
+              "driver_name": "Jarmo Saarela",
+              "forecast_pct": 25.4,
+              "betting_share_pct": 7.14,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": 12.18,
+              "opening_win_odds": 12.18,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "lähtörataetu",
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": -0.048,
+                "layoff": 0.01,
+                "shoeing": 0.0,
+                "home_driver": -0.074,
+                "post_position": 0.345,
+                "weather_season": 0.16
+              }
+            },
+            {
+              "program_number": 4,
+              "horse_name": "Rocky Cobbler",
+              "driver_name": "Tino Keväänranta",
+              "forecast_pct": 13.3,
+              "betting_share_pct": 7.14,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": 12.18,
+              "opening_win_odds": 12.18,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "lähtörataetu"
+              ],
+              "factor_scores": {
+                "form": -0.57,
+                "layoff": 0.04,
+                "shoeing": 0.059,
+                "home_driver": -0.032,
+                "post_position": 0.296,
+                "weather_season": 0.053
+              }
+            },
+            {
+              "program_number": 5,
+              "horse_name": "Nemea Kaka",
+              "driver_name": "Tuukka Varis",
+              "forecast_pct": 18.1,
+              "betting_share_pct": 28.57,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": 3.04,
+              "opening_win_odds": 3.04,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": 0.091,
+                "layoff": -0.18,
+                "shoeing": 0.0,
+                "home_driver": 0.021,
+                "post_position": 0.172,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 6,
+              "horse_name": "Black Crystal",
+              "driver_name": "Elina Leinonen",
+              "forecast_pct": 16.7,
+              "betting_share_pct": 7.14,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": 12.18,
+              "opening_win_odds": 12.18,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": 0.437,
+                "layoff": -0.18,
+                "shoeing": -0.112,
+                "home_driver": -0.057,
+                "post_position": -0.049,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 7,
+              "horse_name": "Supermackan (SE)",
+              "driver_name": "Tommi Kylliäinen",
+              "forecast_pct": 3.7,
+              "betting_share_pct": 28.57,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": 3.04,
+              "opening_win_odds": 3.04,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.983,
+                "layoff": 0.01,
+                "shoeing": 0.0,
+                "home_driver": 0.04,
+                "post_position": -0.222,
+                "weather_season": -0.067
+              }
+            }
+          ],
+          "outcome": null
+        },
+        {
+          "race_number": 4,
+          "race_id": 3477790741,
+          "start_time": "14:10",
+          "distance_m": 2140,
+          "start_method": "auto",
+          "race_status": "OPEN",
+          "prediction_locked": false,
+          "predicted_at": "2026-12-31 13:42:49",
+          "is_novice": false,
+          "kaksari_tier_key": "neutral",
+          "toto_pool_name": "Toto5",
+          "v_bankers": [],
+          "v_ideas": [],
+          "v_overbets": [],
+          "kaksari_pool_id": 228834570,
+          "kaksari_picks": [],
+          "runners": [
+            {
+              "program_number": 1,
+              "horse_name": "Who's Yer Daddy",
+              "driver_name": "Jukka Torvinen",
+              "forecast_pct": 9.1,
+              "betting_share_pct": 12.5,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 5.99,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.067,
+                "layoff": -0.18,
+                "shoeing": 0.0,
+                "home_driver": -0.015,
+                "post_position": 0.148,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 2,
+              "horse_name": "Rim Bay Lion",
+              "driver_name": "Vesa Vehviläinen",
+              "forecast_pct": 5.0,
+              "betting_share_pct": 6.25,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 0.0,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "lähtörataetu"
+              ],
+              "factor_scores": {
+                "form": -0.741,
+                "layoff": 0.01,
+                "shoeing": 0.0,
+                "home_driver": -0.086,
+                "post_position": 0.296,
+                "weather_season": -0.1
+              }
+            },
+            {
+              "program_number": 3,
+              "horse_name": "Devushka",
+              "driver_name": "Elmeri Pussi",
+              "forecast_pct": 8.3,
+              "betting_share_pct": 55.56,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 2.62,
+              "win_odds": 1.56,
+              "opening_win_odds": 1.56,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "lähtörataetu"
+              ],
+              "factor_scores": {
+                "form": -0.328,
+                "layoff": -0.02,
+                "shoeing": 0.0,
+                "home_driver": -0.182,
+                "post_position": 0.345,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 4,
+              "horse_name": "Floorstar",
+              "driver_name": "Eelis Murtola",
+              "forecast_pct": 28.6,
+              "betting_share_pct": 5.56,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 22.79,
+              "win_odds": 15.66,
+              "opening_win_odds": 15.66,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "vahva perusvire",
+                "varustemuutos",
+                "lähtörataetu"
+              ],
+              "factor_scores": {
+                "form": 0.471,
+                "layoff": 0.04,
+                "shoeing": 0.157,
+                "home_driver": -0.08,
+                "post_position": 0.296,
+                "weather_season": -0.033
+              }
+            },
+            {
+              "program_number": 5,
+              "horse_name": "Tootsie Lane (SE)",
+              "driver_name": "Tino Keväänranta",
+              "forecast_pct": 2.8,
+              "betting_share_pct": 5.56,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 1.5,
+              "win_odds": 15.66,
+              "opening_win_odds": 15.66,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -1.188,
+                "layoff": 0.04,
+                "shoeing": 0.0,
+                "home_driver": -0.032,
+                "post_position": 0.172,
+                "weather_season": -0.1
+              }
+            },
+            {
+              "program_number": 6,
+              "horse_name": "Ewe's Wileda",
+              "driver_name": "Sami Vehviläinen",
+              "forecast_pct": 4.0,
+              "betting_share_pct": 5.56,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 3.88,
+              "win_odds": 15.66,
+              "opening_win_odds": 15.66,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.706,
+                "layoff": 0.04,
+                "shoeing": 0.0,
+                "home_driver": -0.081,
+                "post_position": -0.049,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 7,
+              "horse_name": "Valdemar Wind",
+              "driver_name": "Jarmo Saarela",
+              "forecast_pct": 4.8,
+              "betting_share_pct": 11.11,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 9.31,
+              "win_odds": 7.83,
+              "opening_win_odds": 7.83,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.389,
+                "layoff": 0.04,
+                "shoeing": 0.0,
+                "home_driver": -0.074,
+                "post_position": -0.222,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 8,
+              "horse_name": "Markin Andre",
+              "driver_name": "Mikko Ojanperä",
+              "forecast_pct": 2.7,
+              "betting_share_pct": 0.0,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 0.0,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.561,
+                "layoff": 0.04,
+                "shoeing": 0.0,
+                "home_driver": -0.145,
+                "post_position": -0.37,
+                "weather_season": -0.1
+              }
+            },
+            {
+              "program_number": 9,
+              "horse_name": "Kentaurion Sisu (SE)",
+              "driver_name": "Timo Sikanen",
+              "forecast_pct": 8.5,
+              "betting_share_pct": 3.14,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 2.95,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": -0.029,
+                "layoff": 0.01,
+                "shoeing": 0.0,
+                "home_driver": -0.135,
+                "post_position": -0.172,
+                "weather_season": 0.16
+              }
+            },
+            {
+              "program_number": 10,
+              "horse_name": "Trixie Cash P.C. (SE)",
+              "driver_name": "Elina Leinonen",
+              "forecast_pct": 6.3,
+              "betting_share_pct": 16.67,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 28.92,
+              "win_odds": 5.22,
+              "opening_win_odds": 5.22,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "vahva talvirekordi"
+              ],
+              "factor_scores": {
+                "form": -0.412,
+                "layoff": 0.04,
+                "shoeing": 0.09,
+                "home_driver": -0.057,
+                "post_position": -0.222,
+                "weather_season": 0.14
+              }
+            },
+            {
+              "program_number": 11,
+              "horse_name": "Just Like Fire",
+              "driver_name": "Esa Holopainen",
+              "forecast_pct": 19.9,
+              "betting_share_pct": 15.64,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 22.04,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "vahva perusvire"
+              ],
+              "factor_scores": {
+                "form": 0.718,
+                "layoff": 0.04,
+                "shoeing": 0.09,
+                "home_driver": -0.005,
+                "post_position": -0.296,
+                "weather_season": 0.0
+              }
+            }
+          ],
+          "outcome": null
+        },
+        {
+          "race_number": 5,
+          "race_id": 3477790748,
+          "start_time": "14:30",
+          "distance_m": 2140,
+          "start_method": "auto",
+          "race_status": "OPEN",
+          "prediction_locked": false,
+          "predicted_at": "2026-12-31 13:42:49",
+          "is_novice": false,
+          "kaksari_tier_key": "strong",
+          "toto_pool_name": "Toto5",
+          "v_bankers": [],
+          "v_ideas": [
+            {
+              "program_number": 1,
+              "forecast_pct": 30.1,
+              "v_pct": 16.0
+            }
+          ],
+          "v_overbets": [],
+          "kaksari_pool_id": 228834864,
+          "kaksari_picks": [],
+          "runners": [
+            {
+              "program_number": 1,
+              "horse_name": "R.R. Bastian",
+              "driver_name": "Terno Grönstrand",
+              "forecast_pct": 30.1,
+              "betting_share_pct": 22.03,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 15.96,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "vahva perusvire",
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": 0.584,
+                "layoff": 0.042,
+                "shoeing": 0.0,
+                "home_driver": -0.183,
+                "post_position": 0.095,
+                "weather_season": 0.168
+              }
+            },
+            {
+              "program_number": 2,
+              "horse_name": "Nauriskydön Origon",
+              "driver_name": "Tino Keväänranta",
+              "forecast_pct": 0.0,
+              "betting_share_pct": 0.0,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": true,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {}
+            },
+            {
+              "program_number": 3,
+              "horse_name": "Kiitävä",
+              "driver_name": "Esa Holopainen",
+              "forecast_pct": 14.9,
+              "betting_share_pct": 25.0,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 15.68,
+              "win_odds": 3.48,
+              "opening_win_odds": 3.48,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "lähtörataetu"
+              ],
+              "factor_scores": {
+                "form": 0.049,
+                "layoff": -0.084,
+                "shoeing": 0.072,
+                "home_driver": -0.005,
+                "post_position": 0.19,
+                "weather_season": -0.105
+              }
+            },
+            {
+              "program_number": 4,
+              "horse_name": "Lemmen Sisu",
+              "driver_name": "Vesa Vehviläinen",
+              "forecast_pct": 3.5,
+              "betting_share_pct": 5.08,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 2.76,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "lähtörataetu"
+              ],
+              "factor_scores": {
+                "form": -1.272,
+                "layoff": 0.042,
+                "shoeing": 0.0,
+                "home_driver": -0.093,
+                "post_position": 0.251,
+                "weather_season": -0.035
+              }
+            },
+            {
+              "program_number": 5,
+              "horse_name": "Rimpauttaja",
+              "driver_name": "Elina Leinonen",
+              "forecast_pct": 5.8,
+              "betting_share_pct": 25.0,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 10.62,
+              "win_odds": 3.48,
+              "opening_win_odds": 3.48,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "lähtörataetu"
+              ],
+              "factor_scores": {
+                "form": -0.772,
+                "layoff": 0.042,
+                "shoeing": 0.0,
+                "home_driver": -0.062,
+                "post_position": 0.219,
+                "weather_season": -0.105
+              }
+            },
+            {
+              "program_number": 6,
+              "horse_name": "Voimankoitos",
+              "driver_name": "Jarmo Saarela",
+              "forecast_pct": 17.3,
+              "betting_share_pct": 12.71,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 32.99,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": 0.084,
+                "layoff": 0.042,
+                "shoeing": 0.0,
+                "home_driver": -0.08,
+                "post_position": 0.14,
+                "weather_season": 0.056
+              }
+            },
+            {
+              "program_number": 7,
+              "horse_name": "Riksun Ukaasi",
+              "driver_name": "Pekka Eskelinen",
+              "forecast_pct": 12.3,
+              "betting_share_pct": 25.0,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 0.75,
+              "win_odds": 3.48,
+              "opening_win_odds": 3.48,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": 0.069,
+                "layoff": 0.042,
+                "shoeing": 0.0,
+                "home_driver": -0.045,
+                "post_position": -0.003,
+                "weather_season": -0.105
+              }
+            },
+            {
+              "program_number": 8,
+              "horse_name": "Luottomies",
+              "driver_name": "Jukka Torvinen",
+              "forecast_pct": 8.1,
+              "betting_share_pct": 4.25,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 7.81,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.076,
+                "layoff": -0.189,
+                "shoeing": 0.0,
+                "home_driver": -0.016,
+                "post_position": -0.114,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 9,
+              "horse_name": "Ville Välähys",
+              "driver_name": "Eelis Murtola",
+              "forecast_pct": 8.0,
+              "betting_share_pct": 25.0,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 13.43,
+              "win_odds": 3.48,
+              "opening_win_odds": 3.48,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": -0.414,
+                "layoff": 0.042,
+                "shoeing": 0.0,
+                "home_driver": -0.086,
+                "post_position": -0.111,
+                "weather_season": 0.168
+              }
+            }
+          ],
+          "outcome": null
+        },
+        {
+          "race_number": 6,
+          "race_id": 3477790755,
+          "start_time": "14:50",
+          "distance_m": 2140,
+          "start_method": "auto",
+          "race_status": "OPEN",
+          "prediction_locked": false,
+          "predicted_at": "2026-12-31 13:42:49",
+          "is_novice": false,
+          "kaksari_tier_key": "neutral",
+          "toto_pool_name": "Toto5",
+          "v_bankers": [],
+          "v_ideas": [
+            {
+              "program_number": 4,
+              "forecast_pct": 26.5,
+              "v_pct": 8.6
+            }
+          ],
+          "v_overbets": [
+            5
+          ],
+          "kaksari_pool_id": 228834577,
+          "kaksari_picks": [],
+          "runners": [
+            {
+              "program_number": 1,
+              "horse_name": "Chicamaru",
+              "driver_name": "Juha Lemetyinen",
+              "forecast_pct": 3.5,
+              "betting_share_pct": 5.17,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 0.0,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.746,
+                "layoff": -0.06,
+                "shoeing": 0.0,
+                "home_driver": -0.2,
+                "post_position": 0.148,
+                "weather_season": -0.1
+              }
+            },
+            {
+              "program_number": 2,
+              "horse_name": "Zeno Wapid",
+              "driver_name": "Emmi Innanen",
+              "forecast_pct": 9.2,
+              "betting_share_pct": 5.17,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 0.94,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "lähtörataetu"
+              ],
+              "factor_scores": {
+                "form": -0.365,
+                "layoff": 0.04,
+                "shoeing": 0.0,
+                "home_driver": -0.008,
+                "post_position": 0.296,
+                "weather_season": -0.1
+              }
+            },
+            {
+              "program_number": 3,
+              "horse_name": "Grace Ann",
+              "driver_name": "Tiia Vehviläinen",
+              "forecast_pct": 10.5,
+              "betting_share_pct": 30.77,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 0.56,
+              "win_odds": 2.82,
+              "opening_win_odds": 2.82,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "lähtörataetu"
+              ],
+              "factor_scores": {
+                "form": -0.391,
+                "layoff": 0.04,
+                "shoeing": 0.0,
+                "home_driver": -0.018,
+                "post_position": 0.345,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 4,
+              "horse_name": "High Hoof",
+              "driver_name": "Riku M Lindgren",
+              "forecast_pct": 26.5,
+              "betting_share_pct": 15.38,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 8.61,
+              "win_odds": 5.65,
+              "opening_win_odds": 5.65,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "lähtörataetu",
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": 0.323,
+                "layoff": 0.01,
+                "shoeing": 0.0,
+                "home_driver": -0.034,
+                "post_position": 0.296,
+                "weather_season": 0.16
+              }
+            },
+            {
+              "program_number": 5,
+              "horse_name": "Legendary Boogie",
+              "driver_name": "Jukka Torvinen",
+              "forecast_pct": 11.2,
+              "betting_share_pct": 24.15,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 64.11,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.161,
+                "layoff": 0.04,
+                "shoeing": 0.09,
+                "home_driver": -0.015,
+                "post_position": 0.172,
+                "weather_season": -0.1
+              }
+            },
+            {
+              "program_number": 6,
+              "horse_name": "Wichita Lineman",
+              "driver_name": "Tuukka Varis",
+              "forecast_pct": 8.1,
+              "betting_share_pct": 7.69,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 9.97,
+              "win_odds": 11.31,
+              "opening_win_odds": 11.31,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": -0.332,
+                "layoff": 0.01,
+                "shoeing": 0.0,
+                "home_driver": 0.021,
+                "post_position": -0.049,
+                "weather_season": 0.107
+              }
+            },
+            {
+              "program_number": 7,
+              "horse_name": "Paolo",
+              "driver_name": "Petri Ripatti",
+              "forecast_pct": 2.0,
+              "betting_share_pct": 1.72,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 0.05,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -1.138,
+                "layoff": 0.04,
+                "shoeing": 0.0,
+                "home_driver": -0.088,
+                "post_position": -0.222,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 8,
+              "horse_name": "L.R. Blue Moon",
+              "driver_name": "Niclas Lahtinen",
+              "forecast_pct": 5.3,
+              "betting_share_pct": 30.77,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 0.56,
+              "win_odds": 2.82,
+              "opening_win_odds": 2.82,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": -0.142,
+                "layoff": 0.04,
+                "shoeing": 0.0,
+                "home_driver": -0.189,
+                "post_position": -0.37,
+                "weather_season": 0.053
+              }
+            },
+            {
+              "program_number": 9,
+              "horse_name": "Amiraal Last Man",
+              "driver_name": "Pekka Vehviläinen",
+              "forecast_pct": 6.1,
+              "betting_share_pct": 1.72,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 2.81,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.3,
+                "layoff": 0.04,
+                "shoeing": 0.09,
+                "home_driver": -0.11,
+                "post_position": -0.172,
+                "weather_season": -0.033
+              }
+            },
+            {
+              "program_number": 10,
+              "horse_name": "Level One",
+              "driver_name": "Timo Sikanen",
+              "forecast_pct": 2.8,
+              "betting_share_pct": 8.62,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 0.0,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.833,
+                "layoff": 0.04,
+                "shoeing": 0.0,
+                "home_driver": -0.135,
+                "post_position": -0.222,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 11,
+              "horse_name": "Yasuhiro Kemp",
+              "driver_name": "Hannu Korpi",
+              "forecast_pct": 8.0,
+              "betting_share_pct": 15.38,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 11.93,
+              "win_odds": 5.65,
+              "opening_win_odds": 5.65,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": 0.198,
+                "layoff": -0.02,
+                "shoeing": -0.112,
+                "home_driver": -0.024,
+                "post_position": -0.296,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 12,
+              "horse_name": "Like A Diamond",
+              "driver_name": "Eetu Oksanen",
+              "forecast_pct": 6.8,
+              "betting_share_pct": 10.34,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 0.47,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": 0.288,
+                "layoff": -0.08,
+                "shoeing": 0.0,
+                "home_driver": -0.175,
+                "post_position": -0.394,
+                "weather_season": -0.033
+              }
+            }
+          ],
+          "outcome": null
+        },
+        {
+          "race_number": 7,
+          "race_id": 3477790762,
+          "start_time": "15:10",
+          "distance_m": 2140,
+          "start_method": "volt",
+          "race_status": "OPEN",
+          "prediction_locked": false,
+          "predicted_at": "2026-12-31 13:42:49",
+          "is_novice": false,
+          "kaksari_tier_key": "skip",
+          "toto_pool_name": "Toto5",
+          "v_bankers": [],
+          "v_ideas": [
+            {
+              "program_number": 2,
+              "forecast_pct": 19.5,
+              "v_pct": 1.4
+            }
+          ],
+          "v_overbets": [
+            5
+          ],
+          "kaksari_pool_id": 228834738,
+          "kaksari_picks": [],
+          "runners": [
+            {
+              "program_number": 1,
+              "horse_name": "Hetken Onni",
+              "driver_name": "Sami Vehviläinen",
+              "forecast_pct": 2.5,
+              "betting_share_pct": 50.0,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 1.03,
+              "win_odds": 1.74,
+              "opening_win_odds": 1.74,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -1.096,
+                "layoff": 0.042,
+                "shoeing": 0.0,
+                "home_driver": -0.087,
+                "post_position": -0.035,
+                "weather_season": -0.105
+              }
+            },
+            {
+              "program_number": 2,
+              "horse_name": "Tuikun Tikku",
+              "driver_name": "Tommi Kylliäinen",
+              "forecast_pct": 19.5,
+              "betting_share_pct": 4.49,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 1.45,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "hyvä tauolta paluu"
+              ],
+              "factor_scores": {
+                "form": 0.186,
+                "layoff": 0.196,
+                "shoeing": 0.072,
+                "home_driver": 0.043,
+                "post_position": -0.042,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 3,
+              "horse_name": "Kallion Keikari",
+              "driver_name": "Hannu Hietanen",
+              "forecast_pct": 12.0,
+              "betting_share_pct": 20.91,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 1.97,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": 0.014,
+                "layoff": 0.042,
+                "shoeing": 0.0,
+                "home_driver": 0.001,
+                "post_position": -0.117,
+                "weather_season": 0.112
+              }
+            },
+            {
+              "program_number": 4,
+              "horse_name": "Boscon Jupiter",
+              "driver_name": "Eero Laitinen",
+              "forecast_pct": 2.1,
+              "betting_share_pct": 4.49,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 4.31,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -1.098,
+                "layoff": 0.042,
+                "shoeing": 0.0,
+                "home_driver": 0.001,
+                "post_position": -0.367,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 5,
+              "horse_name": "Vieno Unelma",
+              "driver_name": "Tapio Perttunen",
+              "forecast_pct": 15.0,
+              "betting_share_pct": 12.7,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 50.07,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "vahva perusvire",
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": 0.459,
+                "layoff": 0.042,
+                "shoeing": 0.0,
+                "home_driver": 0.021,
+                "post_position": -0.397,
+                "weather_season": 0.112
+              }
+            },
+            {
+              "program_number": 6,
+              "horse_name": "Leidin Helmi",
+              "driver_name": "Harri Kotilainen",
+              "forecast_pct": 3.6,
+              "betting_share_pct": 2.98,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 0.56,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.819,
+                "layoff": 0.042,
+                "shoeing": 0.0,
+                "home_driver": 0.057,
+                "post_position": -0.135,
+                "weather_season": -0.105
+              }
+            },
+            {
+              "program_number": 7,
+              "horse_name": "Trö Sirius* (NO)",
+              "driver_name": "Tiia Vehviläinen",
+              "forecast_pct": 2.5,
+              "betting_share_pct": 9.7,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 0.37,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -1.011,
+                "layoff": 0.042,
+                "shoeing": 0.0,
+                "home_driver": -0.019,
+                "post_position": -0.287,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 8,
+              "horse_name": "Veleija",
+              "driver_name": "Hannu Tikkala",
+              "forecast_pct": 14.3,
+              "betting_share_pct": 23.89,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 8.7,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "vahva perusvire",
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": 0.394,
+                "layoff": 0.042,
+                "shoeing": 0.0,
+                "home_driver": -0.153,
+                "post_position": -0.146,
+                "weather_season": 0.056
+              }
+            },
+            {
+              "program_number": 9,
+              "horse_name": "Kiikun Leevi",
+              "driver_name": "Tino Keväänranta",
+              "forecast_pct": 7.0,
+              "betting_share_pct": 50.0,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 16.71,
+              "win_odds": 1.74,
+              "opening_win_odds": 1.74,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": 0,
+              "positive_signals": [
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": -0.019,
+                "layoff": 0.011,
+                "shoeing": 0.0,
+                "home_driver": -0.035,
+                "post_position": -0.468,
+                "weather_season": 0.112,
+                "comment": 0.0
+              }
+            },
+            {
+              "program_number": 10,
+              "horse_name": "Nyanssi",
+              "driver_name": "Vesa Vehviläinen",
+              "forecast_pct": 7.9,
+              "betting_share_pct": 5.22,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 1.54,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": 0.102,
+                "layoff": 0.042,
+                "shoeing": 0.072,
+                "home_driver": -0.093,
+                "post_position": -0.354,
+                "weather_season": -0.07
+              }
+            },
+            {
+              "program_number": 11,
+              "horse_name": "Varjelus",
+              "driver_name": "Niclas Lahtinen",
+              "forecast_pct": 4.7,
+              "betting_share_pct": 2.25,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 0.84,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.627,
+                "layoff": 0.042,
+                "shoeing": 0.0,
+                "home_driver": -0.204,
+                "post_position": 0.05,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 12,
+              "horse_name": "Lyytine",
+              "driver_name": "Esa Holopainen",
+              "forecast_pct": 4.4,
+              "betting_share_pct": 3.0,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 12.45,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.587,
+                "layoff": 0.042,
+                "shoeing": 0.0,
+                "home_driver": -0.005,
+                "post_position": -0.236,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 13,
+              "horse_name": "Ivarsfenomen* (SE)",
+              "driver_name": "Anssi Niininen",
+              "forecast_pct": 4.5,
+              "betting_share_pct": 3.73,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 0.0,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.324,
+                "layoff": -0.042,
+                "shoeing": 0.0,
+                "home_driver": -0.028,
+                "post_position": -0.387,
+                "weather_season": 0.0
+              }
+            }
+          ],
+          "outcome": null
+        },
+        {
+          "race_number": 8,
+          "race_id": 3477790769,
+          "start_time": "15:25",
+          "distance_m": 2140,
+          "start_method": "auto",
+          "race_status": "OPEN",
+          "prediction_locked": false,
+          "predicted_at": "2026-12-31 13:42:49",
+          "is_novice": false,
+          "kaksari_tier_key": "strong",
+          "toto_pool_name": "Toto5",
+          "v_bankers": [
+            1
+          ],
+          "v_ideas": [],
+          "v_overbets": [],
+          "kaksari_pool_id": 228835130,
+          "kaksari_picks": [
+            {
+              "pair": "1-7",
+              "prob_pct": 17.5,
+              "odds_limit": 5.71,
+              "market_odds": 7.56,
+              "ev": 1.324
+            }
+          ],
+          "runners": [
+            {
+              "program_number": 1,
+              "horse_name": "Mudcake Comery",
+              "driver_name": "Tommi Kylliäinen",
+              "forecast_pct": 47.8,
+              "betting_share_pct": 62.5,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 52.88,
+              "win_odds": 1.39,
+              "opening_win_odds": 1.39,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "vahva perusvire",
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": 1.265,
+                "layoff": 0.04,
+                "shoeing": 0.09,
+                "home_driver": 0.04,
+                "post_position": 0.148,
+                "weather_season": 0.107
+              }
+            },
+            {
+              "program_number": 2,
+              "horse_name": "Hot Lane (SE)",
+              "driver_name": "Eelis Murtola",
+              "forecast_pct": 5.5,
+              "betting_share_pct": 6.25,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 0.56,
+              "win_odds": 13.92,
+              "opening_win_odds": 13.92,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "lähtörataetu"
+              ],
+              "factor_scores": {
+                "form": -0.378,
+                "layoff": 0.04,
+                "shoeing": 0.0,
+                "home_driver": -0.08,
+                "post_position": 0.296,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 3,
+              "horse_name": "BWT Highway Star",
+              "driver_name": "Pekka Vehviläinen",
+              "forecast_pct": 5.6,
+              "betting_share_pct": 5.55,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 0.0,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "lähtörataetu"
+              ],
+              "factor_scores": {
+                "form": -0.394,
+                "layoff": 0.04,
+                "shoeing": 0.0,
+                "home_driver": -0.11,
+                "post_position": 0.345,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 4,
+              "horse_name": "Lex Lord",
+              "driver_name": "Sami Vehviläinen",
+              "forecast_pct": 5.1,
+              "betting_share_pct": 4.64,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 0.19,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "lähtörataetu"
+              ],
+              "factor_scores": {
+                "form": -0.438,
+                "layoff": 0.04,
+                "shoeing": 0.0,
+                "home_driver": -0.081,
+                "post_position": 0.296,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 5,
+              "horse_name": "Light Up",
+              "driver_name": "Elina Leinonen",
+              "forecast_pct": 4.8,
+              "betting_share_pct": 2.79,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 2.53,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.32,
+                "layoff": -0.04,
+                "shoeing": 0.0,
+                "home_driver": -0.057,
+                "post_position": 0.172,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 6,
+              "horse_name": "Anna K. Garden",
+              "driver_name": "Tuukka Varis",
+              "forecast_pct": 4.7,
+              "betting_share_pct": 6.25,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 9.31,
+              "win_odds": 13.92,
+              "opening_win_odds": 13.92,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.213,
+                "layoff": 0.04,
+                "shoeing": 0.0,
+                "home_driver": 0.021,
+                "post_position": -0.049,
+                "weather_season": -0.067
+              }
+            },
+            {
+              "program_number": 7,
+              "horse_name": "Oregon Boko (SE)",
+              "driver_name": "Hannu Korpi",
+              "forecast_pct": 12.0,
+              "betting_share_pct": 11.11,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 9.55,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "vahva perusvire",
+                "hyvä tauolta paluu"
+              ],
+              "factor_scores": {
+                "form": 0.533,
+                "layoff": 0.187,
+                "shoeing": 0.09,
+                "home_driver": -0.024,
+                "post_position": -0.222,
+                "weather_season": -0.033
+              }
+            },
+            {
+              "program_number": 8,
+              "horse_name": "Olympe De Veluwe",
+              "driver_name": "Tino Keväänranta",
+              "forecast_pct": 6.4,
+              "betting_share_pct": 6.25,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 1.17,
+              "win_odds": 13.92,
+              "opening_win_odds": 13.92,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": 0.693,
+                "layoff": -0.18,
+                "shoeing": -0.112,
+                "home_driver": -0.032,
+                "post_position": -0.37,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 9,
+              "horse_name": "Nyras Yoder (SE)",
+              "driver_name": "Jukka Torvinen",
+              "forecast_pct": 3.3,
+              "betting_share_pct": 12.5,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 20.87,
+              "win_odds": 6.96,
+              "opening_win_odds": 6.96,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.349,
+                "layoff": 0.01,
+                "shoeing": 0.0,
+                "home_driver": -0.015,
+                "post_position": -0.172,
+                "weather_season": -0.033
+              }
+            },
+            {
+              "program_number": 10,
+              "horse_name": "Victory S (SE)",
+              "driver_name": "Jarmo Saarela",
+              "forecast_pct": 4.8,
+              "betting_share_pct": 6.25,
+              "toto_pool_name": "Toto5",
+              "toto_pool_pct": 2.95,
+              "win_odds": 13.92,
+              "opening_win_odds": 13.92,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": 0.011,
+                "layoff": 0.04,
+                "shoeing": 0.0,
+                "home_driver": -0.074,
+                "post_position": -0.222,
+                "weather_season": 0.0
+              }
+            }
+          ],
+          "outcome": null
+        },
+        {
+          "race_number": 9,
+          "race_id": 3477790776,
+          "start_time": "15:40",
+          "distance_m": 2140,
+          "start_method": "auto",
+          "race_status": "OPEN",
+          "prediction_locked": false,
+          "predicted_at": "2026-12-31 13:42:49",
+          "is_novice": false,
+          "kaksari_tier_key": "neutral",
+          "toto_pool_name": null,
+          "v_bankers": [],
+          "v_ideas": [],
+          "v_overbets": [],
+          "kaksari_pool_id": 228835011,
+          "kaksari_picks": [],
+          "runners": [
+            {
+              "program_number": 1,
+              "horse_name": "First Mover (SE)",
+              "driver_name": "Hannu Tikkala",
+              "forecast_pct": 4.7,
+              "betting_share_pct": 4.56,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": -0.785,
+                "layoff": 0.04,
+                "shoeing": 0.0,
+                "home_driver": -0.142,
+                "post_position": 0.148,
+                "weather_season": 0.16
+              }
+            },
+            {
+              "program_number": 2,
+              "horse_name": "Night Sky Eagle",
+              "driver_name": "Jukka Torvinen",
+              "forecast_pct": 24.9,
+              "betting_share_pct": 20.45,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "vahva perusvire",
+                "hyvä tauolta paluu",
+                "lähtörataetu"
+              ],
+              "factor_scores": {
+                "form": 0.332,
+                "layoff": 0.28,
+                "shoeing": 0.0,
+                "home_driver": -0.015,
+                "post_position": 0.296,
+                "weather_season": -0.067
+              }
+            },
+            {
+              "program_number": 3,
+              "horse_name": "Mission Impossible",
+              "driver_name": "Tapio Perttunen",
+              "forecast_pct": 22.8,
+              "betting_share_pct": 22.74,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "lähtörataetu",
+                "talvihevonen talvikelissä"
+              ],
+              "factor_scores": {
+                "form": 0.187,
+                "layoff": 0.04,
+                "shoeing": 0.0,
+                "home_driver": 0.019,
+                "post_position": 0.345,
+                "weather_season": 0.16
+              }
+            },
+            {
+              "program_number": 4,
+              "horse_name": "Huehuetenango",
+              "driver_name": "Jarmo Saarela",
+              "forecast_pct": 18.9,
+              "betting_share_pct": 33.33,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": 2.61,
+              "opening_win_odds": 2.61,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "lähtörataetu"
+              ],
+              "factor_scores": {
+                "form": 0.187,
+                "layoff": 0.04,
+                "shoeing": 0.09,
+                "home_driver": -0.074,
+                "post_position": 0.296,
+                "weather_season": 0.053
+              }
+            },
+            {
+              "program_number": 5,
+              "horse_name": "Miami Maestro",
+              "driver_name": "Harri Kotilainen",
+              "forecast_pct": 4.7,
+              "betting_share_pct": 0.0,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.595,
+                "layoff": -0.213,
+                "shoeing": 0.0,
+                "home_driver": 0.053,
+                "post_position": 0.172,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 6,
+              "horse_name": "Helmi Sky (SE)",
+              "driver_name": "Elina Leinonen",
+              "forecast_pct": 4.2,
+              "betting_share_pct": 33.33,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": 2.61,
+              "opening_win_odds": 2.61,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.603,
+                "layoff": 0.04,
+                "shoeing": 0.0,
+                "home_driver": -0.057,
+                "post_position": -0.049,
+                "weather_season": 0.0
+              }
+            },
+            {
+              "program_number": 7,
+              "horse_name": "Exmoor",
+              "driver_name": "Eetu Oksanen",
+              "forecast_pct": 2.7,
+              "betting_share_pct": 9.09,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.51,
+                "layoff": -0.08,
+                "shoeing": 0.0,
+                "home_driver": -0.175,
+                "post_position": -0.222,
+                "weather_season": -0.067
+              }
+            },
+            {
+              "program_number": 8,
+              "horse_name": "Giulietta Zet* (SE)",
+              "driver_name": "Tiia Vehviläinen",
+              "forecast_pct": 4.0,
+              "betting_share_pct": 9.09,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": null,
+              "opening_win_odds": null,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [],
+              "factor_scores": {
+                "form": -0.287,
+                "layoff": 0.04,
+                "shoeing": 0.0,
+                "home_driver": -0.018,
+                "post_position": -0.37,
+                "weather_season": -0.067
+              }
+            },
+            {
+              "program_number": 9,
+              "horse_name": "Red Hot Piri",
+              "driver_name": "Tuukka Varis",
+              "forecast_pct": 13.1,
+              "betting_share_pct": 33.33,
+              "toto_pool_name": null,
+              "toto_pool_pct": null,
+              "win_odds": 2.61,
+              "opening_win_odds": 2.61,
+              "scratched": false,
+              "is_upset": false,
+              "comment_score": null,
+              "positive_signals": [
+                "vahva talvirekordi"
+              ],
+              "factor_scores": {
+                "form": 0.169,
+                "layoff": 0.04,
+                "shoeing": 0.09,
+                "home_driver": 0.021,
+                "post_position": -0.172,
+                "weather_season": 0.14
+              }
+            }
+          ],
+          "outcome": null
+        }
+      ]
+    },
     {
       "date_str": "2026-12-30",
       "track_name": "Jokimaa",

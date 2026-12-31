@@ -9728,6 +9728,22 @@
       "placement": null,
       "top2_hit": false,
       "top3_hit": false
+    },
+    {
+      "date": "2027-01-01",
+      "track": "Killeri",
+      "race_number": 7,
+      "race_id": 3477790762,
+      "program_number": 9,
+      "horse": "Kiikun Leevi",
+      "trainer": "Leif Hedman",
+      "score": 0,
+      "summary": "kotiradallaan kilpailevat Vive Wendy ja Revenge Vici. Kylmäveristen kovimmassa lähdössä mikkeliläinen Kiikun Leevi hakee jo toista voittoa marraskuulle, vaikka kuukausi on vasta aluillaan.",
+      "source": "heuristic",
+      "evaluated": false,
+      "placement": null,
+      "top2_hit": null,
+      "top3_hit": null
     }
   ]
 }
