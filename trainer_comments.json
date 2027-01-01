@@ -9756,10 +9756,10 @@
       "score": 1,
       "summary": "🔥 kiersi viimeksi 2.ulkoa johtohevosen kupeelle, mutta ei pystynyt kamppailemaan kirkkaimmista kärkisijoista, vaikka tekikin ihan asiallisen suorituksen.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-01",
@@ -9772,10 +9772,10 @@
       "score": 0,
       "summary": "ei pystynyt viimeksi parhaimpaansa. Tätä ennen laukka yllätti kahteen otteeseen alkumatkasta, mutta esimerkiksi Kuopiossa 8.12.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 3,
+      "top2_hit": false,
+      "top3_hit": true
     },
     {
       "date": "2027-01-01",
@@ -9788,10 +9788,10 @@
       "score": 2,
       "summary": "on oikein hyvässä iskussa, eikä missään nimessä vaaraton. Viimeksi se kiri hyvin loppua, kun pääsi vapaille väylille loppusuoran alussa.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-01",
@@ -9804,10 +9804,10 @@
       "score": 0,
       "summary": "on varsinainen joko–tai-tapaus. Välillä laukat sotkevat menoa, mutta toisinaan tulee oikeinkin positiivista tulosta.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-01",
@@ -9820,10 +9820,10 @@
       "score": 1,
       "summary": "🔥 sai tehdä viimeksi oman juoksun keulapaikalla, mutta joutui yllättävänkin tiukoille 13,5-lopetuksessa.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 1,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2027-01-01",
@@ -9836,10 +9836,10 @@
       "score": 1,
       "summary": "🔥 on kulkenut mukavasti Terno Grönstrandin hyppysistä, ja tuloksena on kaksi voittoa sekä kakkossija.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-01",
@@ -9852,10 +9852,10 @@
       "score": 1,
       "summary": "on kilpaillut montéssa hyvällä menestyksellä ja palaa nyt kärrylähdön pariin. Sekin homma luonnistuu mainiosti, siitä osoituksena Teivon 6.10.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-01",
@@ -9868,10 +9868,10 @@
       "score": 1,
       "summary": "🔥 laukkasi viimeksi ensimmäisellä takasuoralla ja jäi kauas kulisseihin. Loppumatkan voimaruuna kulki totutun vahvasti ja nousi vielä kuudenneksi, 25,3/1300.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 2,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2027-01-01",
@@ -9884,10 +9884,10 @@
       "score": 0,
       "summary": "palaa useamman kuukauden tauolta ja porukan raharikkain joutuu aloittamaan kasikaistalta.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 1,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2027-01-01",
@@ -9900,10 +9900,10 @@
       "score": 0,
       "summary": "teki viimeksi Kuopion finaalilähdössä plusmerkkisen esityksen keulan kupeelta ja ansaitsee kehut esityksestään.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-01",
