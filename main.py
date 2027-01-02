@@ -129,6 +129,7 @@ def _write_toto_odds_json(report: Any, target_path: Path) -> None:
         r = ra.race
         runners_payload: Dict[str, Any] = {}
         for h in ra.analyses:
+            v_pct_val = round(float(h.toto_pool_pct), 2) if h.toto_pool_pct is not None else None
             runners_payload[str(h.program_number)] = {
                 "betting_share_pct": h.betting_share_pct,
                 "win_odds": h.win_odds,
@@ -136,7 +137,8 @@ def _write_toto_odds_json(report: Any, target_path: Path) -> None:
                 "odds_drop_pct": h.odds_drop_pct,
                 "is_odds_dropping": h.is_odds_dropping,
                 "toto_pool_name": h.toto_pool_name,
-                "toto_pool_pct": h.toto_pool_pct,
+                "toto_pool_pct": v_pct_val,
+                "v_pct": v_pct_val,
                 "scratched": h.scratched,
             }
         races_payload[str(r.race_number)] = {
@@ -154,6 +156,27 @@ def _write_toto_odds_json(report: Any, target_path: Path) -> None:
             "outcome": prev_races_outcomes.get(str(r.race_number)),
         }
 
+    v_pools_map: Dict[str, Dict[str, Any]] = {}
+    for rnum_key, r_obj in races_payload.items():
+        pid = r_obj.get("toto_pool_id")
+        pname = r_obj.get("toto_pool_name")
+        if pid and pname:
+            pk = str(pid)
+            if pk not in v_pools_map:
+                v_pools_map[pk] = {
+                    "pool_id": int(pid),
+                    "pool_name": pname,
+                    "has_jackpot": bool(r_obj.get("has_jackpot") or float(r_obj.get("toto_jackpot_eur") or 0.0) > 0),
+                    "jackpot_eur": round(float(r_obj.get("toto_jackpot_eur") or 0.0), 2),
+                    "races": [],
+                }
+            v_pools_map[pk]["races"].append(int(rnum_key))
+            jp = float(r_obj.get("toto_jackpot_eur") or 0.0)
+            if jp > 0 or r_obj.get("has_jackpot"):
+                v_pools_map[pk]["has_jackpot"] = True
+                v_pools_map[pk]["jackpot_eur"] = max(float(v_pools_map[pk]["jackpot_eur"]), round(jp, 2))
+    v_pools_list = list(v_pools_map.values())
+
     now_fi = datetime.now(_HELSINKI_TZ) if _HELSINKI_TZ is not None else datetime.now().astimezone()
     payload = {
         "date_str": card.date_str,
@@ -162,6 +185,8 @@ def _write_toto_odds_json(report: Any, target_path: Path) -> None:
         "updated_at": now_fi.strftime("%Y-%m-%d %H:%M:%S"),
         "updated_iso": now_fi.isoformat(),
         "updated_epoch_ms": int(time.time() * 1000),
+        "v_pools": v_pools_list,
+        "toto_pools": v_pools_list,
         "races": races_payload,
     }
     target_path.parent.mkdir(parents=True, exist_ok=True)

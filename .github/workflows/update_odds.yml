@@ -1,10 +1,12 @@
-name: Päivitä live-kertoimet (5 min välein)
+name: Päivitä live-kertoimet (5–10 min välein)
 
 on:
   schedule:
-    # Arkisin Suomen aikaa klo 17:30–21:30 (kattaa sekä talvi- UTC+2 että kesäajan UTC+3)
+    # Arkisin Suomen aikaa klo 17:30–21:30 (5 min välein, kattaa talvi- UTC+2 ja kesäajan UTC+3)
     - cron: "*/5 14-19 * * 1-5"
-    # Viikonloppuisin Suomen aikaa klo 13:30–18:30 (kattaa sekä talvi- UTC+2 että kesäajan UTC+3)
+    # Viikonloppuisin Suomen aikaa klo 10:00–13:30 (10 min välein, kattaa talvi- ja kesäajan)
+    - cron: "*/10 7-10 * * 0,6"
+    # Viikonloppuisin Suomen aikaa klo 13:30–18:30 (5 min välein, kattaa talvi- ja kesäajan)
     - cron: "*/5 10-16 * * 0,6"
   workflow_dispatch:
 
@@ -22,7 +24,7 @@ jobs:
       TZ: Europe/Helsinki
 
     steps:
-      - name: Tarkista Suomen ravikello (ark. 17:30–21:30 / vkl 13:30–18:30)
+      - name: Tarkista Suomen ravikello (ark. 17:30–21:30 / vkl 10:00–18:30)
         id: window
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
@@ -33,7 +35,7 @@ jobs:
           HM=$(date +%H%M)
           if [ "$DOW" -le 5 ] && [ "$HM" -ge 1725 ] && [ "$HM" -le 2135 ]; then
             echo "active=true" >> "$GITHUB_OUTPUT"
-          elif [ "$DOW" -ge 6 ] && [ "$HM" -ge 1325 ] && [ "$HM" -le 1835 ]; then
+          elif [ "$DOW" -ge 6 ] && [ "$HM" -ge 955 ] && [ "$HM" -le 1835 ]; then
             echo "active=true" >> "$GITHUB_OUTPUT"
           else
             echo "active=false" >> "$GITHUB_OUTPUT"

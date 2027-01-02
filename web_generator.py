@@ -3244,8 +3244,37 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       return await cachedOddsJsonPromise;
     }}
 
+    function syncSnapshotVPools(cached) {{
+      const snapPools = cached?.v_pools || cached?.toto_pools || [];
+      if (!Array.isArray(snapPools) || !snapPools.length) return;
+      if (!Array.isArray(RAVI_CONFIG.toto_pools)) RAVI_CONFIG.toto_pools = [];
+      for (const sp of snapPools) {{
+        if (!sp || !sp.pool_id || !sp.pool_name) continue;
+        let existing = RAVI_CONFIG.toto_pools.find(tp => String(tp.pool_id) === String(sp.pool_id));
+        if (!existing) {{
+          existing = {{
+            pool_id: Number(sp.pool_id),
+            pool_name: sp.pool_name,
+            has_jackpot: Boolean(sp.has_jackpot || Number(sp.jackpot_eur || 0) > 0),
+            jackpot_eur: Number(sp.jackpot_eur || 0),
+            races: Array.isArray(sp.races) ? [...sp.races] : []
+          }};
+          RAVI_CONFIG.toto_pools.push(existing);
+        }} else {{
+          if (sp.has_jackpot || Number(sp.jackpot_eur || 0) > 0) {{
+            existing.has_jackpot = true;
+            existing.jackpot_eur = Math.max(Number(existing.jackpot_eur || 0), Number(sp.jackpot_eur || 0));
+          }}
+          if (Array.isArray(sp.races) && sp.races.length && (!existing.races || !existing.races.length)) {{
+            existing.races = [...sp.races];
+          }}
+        }}
+      }}
+    }}
+
     function applySnapshotRace(rn, cached, mode = "github", errReason = "") {{
       if (!cached || !cached.races) return false;
+      syncSnapshotVPools(cached);
       const rkey = String(rn);
       const rObj = cached.races[rkey];
       if (!rObj) return false;
@@ -3260,6 +3289,10 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         if (rObj.start_timestamp_ms) {{
           racesMeta[rkey].start_ms = Number(rObj.start_timestamp_ms);
           updateRaceStartTimeDisplay(rkey, rObj.start_timestamp_ms);
+        }}
+        if (rObj.toto_pool_id && rObj.toto_pool_name) {{
+          racesMeta[rkey].toto_pool_id = rObj.toto_pool_id;
+          racesMeta[rkey].toto_pool_name = rObj.toto_pool_name;
         }}
         if (rObj.has_jackpot || Number(rObj.toto_jackpot_eur || 0) > 0) {{
           const jp = Number(rObj.toto_jackpot_eur || 0);
@@ -3279,12 +3312,16 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       if (rObj.kaksari_odds) globalKaksariByRace[rkey] = rObj.kaksari_odds;
       for (const [runnerNum, runner] of Object.entries(rObj.runners || {{}})) {{
         const key = `${{rkey}}-${{runnerNum}}`;
-        const hasToto = runner.toto_pool_name && runner.toto_pool_pct !== null && runner.toto_pool_pct !== undefined;
+        const rawVPct = (runner.v_pct !== null && runner.v_pct !== undefined)
+          ? runner.v_pct
+          : runner.toto_pool_pct;
+        const tPoolName = runner.toto_pool_name || rObj.toto_pool_name || racesMeta[rkey]?.toto_pool_name || null;
+        const hasToto = Boolean(tPoolName && rawVPct !== null && rawVPct !== undefined);
         const winOdds = runner.win_odds || null;
         const impliedPct = winOdds && winOdds > 0 ? (100.0 / Number(winOdds)) : Number(runner.betting_share_pct || 0);
         globalRunnerData[key] = {{
-          pct: hasToto ? Number(runner.toto_pool_pct) : impliedPct,
-          label: hasToto ? runner.toto_pool_name : "Voittaja",
+          pct: hasToto ? Number(rawVPct) : impliedPct,
+          label: hasToto ? tPoolName : "Voittaja",
           odds: winOdds,
           openingOdds: runner.opening_win_odds || null,
           scratched: Boolean(runner.scratched)
@@ -3293,7 +3330,12 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       rescaleRaceForecasts(rkey, globalRunnerData);
       document.querySelectorAll(`.horse-card[data-race="${{rkey}}"][data-runner]`).forEach(cardEl => {{
         const upd = globalRunnerData[`${{rkey}}-${{cardEl.dataset.runner}}`];
-        if (upd) applyRunnerUpdate(cardEl, upd.pct, upd.label, upd.odds, upd.openingOdds, upd.scratched);
+        if (upd) {{
+          if (upd.label && upd.label !== "Voittaja" && !cardEl.dataset.totoPool) {{
+            cardEl.dataset.totoPool = upd.label;
+          }}
+          applyRunnerUpdate(cardEl, upd.pct, upd.label, upd.odds, upd.openingOdds, upd.scratched);
+        }}
       }});
       updateRaceKaksari(rkey, globalKaksariByRace[rkey] || {{}});
 

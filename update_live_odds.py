@@ -214,13 +214,18 @@ def update_live_odds_snapshot(
                     drop_pct = round((float(open_odd) - float(w_odd)) / float(open_odd) * 100.0, 1)
 
                 t_pct = toto_shares.get(pn)
-                if t_pct is None and toto_pool_name and prev_r_runner.get("toto_pool_pct") is not None:
-                    t_pct = float(prev_r_runner["toto_pool_pct"])
+                if t_pct is None and toto_pool_name:
+                    prev_tp = prev_r_runner.get("v_pct")
+                    if prev_tp is None:
+                        prev_tp = prev_r_runner.get("toto_pool_pct")
+                    if prev_tp is not None:
+                        t_pct = float(prev_tp)
 
                 b_share = win_shares.get(pn)
                 if b_share is None:
                     b_share = round(100.0 / w_odd, 1) if w_odd and w_odd > 0 else float(prev_r_runner.get("betting_share_pct") or 0.0)
 
+                v_pct_rounded = round(float(t_pct), 2) if t_pct is not None else None
                 runners_payload[pn_key] = {
                     "betting_share_pct": round(float(b_share), 1),
                     "win_odds": round(float(w_odd), 2) if w_odd else None,
@@ -228,7 +233,8 @@ def update_live_odds_snapshot(
                     "odds_drop_pct": drop_pct,
                     "is_odds_dropping": False,
                     "toto_pool_name": toto_pool_name,
-                    "toto_pool_pct": round(float(t_pct), 1) if t_pct is not None else None,
+                    "toto_pool_pct": v_pct_rounded,
+                    "v_pct": v_pct_rounded,
                     "scratched": scratched,
                 }
         else:
@@ -236,7 +242,9 @@ def update_live_odds_snapshot(
             # Päivitetään pelijakaumat toto_poolista jos ne on juuri saatu, vaikka lähtö olisi jo sulkeutunut
             for pn, t_pct in toto_shares.items():
                 if str(pn) in runners_payload:
-                    runners_payload[str(pn)]["toto_pool_pct"] = round(float(t_pct), 1)
+                    v_pct_rounded = round(float(t_pct), 2)
+                    runners_payload[str(pn)]["toto_pool_pct"] = v_pct_rounded
+                    runners_payload[str(pn)]["v_pct"] = v_pct_rounded
                     if toto_pool_name:
                         runners_payload[str(pn)]["toto_pool_name"] = toto_pool_name
             kak_odds = dict(prev_race.get("kaksari_odds") or {})
@@ -298,6 +306,27 @@ def update_live_odds_snapshot(
             "outcome": outcome,
         }
 
+    v_pools_map: Dict[str, Dict[str, Any]] = {}
+    for rnum_key, r_obj in races_payload.items():
+        pid = r_obj.get("toto_pool_id")
+        pname = r_obj.get("toto_pool_name")
+        if pid and pname:
+            pk = str(pid)
+            if pk not in v_pools_map:
+                v_pools_map[pk] = {
+                    "pool_id": int(pid),
+                    "pool_name": pname,
+                    "has_jackpot": bool(r_obj.get("has_jackpot") or float(r_obj.get("toto_jackpot_eur") or 0.0) > 0),
+                    "jackpot_eur": round(float(r_obj.get("toto_jackpot_eur") or 0.0), 2),
+                    "races": [],
+                }
+            v_pools_map[pk]["races"].append(int(rnum_key))
+            jp = float(r_obj.get("toto_jackpot_eur") or 0.0)
+            if jp > 0 or r_obj.get("has_jackpot"):
+                v_pools_map[pk]["has_jackpot"] = True
+                v_pools_map[pk]["jackpot_eur"] = max(float(v_pools_map[pk]["jackpot_eur"]), round(jp, 2))
+    v_pools_list = list(v_pools_map.values())
+
     now_fi = _now_fi()
     payload = {
         "date_str": date_str,
@@ -306,6 +335,8 @@ def update_live_odds_snapshot(
         "updated_at": now_fi.strftime("%Y-%m-%d %H:%M:%S"),
         "updated_iso": now_fi.isoformat(),
         "updated_epoch_ms": int(time.time() * 1000),
+        "v_pools": v_pools_list,
+        "toto_pools": v_pools_list,
         "races": races_payload,
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)

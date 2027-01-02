@@ -1632,6 +1632,73 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertIn("fetchAndRenderRace(raceNum, true)", single_block)
             self.assertLess(single_block.find("fetchAndRenderRace(raceNum, true)"), single_block.find("loadCachedOddsJson(true)"))
 
+    def test_weekend_10am_schedule_and_v_pool_snapshot_sync(self) -> None:
+        from update_live_odds import update_live_odds_snapshot
+        from web_generator import generate_web_report
+
+        wf_path = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "update_odds.yml"
+        wf_text = wf_path.read_text(encoding="utf-8")
+        self.assertIn('cron: "*/10 7-10 * * 0,6"', wf_text)
+        self.assertIn('cron: "*/5 10-16 * * 0,6"', wf_text)
+        self.assertIn('"$HM" -ge 955', wf_text)
+
+        class _FakeVPoolClient:
+            def fetch_cards_for_date(self, date_str: str):
+                return [{"cardId": 999, "country": "FI", "raceType": "TROTTING", "trackName": "Seinäjoki"}]
+
+            def _get_json(self, path: str):
+                if path == "/card/999/races":
+                    return {"collection": [{"raceId": 4001, "number": 4, "raceStatus": "OPEN", "startTime": 1798892400000}]}
+                if path == "/race/4001/runners":
+                    return {"collection": [{"startNumber": 1, "winOdds": 250}, {"startNumber": 2, "winOdds": 800}]}
+                return {}
+
+            def _fetch_card_pools(self, card_id):
+                return (
+                    {
+                        4: {
+                            "pool_id": 755,
+                            "pool_name": "Toto75",
+                            "jackpot_eur": 55172.53,
+                            "has_jackpot": True,
+                            "percentages": {1: 42.35, 2: 8.15},
+                            "scratched_runners": set(),
+                        }
+                    },
+                    {4: 1004},
+                    {4: 2004},
+                )
+
+            def _fetch_win_distribution(self, race_id, known_win_pool_id=None):
+                return ({1: 35.0, 2: 12.0}, {1: 2.5, 2: 8.0}, 1004, set())
+
+            def _fetch_kaksari_odds(self, kak_pool_id):
+                return {"1-2": 9.4}
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out_json = Path(tmp_dir) / "toto_odds.json"
+            open_json = Path(tmp_dir) / "opening_odds.json"
+            payload = update_live_odds_snapshot(
+                out_json,
+                opening_path=open_json,
+                target_date="2027-01-02",
+                client=_FakeVPoolClient(),
+            )
+            assert payload is not None
+            self.assertEqual(payload["races"]["4"]["runners"]["1"]["v_pct"], 42.35)
+            self.assertEqual(payload["races"]["4"]["runners"]["1"]["toto_pool_pct"], 42.35)
+            self.assertTrue(payload["v_pools"])
+            self.assertEqual(payload["v_pools"][0]["pool_name"], "Toto75")
+
+            w = WeatherInfo("Seinäjoki", 62.7, 22.8, -1.0, 0.0, -1.0, -1.0, 0.0, 2.0, "Pouta", "talvirata", "Talvirata")
+            r = Race(4, "Toto75-1", "15:00", 2100, "auto", 5000, "Seinäjoki", [], toto_pool_name="Toto75", toto_pool_id=755)
+            ha = [HorseAnalysis(4, 1, "Suosikki", "Kuski A", 1, 2100, 0, 30.0, 2.5, 0.8, 38.0, toto_pool_name="Toto75", toto_pool_pct=30.0)]
+            rep = build_daily_report(RaceCard("2027-01-02", "Seinäjoki", "Sj", w, [r]), [RaceAnalysis(r, ha)])
+            html = generate_web_report(rep, Path(tmp_dir) / "v_sync.html").read_text(encoding="utf-8")
+            self.assertIn("syncSnapshotVPools(cached);", html)
+            self.assertIn("runner.v_pct !== null && runner.v_pct !== undefined", html)
+            self.assertIn("updateVGameSystem();", html)
+
 
 if __name__ == "__main__":
     unittest.main()
