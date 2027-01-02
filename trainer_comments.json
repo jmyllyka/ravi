@@ -11033,7 +11033,7 @@
       "program_number": 6,
       "horse": "Comistus",
       "trainer": "Saku Mikkola",
-      "score": 0,
+      "score": 1,
       "summary": "🔥 oli viimeksi todella vakuuttava johtavan rinnalta. Nyt saattaa saada jo kunnioitusta ja on joka tapauksessa ravilla matsissa.",
       "source": "heuristic",
       "evaluated": true,
@@ -11372,10 +11372,10 @@
       "score": 0,
       "summary": "🔥 oli viimeksi todella hyvä kuudennesta ulkoa. Päätöskierros sujui 13,7 ja viimeinen puolikas 11,8.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 2,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2027-01-02",
@@ -11388,10 +11388,10 @@
       "score": 0,
       "summary": "oli viimeksi ok kolmannesta sisältä. Parhaimmillaan riittäisi, mutta huippuvire on ollut hakusessa.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11404,10 +11404,10 @@
       "score": 0,
       "summary": "oli viimeksi ok keulasta. Avaa kovaa ja saattaa juosta tässäkin piikkipaikalla.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11420,10 +11420,10 @@
       "score": 1,
       "summary": "🔥 oli viimeksi asiallinen johtavan takaa. On yksi mahdollisista keulahevosista tässä ja kuuluu peleihin.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 1,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2027-01-02",
@@ -11436,10 +11436,10 @@
       "score": -1,
       "summary": "oli viimeksi nahkea kolmannesta ulkoa. Osaa ailahdella, mutta parhaana päivänään ei olisi täysin mahdoton.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11452,10 +11452,10 @@
       "score": -1,
       "summary": "oli viimeksi nahkea johtavan rinnalta. On pitänyt pienen tauon ja on nyt arvoitus.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 3,
+      "top2_hit": false,
+      "top3_hit": true
     },
     {
       "date": "2027-01-02",
@@ -11468,10 +11468,10 @@
       "score": 0,
       "summary": "oli viimeksi asiallinen neljännestä sisältä. Paikka on hieman ulkona, mutta kaiken onnistuessa kaikki on mahdollista [Tallikommentti] Tapio Perttunen (28.12.) ”Sai seiskaradan, joka on mielestäni tois",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11484,10 +11484,10 @@
       "score": 0,
       "summary": "oli toissakerralla asiallinen kolmannesta sisältä. Paikka vie suurimmat toiveet tällä kertaa.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11500,10 +11500,10 @@
       "score": 0,
       "summary": "oli viimeksi hyvä johtavan rinnalta. Kommentit ovat todella pessimistiset ja tässä tarvittaisiin huippuesitys.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11516,10 +11516,10 @@
       "score": 0,
       "summary": "Matkavauhti määrittelee sijoituksen pitkälti, mutta hevonen on hyvässä kunnossa ja tulee loppua terävästi, kun saa sopivan juoksun.”",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11532,10 +11532,10 @@
       "score": 0,
       "summary": "oli viimeksi ok neljännestä ulkoa. Päätöskierros sujui 13,5.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11548,10 +11548,10 @@
       "score": 0,
       "summary": "oli viimeksi hyvä keulasta. Kilpailee vireessä, mutta toki piippuhyllyltä tehtävä on haastava.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",

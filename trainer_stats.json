@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2027-01-02 16:32:26",
+  "updated_at": "2027-01-02 16:48:29",
   "trainers": {
     "Aada Salo": {
       "trainer": "Aada Salo",
@@ -49,7 +49,7 @@
     },
     "Aleksi Kytölä": {
       "trainer": "Aleksi Kytölä",
-      "total_evaluated": 5,
+      "total_evaluated": 6,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -679,7 +679,7 @@
     },
     "Hannu Korpi": {
       "trainer": "Hannu Korpi",
-      "total_evaluated": 2,
+      "total_evaluated": 5,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -709,7 +709,7 @@
     },
     "Hannu Prokkola": {
       "trainer": "Hannu Prokkola",
-      "total_evaluated": 1,
+      "total_evaluated": 2,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -754,7 +754,7 @@
     },
     "Harri Koivunen": {
       "trainer": "Harri Koivunen",
-      "total_evaluated": 14,
+      "total_evaluated": 15,
       "positive_calls": 3,
       "top2_hits": 2,
       "top3_hits": 2,
@@ -1939,7 +1939,7 @@
     },
     "Marco Hautakoski": {
       "trainer": "Marco Hautakoski",
-      "total_evaluated": 1,
+      "total_evaluated": 2,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -2059,7 +2059,7 @@
     },
     "Markku Nieminen": {
       "trainer": "Markku Nieminen",
-      "total_evaluated": 8,
+      "total_evaluated": 9,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -3170,12 +3170,12 @@
     "Saku Mikkola": {
       "trainer": "Saku Mikkola",
       "total_evaluated": 3,
-      "positive_calls": 0,
-      "top2_hits": 0,
-      "top3_hits": 0,
-      "top2_pct": 0.0,
-      "top3_pct": 0.0,
-      "reliability_multiplier": 0.7,
+      "positive_calls": 1,
+      "top2_hits": 1,
+      "top3_hits": 1,
+      "top2_pct": 100.0,
+      "top3_pct": 100.0,
+      "reliability_multiplier": 1.039,
       "broadcast_multiplier": 1.18,
       "category": "Neutraali",
       "is_reliable": false,
@@ -3454,7 +3454,7 @@
     },
     "Tapio Mäki-Tulokas": {
       "trainer": "Tapio Mäki-Tulokas",
-      "total_evaluated": 7,
+      "total_evaluated": 8,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -3469,7 +3469,7 @@
     },
     "Tapio Perttunen": {
       "trainer": "Tapio Perttunen",
-      "total_evaluated": 16,
+      "total_evaluated": 17,
       "positive_calls": 3,
       "top2_hits": 1,
       "top3_hits": 1,
@@ -3694,7 +3694,7 @@
     },
     "Timo Salmela": {
       "trainer": "Timo Salmela",
-      "total_evaluated": 0,
+      "total_evaluated": 1,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -3844,16 +3844,16 @@
     },
     "Tuomas Pakkanen": {
       "trainer": "Tuomas Pakkanen",
-      "total_evaluated": 2,
-      "positive_calls": 2,
-      "top2_hits": 1,
-      "top3_hits": 1,
-      "top2_pct": 50.0,
-      "top3_pct": 50.0,
-      "reliability_multiplier": 0.901,
+      "total_evaluated": 3,
+      "positive_calls": 3,
+      "top2_hits": 2,
+      "top3_hits": 2,
+      "top2_pct": 66.7,
+      "top3_pct": 66.7,
+      "reliability_multiplier": 1.051,
       "broadcast_multiplier": 1.25,
       "category": "Luotettava",
-      "is_reliable": false,
+      "is_reliable": true,
       "broadcast_positive_calls": 0,
       "broadcast_top3_hits": 0
     },

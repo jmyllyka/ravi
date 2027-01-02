@@ -1,12 +1,12 @@
 {
-  "updated_at": "2027-01-02 16:32:26",
+  "updated_at": "2027-01-02 16:48:29",
   "cards": [
     {
       "date_str": "2027-01-02",
       "track_name": "Seinäjoki",
       "card_id": 443855644,
       "track_condition": "kostea",
-      "updated_at": "2027-01-02 16:32:26",
+      "updated_at": "2027-01-02 16:48:29",
       "races": [
         {
           "race_number": 1,
@@ -1593,7 +1593,41 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 13,
+            "top2_pair": [
+              8,
+              13
+            ],
+            "placements": {
+              "13": 1,
+              "8": 2,
+              "11": 3,
+              "16": 4,
+              "3": 5,
+              "9": 6,
+              "10": 7,
+              "6": 8,
+              "4": 9,
+              "5": 10,
+              "12": 11,
+              "2": 12,
+              "1": 13,
+              "15": 14,
+              "14": 103
+            },
+            "gallops": {
+              "15": true,
+              "7": true,
+              "14": true
+            },
+            "dq_codes": {
+              "7": "hll",
+              "14": "hlo"
+            },
+            "kaksari_payout": 39.71,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 6,
@@ -1919,7 +1953,36 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 1,
+            "top2_pair": [
+              1,
+              2
+            ],
+            "placements": {
+              "1": 1,
+              "2": 2,
+              "10": 3,
+              "12": 4,
+              "9": 5,
+              "8": 6,
+              "4": 7,
+              "11": 8,
+              "5": 9,
+              "7": 10,
+              "6": 111
+            },
+            "gallops": {
+              "3": true,
+              "6": true
+            },
+            "dq_codes": {
+              "3": "k",
+              "6": "hlo"
+            },
+            "kaksari_payout": 64.09,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 7,
@@ -2245,7 +2308,33 @@
               "factor_scores": {}
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 1,
+            "top2_pair": [
+              1,
+              5
+            ],
+            "placements": {
+              "1": 1,
+              "5": 2,
+              "4": 3,
+              "3": 4,
+              "7": 5,
+              "11": 6,
+              "10": 7,
+              "8": 8,
+              "2": 9,
+              "9": 10
+            },
+            "gallops": {
+              "6": true
+            },
+            "dq_codes": {
+              "6": "hpl"
+            },
+            "kaksari_payout": 18.1,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 8,
@@ -2660,7 +2749,41 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 6,
+            "top2_pair": [
+              1,
+              6
+            ],
+            "placements": {
+              "6": 1,
+              "1": 2,
+              "16": 3,
+              "10": 4,
+              "2": 5,
+              "14": 6,
+              "8": 7,
+              "15": 8,
+              "7": 9,
+              "4": 10,
+              "13": 11
+            },
+            "gallops": {
+              "13": true,
+              "3": true,
+              "5": true,
+              "9": true,
+              "11": true
+            },
+            "dq_codes": {
+              "3": "hpl",
+              "5": "hpl",
+              "9": "hpl",
+              "11": "hll"
+            },
+            "kaksari_payout": 24.08,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 9,
@@ -2690,14 +2813,30 @@
               "prob_pct": 11.4,
               "odds_limit": 8.76,
               "market_odds": 12.56,
-              "ev": 1.434
+              "ev": 1.434,
+              "stake_units": 1.0,
+              "payout": 33.17,
+              "top2_pair": [
+                1,
+                9
+              ],
+              "hit": false,
+              "return_units": 0.0
             },
             {
               "pair": "1-2",
               "prob_pct": 17.4,
               "odds_limit": 5.76,
               "market_odds": 7.13,
-              "ev": 1.238
+              "ev": 1.238,
+              "stake_units": 1.0,
+              "payout": 33.17,
+              "top2_pair": [
+                1,
+                9
+              ],
+              "hit": false,
+              "return_units": 0.0
             }
           ],
           "runners": [
@@ -2988,7 +3127,36 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 1,
+            "top2_pair": [
+              1,
+              9
+            ],
+            "placements": {
+              "1": 1,
+              "9": 2,
+              "10": 3,
+              "6": 4,
+              "11": 5,
+              "8": 6,
+              "7": 7,
+              "5": 8
+            },
+            "gallops": {
+              "10": true,
+              "2": true,
+              "3": true,
+              "4": true
+            },
+            "dq_codes": {
+              "2": "hpl",
+              "3": "hpl",
+              "4": "hpl"
+            },
+            "kaksari_payout": 33.17,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 10,
@@ -2996,8 +3164,8 @@
           "start_time": "16:32",
           "distance_m": 2100,
           "start_method": "auto",
-          "race_status": "OPEN",
-          "prediction_locked": false,
+          "race_status": "OFFICIAL",
+          "prediction_locked": true,
           "predicted_at": "2027-01-02 16:32:26",
           "is_novice": false,
           "kaksari_tier_key": "strong",
@@ -3012,7 +3180,15 @@
               "prob_pct": 13.4,
               "odds_limit": 7.46,
               "market_odds": 10.0,
-              "ev": 1.341
+              "ev": 1.341,
+              "stake_units": 1.0,
+              "payout": 7.2,
+              "top2_pair": [
+                1,
+                4
+              ],
+              "hit": false,
+              "return_units": 0.0
             }
           ],
           "runners": [
@@ -3324,7 +3500,22 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 4,
+            "top2_pair": [
+              1,
+              4
+            ],
+            "placements": {
+              "4": 1,
+              "1": 2,
+              "6": 3
+            },
+            "gallops": {},
+            "dq_codes": {},
+            "kaksari_payout": 7.2,
+            "hippos_enriched": false
+          }
         }
       ]
     },
@@ -13294,8 +13485,8 @@
           "start_time": "20:45",
           "distance_m": 1609,
           "start_method": "auto",
-          "race_status": "OPEN",
-          "prediction_locked": false,
+          "race_status": "OFFICIAL",
+          "prediction_locked": true,
           "predicted_at": "2026-12-28 20:47:12",
           "is_novice": false,
           "kaksari_tier_key": "neutral",
@@ -13769,7 +13960,15 @@
               "prob_pct": 8.2,
               "odds_limit": 12.24,
               "market_odds": 22.17,
-              "ev": 1.811
+              "ev": 1.811,
+              "stake_units": 1.0,
+              "payout": 2.75,
+              "top2_pair": [
+                1,
+                8
+              ],
+              "hit": false,
+              "return_units": 0.0
             }
           ],
           "runners": [
@@ -13932,14 +14131,30 @@
               "prob_pct": 6.0,
               "odds_limit": 16.57,
               "market_odds": 32.67,
-              "ev": 1.971
+              "ev": 1.971,
+              "stake_units": 1.0,
+              "payout": 20.0,
+              "top2_pair": [
+                4,
+                7
+              ],
+              "hit": false,
+              "return_units": 0.0
             },
             {
               "pair": "2-5",
               "prob_pct": 6.4,
               "odds_limit": 15.75,
               "market_odds": 27.95,
-              "ev": 1.775
+              "ev": 1.775,
+              "stake_units": 1.0,
+              "payout": 20.0,
+              "top2_pair": [
+                4,
+                7
+              ],
+              "hit": false,
+              "return_units": 0.0
             }
           ],
           "runners": [
@@ -14104,14 +14319,30 @@
               "prob_pct": 7.6,
               "odds_limit": 13.18,
               "market_odds": 41.39,
-              "ev": 3.14
+              "ev": 3.14,
+              "stake_units": 1.0,
+              "payout": 3.11,
+              "top2_pair": [
+                5,
+                7
+              ],
+              "hit": false,
+              "return_units": 0.0
             },
             {
               "pair": "5-6",
               "prob_pct": 8.2,
               "odds_limit": 12.17,
               "market_odds": 28.18,
-              "ev": 2.315
+              "ev": 2.315,
+              "stake_units": 1.0,
+              "payout": 3.11,
+              "top2_pair": [
+                5,
+                7
+              ],
+              "hit": false,
+              "return_units": 0.0
             }
           ],
           "runners": [
@@ -14293,21 +14524,45 @@
               "prob_pct": 5.3,
               "odds_limit": 19.0,
               "market_odds": 113.25,
-              "ev": 5.962
+              "ev": 5.962,
+              "stake_units": 1.0,
+              "payout": 19.91,
+              "top2_pair": [
+                6,
+                7
+              ],
+              "hit": false,
+              "return_units": 0.0
             },
             {
               "pair": "4-6",
               "prob_pct": 5.7,
               "odds_limit": 17.52,
               "market_odds": 61.28,
-              "ev": 3.498
+              "ev": 3.498,
+              "stake_units": 1.0,
+              "payout": 19.91,
+              "top2_pair": [
+                6,
+                7
+              ],
+              "hit": false,
+              "return_units": 0.0
             },
             {
               "pair": "1-4",
               "prob_pct": 5.2,
               "odds_limit": 19.29,
               "market_odds": 61.32,
-              "ev": 3.179
+              "ev": 3.179,
+              "stake_units": 1.0,
+              "payout": 19.91,
+              "top2_pair": [
+                6,
+                7
+              ],
+              "hit": false,
+              "return_units": 0.0
             }
           ],
           "runners": [
@@ -14637,7 +14892,15 @@
               "prob_pct": 5.4,
               "odds_limit": 18.65,
               "market_odds": 66.87,
-              "ev": 3.586
+              "ev": 3.586,
+              "stake_units": 1.0,
+              "payout": 6.29,
+              "top2_pair": [
+                2,
+                8
+              ],
+              "hit": false,
+              "return_units": 0.0
             }
           ],
           "runners": [
@@ -14835,7 +15098,15 @@
               "prob_pct": 5.9,
               "odds_limit": 17.04,
               "market_odds": 32.19,
-              "ev": 1.89
+              "ev": 1.89,
+              "stake_units": 1.0,
+              "payout": 3.57,
+              "top2_pair": [
+                5,
+                7
+              ],
+              "hit": false,
+              "return_units": 0.0
             }
           ],
           "runners": [
@@ -15017,21 +15288,45 @@
               "prob_pct": 7.4,
               "odds_limit": 13.57,
               "market_odds": 57.25,
-              "ev": 4.218
+              "ev": 4.218,
+              "stake_units": 1.0,
+              "payout": 2.78,
+              "top2_pair": [
+                4,
+                9
+              ],
+              "hit": false,
+              "return_units": 0.0
             },
             {
               "pair": "1-4",
               "prob_pct": 6.6,
               "odds_limit": 15.13,
               "market_odds": 52.4,
-              "ev": 3.464
+              "ev": 3.464,
+              "stake_units": 1.0,
+              "payout": 2.78,
+              "top2_pair": [
+                4,
+                9
+              ],
+              "hit": false,
+              "return_units": 0.0
             },
             {
               "pair": "2-4",
               "prob_pct": 8.9,
               "odds_limit": 11.23,
               "market_odds": 32.89,
-              "ev": 2.928
+              "ev": 2.928,
+              "stake_units": 1.0,
+              "payout": 2.78,
+              "top2_pair": [
+                4,
+                9
+              ],
+              "hit": false,
+              "return_units": 0.0
             }
           ],
           "runners": [

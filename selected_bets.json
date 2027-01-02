@@ -207,6 +207,72 @@
           "return_eur": 0.0,
           "net_eur": -10.0
         }
+      },
+      {
+        "key": "2027-01-02_Seinäjoki_L9_1-2",
+        "race_number": 9,
+        "pair": "1-2",
+        "odds": 7.13,
+        "stake": 10.0,
+        "stake_units": 1.0,
+        "custom_stake": false,
+        "tier": "strong",
+        "official": true,
+        "saved_at": "2027-01-02 16:32:26",
+        "outcome": {
+          "top2_pair": [
+            1,
+            9
+          ],
+          "kaksari_payout": 33.17,
+          "won": false,
+          "return_eur": 0.0,
+          "net_eur": -10.0
+        }
+      },
+      {
+        "key": "2027-01-02_Seinäjoki_L9_1-5",
+        "race_number": 9,
+        "pair": "1-5",
+        "odds": 12.56,
+        "stake": 10.0,
+        "stake_units": 1.0,
+        "custom_stake": false,
+        "tier": "strong",
+        "official": true,
+        "saved_at": "2027-01-02 16:32:26",
+        "outcome": {
+          "top2_pair": [
+            1,
+            9
+          ],
+          "kaksari_payout": 33.17,
+          "won": false,
+          "return_eur": 0.0,
+          "net_eur": -10.0
+        }
+      },
+      {
+        "key": "2027-01-02_Seinäjoki_L10_4-10",
+        "race_number": 10,
+        "pair": "4-10",
+        "odds": 10.0,
+        "stake": 10.0,
+        "stake_units": 1.0,
+        "custom_stake": false,
+        "tier": "strong",
+        "official": true,
+        "saved_at": "2027-01-02 16:32:26",
+        "outcome": {
+          "top2_pair": [
+            1,
+            4
+          ],
+          "kaksari_payout": 7.2,
+          "won": false,
+          "return_eur": 0.0,
+          "net_eur": -10.0
+        }
       }
     ]
   }
