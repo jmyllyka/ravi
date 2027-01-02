@@ -1,4 +1,33 @@
 {
+  "2026-12-28": {
+    "track_name": "Metsämäki",
+    "card_id": 443846278,
+    "updated_at": "2026-12-28 20:47:12",
+    "bets": [
+      {
+        "key": "2026-12-28_Metsämäki_L3_2-9",
+        "race_number": 3,
+        "pair": "2-9",
+        "odds": 20.23,
+        "stake": 10.0,
+        "stake_units": 1.0,
+        "custom_stake": false,
+        "tier": "strong",
+        "official": true,
+        "saved_at": "2026-12-28 20:47:12",
+        "outcome": {
+          "top2_pair": [
+            3,
+            7
+          ],
+          "kaksari_payout": 11.29,
+          "won": false,
+          "return_eur": 0.0,
+          "net_eur": -10.0
+        }
+      }
+    ]
+  },
   "2026-12-29": {
     "track_name": "Kuopio",
     "card_id": 443846285,
@@ -123,6 +152,57 @@
             8
           ],
           "kaksari_payout": 12.51,
+          "won": false,
+          "return_eur": 0.0,
+          "net_eur": -10.0
+        }
+      }
+    ]
+  },
+  "2027-01-02": {
+    "track_name": "Seinäjoki",
+    "card_id": 443855644,
+    "updated_at": "2027-01-02 14:41:02",
+    "bets": [
+      {
+        "key": "2027-01-02_Seinäjoki_L1_3-4",
+        "race_number": 1,
+        "pair": "3-4",
+        "odds": 21.47,
+        "stake": 2.0,
+        "stake_units": 1.0,
+        "custom_stake": false,
+        "tier": "neutral",
+        "official": true,
+        "saved_at": "2027-01-02 14:41:02",
+        "outcome": {
+          "top2_pair": [
+            4,
+            6
+          ],
+          "kaksari_payout": 4.79,
+          "won": false,
+          "return_eur": 0.0,
+          "net_eur": -2.0
+        }
+      },
+      {
+        "key": "2027-01-02_Seinäjoki_L3_4-5",
+        "race_number": 3,
+        "pair": "4-5",
+        "odds": 13.07,
+        "stake": 10.0,
+        "stake_units": 1.0,
+        "custom_stake": false,
+        "tier": "strong",
+        "official": true,
+        "saved_at": "2027-01-02 14:41:02",
+        "outcome": {
+          "top2_pair": [
+            3,
+            7
+          ],
+          "kaksari_payout": 6.02,
           "won": false,
           "return_eur": 0.0,
           "net_eur": -10.0

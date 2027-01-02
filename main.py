@@ -670,6 +670,20 @@ def settle_selected_bets_outcomes(
         except Exception:
             pass
 
+    arch_dir = (history_path.parent if history_path else selected_bets_path.parent) / "race_archive"
+    if arch_dir.is_dir():
+        for arch_file in arch_dir.glob("*.json"):
+            try:
+                a_raw = json.loads(arch_file.read_text(encoding="utf-8"))
+                a_date = str(a_raw.get("date_str") or "")
+                for r in a_raw.get("races", []) or []:
+                    out = r.get("outcome")
+                    rn = int(r.get("race_number") or 0)
+                    if a_date and rn > 0 and (a_date, rn) not in hist_outcomes and isinstance(out, dict) and out.get("top2_pair"):
+                        hist_outcomes[(a_date, rn)] = out
+            except Exception:
+                pass
+
     today_str = datetime.now().strftime("%Y-%m-%d")
     updated_count = 0
     card_races_cache: Dict[str, Dict[int, Dict[str, Any]]] = {}
