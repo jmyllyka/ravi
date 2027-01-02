@@ -7,17 +7,17 @@
     "track_name": "Seinäjoki",
     "latitude": 62.7717,
     "longitude": 22.8456,
-    "temp_c": 1.0,
+    "temp_c": 1.1,
     "precipitation_24h_mm": 2.5,
     "temp_24h_avg_c": 0.8,
-    "forecast_temp_c": 1.0,
+    "forecast_temp_c": 1.1,
     "forecast_precip_mm": 0.0,
     "wind_ms": 2.9,
     "condition_label": "Pilvistä",
     "track_condition": "kostea",
-    "summary": "Pilvistä, 1.0 °C (24h ka 0.8 °C), 24h sade 2.5 mm, tuuli 2.9 m/s → Rata: kostea"
+    "summary": "Pilvistä, 1.1 °C (24h ka 0.8 °C), 24h sade 2.5 mm, tuuli 2.9 m/s → Rata: kostea"
   },
-  "updated_at": "2027-01-02 17:24:49",
+  "updated_at": "2027-01-02 17:49:58",
   "races": [
     {
       "race_number": 1,
