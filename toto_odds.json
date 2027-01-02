@@ -2,9 +2,9 @@
   "date_str": "2027-01-02",
   "track_name": "Seinäjoki",
   "card_id": 443855644,
-  "updated_at": "2027-01-02 16:32:29",
-  "updated_iso": "2027-01-02T16:32:29.554469+02:00",
-  "updated_epoch_ms": 1798900349554,
+  "updated_at": "2027-01-02 16:46:55",
+  "updated_iso": "2027-01-02T16:46:55.037970+02:00",
+  "updated_epoch_ms": 1798901215037,
   "v_pools": [
     {
       "pool_id": 228834787,
@@ -71,6 +71,7 @@
       "toto_jackpot_eur": 0.0,
       "has_jackpot": false,
       "race_status": "OFFICIAL",
+      "start_time": "13:07",
       "start_timestamp_ms": 1798888020000,
       "runners": {
         "1": {
@@ -229,6 +230,7 @@
       "toto_jackpot_eur": 0.0,
       "has_jackpot": false,
       "race_status": "OFFICIAL",
+      "start_time": "13:29",
       "start_timestamp_ms": 1798889340000,
       "runners": {
         "1": {
@@ -376,6 +378,7 @@
       "toto_jackpot_eur": 0.0,
       "has_jackpot": false,
       "race_status": "OFFICIAL",
+      "start_time": "13:51",
       "start_timestamp_ms": 1798890660000,
       "runners": {
         "1": {
@@ -512,6 +515,7 @@
       "toto_jackpot_eur": 55172.53,
       "has_jackpot": true,
       "race_status": "OFFICIAL",
+      "start_time": "14:20",
       "start_timestamp_ms": 1798892400000,
       "runners": {
         "1": {
@@ -692,6 +696,7 @@
       "toto_jackpot_eur": 55172.53,
       "has_jackpot": true,
       "race_status": "OFFICIAL",
+      "start_time": "14:42",
       "start_timestamp_ms": 1798893720000,
       "runners": {
         "1": {
@@ -916,6 +921,7 @@
       "toto_jackpot_eur": 55172.53,
       "has_jackpot": true,
       "race_status": "OFFICIAL",
+      "start_time": "15:04",
       "start_timestamp_ms": 1798895040000,
       "runners": {
         "1": {
@@ -1096,6 +1102,7 @@
       "toto_jackpot_eur": 55172.53,
       "has_jackpot": true,
       "race_status": "OFFICIAL",
+      "start_time": "15:30",
       "start_timestamp_ms": 1798896600000,
       "runners": {
         "1": {
@@ -1225,9 +1232,9 @@
           "opening_win_odds": null,
           "odds_drop_pct": null,
           "is_odds_dropping": false,
-          "toto_pool_name": null,
-          "toto_pool_pct": null,
-          "v_pct": null,
+          "toto_pool_name": "Toto75",
+          "toto_pool_pct": 0.0,
+          "v_pct": 0.0,
           "scratched": true
         }
       },
@@ -1276,6 +1283,7 @@
       "toto_jackpot_eur": 55172.53,
       "has_jackpot": true,
       "race_status": "OFFICIAL",
+      "start_time": "15:52",
       "start_timestamp_ms": 1798897920000,
       "runners": {
         "1": {
@@ -1405,9 +1413,9 @@
           "opening_win_odds": null,
           "odds_drop_pct": null,
           "is_odds_dropping": false,
-          "toto_pool_name": null,
-          "toto_pool_pct": null,
-          "v_pct": null,
+          "toto_pool_name": "Toto75",
+          "toto_pool_pct": 0.0,
+          "v_pct": 0.0,
           "scratched": true
         },
         "13": {
@@ -1500,6 +1508,7 @@
       "toto_jackpot_eur": 55172.53,
       "has_jackpot": true,
       "race_status": "OFFICIAL",
+      "start_time": "16:12",
       "start_timestamp_ms": 1798899120000,
       "runners": {
         "1": {
@@ -1624,7 +1633,19 @@
           "scratched": false
         }
       },
-      "outcome": null
+      "outcome": {
+        "winner": 1,
+        "top2_pair": [
+          1,
+          9
+        ],
+        "placements": {
+          "1": 1,
+          "9": 2,
+          "10": 3
+        },
+        "kaksari_payout": 33.17
+      }
     },
     "10": {
       "race_id": 3477791448,
@@ -1656,7 +1677,8 @@
       "toto_pool_id": 228834787,
       "toto_jackpot_eur": 55172.53,
       "has_jackpot": true,
-      "race_status": "OPEN",
+      "race_status": "OFFICIAL",
+      "start_time": "16:32",
       "start_timestamp_ms": 1798900320000,
       "runners": {
         "1": {
@@ -1792,7 +1814,19 @@
           "scratched": false
         }
       },
-      "outcome": null
+      "outcome": {
+        "winner": 4,
+        "top2_pair": [
+          1,
+          4
+        ],
+        "placements": {
+          "4": 1,
+          "1": 2,
+          "6": 3
+        },
+        "kaksari_payout": 7.2
+      }
     }
   }
 }
