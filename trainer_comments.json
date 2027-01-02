@@ -11596,10 +11596,10 @@
       "score": 0,
       "summary": "Kylmäveristen kovimmassa lähdössä mikkeliläinen Kiikun Leevi hakee jo toista voittoa marraskuulle, vaikka kuukausi on vasta aluillaan.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     }
   ]
 }
