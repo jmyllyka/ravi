@@ -2399,15 +2399,22 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           const resp = await fetch(u, {{ cache: "no-store" }});
           if (!resp.ok) continue;
           const doc = await resp.json();
-          const dateStr = String(RAVI_CONFIG.date_str || "");
-          const dayObj = doc && doc[dateStr];
-          if (dayObj && Array.isArray(dayObj.bets)) {{
+          if (doc && typeof doc === "object") {{
             const betsMap = loadPlayedBetsMap();
             let changed = false;
-            for (const b of dayObj.bets) {{
-              if (b && b.key && !betsMap[b.key]) {{
-                betsMap[b.key] = Object.assign({{ date: dateStr, track: dayObj.track_name || RAVI_CONFIG.track_name, checked: true }}, b);
-                changed = true;
+            for (const [dKey, dayObj] of Object.entries(doc)) {{
+              if (!dayObj || !Array.isArray(dayObj.bets)) continue;
+              for (const b of dayObj.bets) {{
+                if (b && b.key && !betsMap[b.key]) {{
+                  betsMap[b.key] = Object.assign({{ date: dKey, track: dayObj.track_name || RAVI_CONFIG.track_name, checked: true }}, b);
+                  changed = true;
+                }}
+                if (b && b.outcome && Array.isArray(b.outcome.top2_pair) && b.race_number) {{
+                  const rk = `${{dKey}}_${{dayObj.track_name || b.track || RAVI_CONFIG.track_name}}_L${{b.race_number}}`;
+                  if (!runtimeSettledOutcomes[rk]) {{
+                    runtimeSettledOutcomes[rk] = b.outcome;
+                  }}
+                }}
               }}
             }}
             if (changed) savePlayedBetsMap(betsMap);

@@ -1,12 +1,12 @@
 {
-  "updated_at": "2027-01-02 10:22:34",
+  "updated_at": "2027-01-02 12:32:41",
   "cards": [
     {
       "date_str": "2027-01-02",
       "track_name": "Seinäjoki",
       "card_id": 443855644,
       "track_condition": "kostea",
-      "updated_at": "2027-01-02 10:22:34",
+      "updated_at": "2027-01-02 12:32:41",
       "races": [
         {
           "race_number": 1,
@@ -16,7 +16,7 @@
           "start_method": "auto",
           "race_status": "OPEN",
           "prediction_locked": false,
-          "predicted_at": "2027-01-02 10:22:34",
+          "predicted_at": "2027-01-02 12:32:41",
           "is_novice": false,
           "kaksari_tier_key": "neutral",
           "toto_pool_name": null,
@@ -29,8 +29,8 @@
               "pair": "3-4",
               "prob_pct": 11.8,
               "odds_limit": 8.45,
-              "market_odds": 16.86,
-              "ev": 1.995
+              "market_odds": 19.85,
+              "ev": 2.349
             }
           ],
           "runners": [
@@ -39,10 +39,10 @@
               "horse_name": "Global Ginger (SE)",
               "driver_name": "Ville Pohjola",
               "forecast_pct": 6.7,
-              "betting_share_pct": 7.02,
+              "betting_share_pct": 4.68,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 12.39,
+              "win_odds": 18.57,
               "opening_win_odds": 6.96,
               "scratched": false,
               "is_upset": false,
@@ -62,10 +62,10 @@
               "horse_name": "Henessi Love* (SE)",
               "driver_name": "Niko Jokela",
               "forecast_pct": 7.2,
-              "betting_share_pct": 11.4,
+              "betting_share_pct": 9.76,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 7.62,
+              "win_odds": 8.91,
               "opening_win_odds": 1.39,
               "scratched": false,
               "is_upset": false,
@@ -87,10 +87,10 @@
               "horse_name": "Xanto Kenwood",
               "driver_name": "Mauno Laurila",
               "forecast_pct": 12.0,
-              "betting_share_pct": 2.63,
+              "betting_share_pct": 3.9,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 33.06,
+              "win_odds": 22.29,
               "opening_win_odds": 44.8,
               "scratched": false,
               "is_upset": false,
@@ -112,10 +112,10 @@
               "horse_name": "Catara Update",
               "driver_name": "Hannu Hietanen",
               "forecast_pct": 36.4,
-              "betting_share_pct": 26.32,
+              "betting_share_pct": 27.32,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 3.3,
+              "win_odds": 3.18,
               "opening_win_odds": 8.7,
               "scratched": false,
               "is_upset": false,
@@ -154,10 +154,10 @@
               "horse_name": "Amazing Secret (NO)",
               "driver_name": "Tommi Kylliäinen",
               "forecast_pct": 10.2,
-              "betting_share_pct": 17.54,
+              "betting_share_pct": 20.39,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 4.95,
+              "win_odds": 4.26,
               "opening_win_odds": 7.83,
               "scratched": false,
               "is_upset": false,
@@ -177,10 +177,10 @@
               "horse_name": "Moonlight Dancer",
               "driver_name": "Tino Keväänranta",
               "forecast_pct": 2.4,
-              "betting_share_pct": 7.89,
+              "betting_share_pct": 7.81,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 11.02,
+              "win_odds": 11.14,
               "opening_win_odds": 6.96,
               "scratched": false,
               "is_upset": false,
@@ -200,10 +200,10 @@
               "horse_name": "Mandis Express* (SE)",
               "driver_name": "Jesper Östman",
               "forecast_pct": 6.6,
-              "betting_share_pct": 2.63,
+              "betting_share_pct": 4.29,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 33.06,
+              "win_odds": 20.26,
               "opening_win_odds": 29.87,
               "scratched": false,
               "is_upset": false,
@@ -223,10 +223,10 @@
               "horse_name": "Campi Flegrei",
               "driver_name": "Ville Koivisto",
               "forecast_pct": 3.0,
-              "betting_share_pct": 1.75,
+              "betting_share_pct": 3.51,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 49.59,
+              "win_odds": 24.76,
               "opening_win_odds": 44.8,
               "scratched": false,
               "is_upset": false,
@@ -246,10 +246,10 @@
               "horse_name": "Gambler Evo",
               "driver_name": "Veera Vekola",
               "forecast_pct": 15.5,
-              "betting_share_pct": 22.81,
+              "betting_share_pct": 18.34,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 3.81,
+              "win_odds": 4.74,
               "opening_win_odds": 6.96,
               "scratched": false,
               "is_upset": false,
@@ -275,7 +275,7 @@
           "start_method": "auto",
           "race_status": "OPEN",
           "prediction_locked": false,
-          "predicted_at": "2027-01-02 10:22:34",
+          "predicted_at": "2027-01-02 12:32:41",
           "is_novice": false,
           "kaksari_tier_key": "skip",
           "toto_pool_name": null,
@@ -290,10 +290,10 @@
               "horse_name": "Rosee",
               "driver_name": "Terho Rautiainen",
               "forecast_pct": 17.3,
-              "betting_share_pct": 9.04,
+              "betting_share_pct": 7.37,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 9.62,
+              "win_odds": 11.8,
               "opening_win_odds": 1.74,
               "scratched": false,
               "is_upset": false,
@@ -314,10 +314,10 @@
               "horse_name": "Kuiskutteli",
               "driver_name": "Jani Hartikainen",
               "forecast_pct": 23.1,
-              "betting_share_pct": 4.52,
+              "betting_share_pct": 5.4,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 19.24,
+              "win_odds": 16.1,
               "opening_win_odds": 15.66,
               "scratched": false,
               "is_upset": false,
@@ -339,10 +339,10 @@
               "horse_name": "Ketkula",
               "driver_name": "Hannu Hietanen",
               "forecast_pct": 6.3,
-              "betting_share_pct": 5.65,
+              "betting_share_pct": 5.4,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 15.39,
+              "win_odds": 16.1,
               "opening_win_odds": 15.22,
               "scratched": false,
               "is_upset": false,
@@ -364,10 +364,10 @@
               "horse_name": "Leyla",
               "driver_name": "Tino Keväänranta",
               "forecast_pct": 5.1,
-              "betting_share_pct": 5.65,
+              "betting_share_pct": 5.4,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 15.39,
+              "win_odds": 16.1,
               "opening_win_odds": 8.7,
               "scratched": false,
               "is_upset": false,
@@ -390,10 +390,10 @@
               "horse_name": "Pirtin Hurja",
               "driver_name": "Ville Pohjola",
               "forecast_pct": 19.5,
-              "betting_share_pct": 7.91,
+              "betting_share_pct": 9.82,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 10.99,
+              "win_odds": 8.85,
               "opening_win_odds": 2.9,
               "scratched": false,
               "is_upset": false,
@@ -415,10 +415,10 @@
               "horse_name": "Pedaali",
               "driver_name": "Juha Länsimäki",
               "forecast_pct": 6.1,
-              "betting_share_pct": 10.17,
+              "betting_share_pct": 6.88,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 8.55,
+              "win_odds": 12.65,
               "opening_win_odds": 8.7,
               "scratched": false,
               "is_upset": false,
@@ -454,10 +454,10 @@
               "horse_name": "Vettel",
               "driver_name": "Kim Åkerlund",
               "forecast_pct": 4.4,
-              "betting_share_pct": 2.8,
+              "betting_share_pct": 7.6,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 31.03,
+              "win_odds": 11.44,
               "opening_win_odds": 14.79,
               "scratched": false,
               "is_upset": false,
@@ -477,10 +477,10 @@
               "horse_name": "Coree",
               "driver_name": "Jarmo Saarela",
               "forecast_pct": 18.2,
-              "betting_share_pct": 54.25,
+              "betting_share_pct": 52.12,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 1.6,
+              "win_odds": 1.66,
               "opening_win_odds": 1.61,
               "scratched": false,
               "is_upset": false,
@@ -508,7 +508,7 @@
           "start_method": "auto",
           "race_status": "OPEN",
           "prediction_locked": false,
-          "predicted_at": "2027-01-02 10:22:34",
+          "predicted_at": "2027-01-02 12:32:41",
           "is_novice": false,
           "kaksari_tier_key": "strong",
           "toto_pool_name": null,
@@ -518,18 +518,18 @@
           "kaksari_pool_id": 228834773,
           "kaksari_picks": [
             {
-              "pair": "3-5",
-              "prob_pct": 14.8,
-              "odds_limit": 6.76,
-              "market_odds": 15.08,
-              "ev": 2.232
-            },
-            {
               "pair": "4-5",
               "prob_pct": 12.7,
               "odds_limit": 7.88,
-              "market_odds": 16.03,
-              "ev": 2.035
+              "market_odds": 13.62,
+              "ev": 1.729
+            },
+            {
+              "pair": "3-5",
+              "prob_pct": 14.8,
+              "odds_limit": 6.76,
+              "market_odds": 8.35,
+              "ev": 1.236
             }
           ],
           "runners": [
@@ -538,10 +538,10 @@
               "horse_name": "Mondriaan Boko (SE)",
               "driver_name": "Ari Moilanen",
               "forecast_pct": 10.9,
-              "betting_share_pct": 3.15,
+              "betting_share_pct": 4.33,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 27.6,
+              "win_odds": 20.11,
               "opening_win_odds": 67.27,
               "scratched": false,
               "is_upset": false,
@@ -563,10 +563,10 @@
               "horse_name": "Al's Starlicious (SE)",
               "driver_name": "Jarmo Saarela",
               "forecast_pct": 6.0,
-              "betting_share_pct": 0.45,
+              "betting_share_pct": 0.68,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 193.25,
+              "win_odds": 127.36,
               "opening_win_odds": 26.45,
               "scratched": false,
               "is_upset": false,
@@ -588,10 +588,10 @@
               "horse_name": "Madrero",
               "driver_name": "Hannu Torvinen",
               "forecast_pct": 18.3,
-              "betting_share_pct": 4.35,
+              "betting_share_pct": 17.99,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 19.99,
+              "win_odds": 4.83,
               "opening_win_odds": 6.61,
               "scratched": false,
               "is_upset": false,
@@ -613,10 +613,10 @@
               "horse_name": "Stonecapes Yoda",
               "driver_name": "Tommi Kylliäinen",
               "forecast_pct": 15.9,
-              "betting_share_pct": 3.75,
+              "betting_share_pct": 3.76,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 23.19,
+              "win_odds": 23.15,
               "opening_win_odds": 6.61,
               "scratched": false,
               "is_upset": false,
@@ -638,10 +638,10 @@
               "horse_name": "Royal Luca",
               "driver_name": "Olli Koivunen",
               "forecast_pct": 30.4,
-              "betting_share_pct": 20.41,
+              "betting_share_pct": 17.87,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 4.26,
+              "win_odds": 4.86,
               "opening_win_odds": 8.81,
               "scratched": false,
               "is_upset": false,
@@ -663,10 +663,10 @@
               "horse_name": "Dont Touch Me (IT)",
               "driver_name": "Antti Ala-Rantala",
               "forecast_pct": 4.9,
-              "betting_share_pct": 1.05,
+              "betting_share_pct": 1.37,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 82.82,
+              "win_odds": 63.68,
               "opening_win_odds": 26.45,
               "scratched": false,
               "is_upset": false,
@@ -686,10 +686,10 @@
               "horse_name": "Callela Callmeboss",
               "driver_name": "Jukka Torvinen",
               "forecast_pct": 11.4,
-              "betting_share_pct": 66.24,
+              "betting_share_pct": 53.21,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 1.31,
+              "win_odds": 1.63,
               "opening_win_odds": 1.51,
               "scratched": false,
               "is_upset": false,
@@ -711,10 +711,10 @@
               "horse_name": "Hades (SE)",
               "driver_name": "Henri Bollström",
               "forecast_pct": 2.2,
-              "betting_share_pct": 0.6,
+              "betting_share_pct": 0.8,
               "toto_pool_name": null,
               "toto_pool_pct": null,
-              "win_odds": 144.94,
+              "win_odds": 109.17,
               "opening_win_odds": 143.85,
               "scratched": false,
               "is_upset": false,
@@ -740,7 +740,7 @@
           "start_method": "auto",
           "race_status": "OPEN",
           "prediction_locked": false,
-          "predicted_at": "2027-01-02 10:22:34",
+          "predicted_at": "2027-01-02 12:32:41",
           "is_novice": false,
           "kaksari_tier_key": "strong",
           "toto_pool_name": "Toto75",
@@ -757,10 +757,10 @@
               "horse_name": "Mr Reddington",
               "driver_name": "Juha-Pekka Ahonen",
               "forecast_pct": 3.8,
-              "betting_share_pct": 1.55,
+              "betting_share_pct": 1.98,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.22,
-              "win_odds": 56.04,
+              "toto_pool_pct": 0.19,
+              "win_odds": 43.95,
               "opening_win_odds": 55.75,
               "scratched": false,
               "is_upset": false,
@@ -783,10 +783,10 @@
               "horse_name": "Cool Flame",
               "driver_name": "Tino Keväänranta",
               "forecast_pct": 3.6,
-              "betting_share_pct": 2.07,
+              "betting_share_pct": 1.32,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.42,
-              "win_odds": 42.03,
+              "toto_pool_pct": 0.55,
+              "win_odds": 65.93,
               "opening_win_odds": 9.57,
               "scratched": false,
               "is_upset": false,
@@ -809,10 +809,10 @@
               "horse_name": "Marschall Match",
               "driver_name": "Hannu Hietanen",
               "forecast_pct": 1.7,
-              "betting_share_pct": 1.03,
+              "betting_share_pct": 0.44,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.52,
-              "win_odds": 84.06,
+              "toto_pool_pct": 0.39,
+              "win_odds": 197.81,
               "opening_win_odds": 83.62,
               "scratched": false,
               "is_upset": false,
@@ -835,10 +835,10 @@
               "horse_name": "Halley Wania",
               "driver_name": "Hannu Torvinen",
               "forecast_pct": 47.8,
-              "betting_share_pct": 68.95,
+              "betting_share_pct": 76.25,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 85.6,
-              "win_odds": 1.26,
+              "toto_pool_pct": 85.59,
+              "win_odds": 1.14,
               "opening_win_odds": 2.39,
               "scratched": false,
               "is_upset": false,
@@ -863,10 +863,10 @@
               "horse_name": "Global Dash (SE)",
               "driver_name": "Antti Ala-Rantala",
               "forecast_pct": 4.9,
-              "betting_share_pct": 1.55,
+              "betting_share_pct": 0.88,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.29,
-              "win_odds": 56.04,
+              "toto_pool_pct": 0.27,
+              "win_odds": 98.9,
               "opening_win_odds": 9.57,
               "scratched": false,
               "is_upset": false,
@@ -887,10 +887,10 @@
               "horse_name": "Piccadilly (SE)",
               "driver_name": "Jarmo Saarela",
               "forecast_pct": 2.2,
-              "betting_share_pct": 2.07,
+              "betting_share_pct": 1.1,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.11,
-              "win_odds": 42.03,
+              "toto_pool_pct": 0.08,
+              "win_odds": 79.12,
               "opening_win_odds": 9.57,
               "scratched": false,
               "is_upset": false,
@@ -911,10 +911,10 @@
               "horse_name": "Sands Gangster",
               "driver_name": "Tommi Kylliäinen",
               "forecast_pct": 6.2,
-              "betting_share_pct": 8.28,
+              "betting_share_pct": 4.84,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.8,
-              "win_odds": 10.5,
+              "toto_pool_pct": 0.98,
+              "win_odds": 17.98,
               "opening_win_odds": 9.57,
               "scratched": false,
               "is_upset": false,
@@ -937,10 +937,10 @@
               "horse_name": "The Lost Battalion",
               "driver_name": "Esa Holopainen",
               "forecast_pct": 13.6,
-              "betting_share_pct": 7.24,
+              "betting_share_pct": 6.38,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 6.4,
-              "win_odds": 12.0,
+              "toto_pool_pct": 7.05,
+              "win_odds": 13.64,
               "opening_win_odds": 4.78,
               "scratched": false,
               "is_upset": false,
@@ -963,10 +963,10 @@
               "horse_name": "Xet Diablo (SE)",
               "driver_name": "Ari Moilanen",
               "forecast_pct": 5.6,
-              "betting_share_pct": 2.59,
+              "betting_share_pct": 2.2,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 1.76,
-              "win_odds": 33.62,
+              "toto_pool_pct": 1.16,
+              "win_odds": 39.56,
               "opening_win_odds": 33.45,
               "scratched": false,
               "is_upset": false,
@@ -987,10 +987,10 @@
               "horse_name": "Mr Stahl",
               "driver_name": "Niko Jokela",
               "forecast_pct": 3.8,
-              "betting_share_pct": 2.59,
+              "betting_share_pct": 2.2,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.28,
-              "win_odds": 33.62,
+              "toto_pool_pct": 0.31,
+              "win_odds": 39.56,
               "opening_win_odds": 33.45,
               "scratched": false,
               "is_upset": false,
@@ -1011,10 +1011,10 @@
               "horse_name": "Zebulon (SE)",
               "driver_name": "Jukka Torvinen",
               "forecast_pct": 3.6,
-              "betting_share_pct": 1.55,
+              "betting_share_pct": 1.76,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 3.47,
-              "win_odds": 56.04,
+              "toto_pool_pct": 3.34,
+              "win_odds": 49.45,
               "opening_win_odds": 9.57,
               "scratched": false,
               "is_upset": false,
@@ -1038,10 +1038,10 @@
               "horse_name": "Go West Young Man (SE)",
               "driver_name": "Tapio Perttunen",
               "forecast_pct": 3.2,
-              "betting_share_pct": 0.52,
+              "betting_share_pct": 0.66,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.13,
-              "win_odds": 168.12,
+              "toto_pool_pct": 0.09,
+              "win_odds": 131.87,
               "opening_win_odds": 167.25,
               "scratched": false,
               "is_upset": false,
@@ -1068,7 +1068,7 @@
           "start_method": "volt",
           "race_status": "OPEN",
           "prediction_locked": false,
-          "predicted_at": "2027-01-02 10:22:34",
+          "predicted_at": "2027-01-02 12:32:41",
           "is_novice": false,
           "kaksari_tier_key": "strong",
           "toto_pool_name": "Toto75",
@@ -1082,11 +1082,11 @@
               "program_number": 1,
               "horse_name": "Seelia",
               "driver_name": "Hannu Torvinen",
-              "forecast_pct": 1.8,
-              "betting_share_pct": 1.81,
+              "forecast_pct": 1.9,
+              "betting_share_pct": 1.91,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.62,
-              "win_odds": 48.14,
+              "toto_pool_pct": 0.48,
+              "win_odds": 45.58,
               "opening_win_odds": 26.1,
               "scratched": false,
               "is_upset": false,
@@ -1106,11 +1106,11 @@
               "program_number": 2,
               "horse_name": "Isosalon Ihana",
               "driver_name": "Elina Leinonen",
-              "forecast_pct": 4.3,
-              "betting_share_pct": 1.81,
+              "forecast_pct": 4.4,
+              "betting_share_pct": 1.15,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.68,
-              "win_odds": 48.14,
+              "toto_pool_pct": 0.51,
+              "win_odds": 75.98,
               "opening_win_odds": 41.76,
               "scratched": false,
               "is_upset": false,
@@ -1130,11 +1130,11 @@
               "program_number": 3,
               "horse_name": "Muksva",
               "driver_name": "Esa Holopainen",
-              "forecast_pct": 5.1,
-              "betting_share_pct": 9.04,
+              "forecast_pct": 5.2,
+              "betting_share_pct": 7.25,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 14.33,
-              "win_odds": 9.62,
+              "toto_pool_pct": 14.25,
+              "win_odds": 11.99,
               "opening_win_odds": 41.76,
               "scratched": false,
               "is_upset": false,
@@ -1156,11 +1156,11 @@
               "program_number": 4,
               "horse_name": "Guli Selma* (SE)",
               "driver_name": "Juha Länsimäki",
-              "forecast_pct": 2.4,
-              "betting_share_pct": 2.41,
+              "forecast_pct": 2.5,
+              "betting_share_pct": 6.11,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.31,
-              "win_odds": 36.1,
+              "toto_pool_pct": 0.25,
+              "win_odds": 14.24,
               "opening_win_odds": 33.27,
               "scratched": false,
               "is_upset": false,
@@ -1181,10 +1181,10 @@
               "horse_name": "Hissun Camilla",
               "driver_name": "Eelis Murtola",
               "forecast_pct": 5.3,
-              "betting_share_pct": 3.01,
+              "betting_share_pct": 2.67,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 1.94,
-              "win_odds": 28.88,
+              "toto_pool_pct": 1.52,
+              "win_odds": 32.56,
               "opening_win_odds": 19.57,
               "scratched": false,
               "is_upset": false,
@@ -1207,10 +1207,10 @@
               "horse_name": "Wauhitta",
               "driver_name": "Jukka Torvinen",
               "forecast_pct": 2.5,
-              "betting_share_pct": 6.63,
+              "betting_share_pct": 4.58,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 1.06,
-              "win_odds": 13.12,
+              "toto_pool_pct": 0.81,
+              "win_odds": 18.99,
               "opening_win_odds": 133.11,
               "scratched": false,
               "is_upset": false,
@@ -1233,10 +1233,10 @@
               "horse_name": "Beemi",
               "driver_name": "Tino Keväänranta",
               "forecast_pct": 2.3,
-              "betting_share_pct": 4.82,
+              "betting_share_pct": 4.96,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 2.16,
-              "win_odds": 18.05,
+              "toto_pool_pct": 1.86,
+              "win_odds": 17.53,
               "opening_win_odds": 39.15,
               "scratched": false,
               "is_upset": false,
@@ -1256,11 +1256,11 @@
               "program_number": 8,
               "horse_name": "Pistojoen Lotta",
               "driver_name": "Niko Jokela",
-              "forecast_pct": 20.2,
-              "betting_share_pct": 15.66,
+              "forecast_pct": 20.3,
+              "betting_share_pct": 20.99,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 28.13,
-              "win_odds": 5.55,
+              "toto_pool_pct": 28.93,
+              "win_odds": 4.14,
               "opening_win_odds": 3.91,
               "scratched": false,
               "is_upset": false,
@@ -1283,15 +1283,15 @@
               "program_number": 9,
               "horse_name": "Rantaperän Himmu",
               "driver_name": "Henry Ala-Korpi",
-              "forecast_pct": 12.1,
-              "betting_share_pct": 13.86,
+              "forecast_pct": 10.8,
+              "betting_share_pct": 11.83,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 1.02,
-              "win_odds": 6.27,
+              "toto_pool_pct": 1.37,
+              "win_odds": 7.35,
               "opening_win_odds": 2.61,
               "scratched": false,
               "is_upset": false,
-              "comment_score": 0,
+              "comment_score": -1,
               "positive_signals": [
                 "talvihevonen talvikelissä"
               ],
@@ -1302,18 +1302,18 @@
                 "home_driver": -0.052,
                 "post_position": 0.066,
                 "weather_season": 0.112,
-                "comment": 0.0
+                "comment": -0.105
               }
             },
             {
               "program_number": 10,
               "horse_name": "Volsuliina",
               "driver_name": "Hannu Hietanen",
-              "forecast_pct": 16.3,
-              "betting_share_pct": 15.66,
+              "forecast_pct": 16.6,
+              "betting_share_pct": 16.03,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 17.57,
-              "win_odds": 5.55,
+              "toto_pool_pct": 16.34,
+              "win_odds": 5.42,
               "opening_win_odds": 3.26,
               "scratched": false,
               "is_upset": false,
@@ -1336,11 +1336,11 @@
               "program_number": 11,
               "horse_name": "Piletti Pee",
               "driver_name": "Jarmo Saarela",
-              "forecast_pct": 5.4,
-              "betting_share_pct": 3.61,
+              "forecast_pct": 5.5,
+              "betting_share_pct": 4.58,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 3.5,
-              "win_odds": 24.07,
+              "toto_pool_pct": 3.12,
+              "win_odds": 18.99,
               "opening_win_odds": 39.15,
               "scratched": false,
               "is_upset": false,
@@ -1362,11 +1362,11 @@
               "program_number": 12,
               "horse_name": "Walene",
               "driver_name": "Janne Räisänen",
-              "forecast_pct": 3.9,
-              "betting_share_pct": 3.01,
+              "forecast_pct": 4.0,
+              "betting_share_pct": 2.29,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.26,
-              "win_odds": 28.88,
+              "toto_pool_pct": 0.19,
+              "win_odds": 37.99,
               "opening_win_odds": 26.62,
               "scratched": false,
               "is_upset": false,
@@ -1387,10 +1387,10 @@
               "horse_name": "Hissun Tellu",
               "driver_name": "Henri Bollström",
               "forecast_pct": 3.9,
-              "betting_share_pct": 1.81,
+              "betting_share_pct": 1.91,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 2.63,
-              "win_odds": 48.14,
+              "toto_pool_pct": 2.08,
+              "win_odds": 45.58,
               "opening_win_odds": 19.57,
               "scratched": false,
               "is_upset": false,
@@ -1412,11 +1412,11 @@
               "program_number": 14,
               "horse_name": "Hittavainen",
               "driver_name": "Ville Koivisto",
-              "forecast_pct": 7.1,
-              "betting_share_pct": 3.61,
+              "forecast_pct": 7.2,
+              "betting_share_pct": 3.82,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 12.71,
-              "win_odds": 24.07,
+              "toto_pool_pct": 13.96,
+              "win_odds": 22.79,
               "opening_win_odds": 50.46,
               "scratched": false,
               "is_upset": false,
@@ -1436,11 +1436,11 @@
               "program_number": 15,
               "horse_name": "Ullabella* (SE)",
               "driver_name": "Antti Ala-Rantala",
-              "forecast_pct": 1.7,
-              "betting_share_pct": 4.22,
+              "forecast_pct": 1.8,
+              "betting_share_pct": 3.05,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.55,
-              "win_odds": 20.63,
+              "toto_pool_pct": 0.45,
+              "win_odds": 28.49,
               "opening_win_odds": 19.57,
               "scratched": false,
               "is_upset": false,
@@ -1460,11 +1460,11 @@
               "program_number": 16,
               "horse_name": "Tuliveera",
               "driver_name": "Tapio Perttunen",
-              "forecast_pct": 5.7,
-              "betting_share_pct": 9.04,
+              "forecast_pct": 5.8,
+              "betting_share_pct": 6.87,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 12.52,
-              "win_odds": 9.62,
+              "toto_pool_pct": 13.91,
+              "win_odds": 12.66,
               "opening_win_odds": 8.87,
               "scratched": false,
               "is_upset": false,
@@ -1491,7 +1491,7 @@
           "start_method": "auto",
           "race_status": "OPEN",
           "prediction_locked": false,
-          "predicted_at": "2027-01-02 10:22:34",
+          "predicted_at": "2027-01-02 12:32:41",
           "is_novice": false,
           "kaksari_tier_key": "neutral",
           "toto_pool_name": "Toto75",
@@ -1508,10 +1508,10 @@
               "horse_name": "Velshede (SE)",
               "driver_name": "Ari Moilanen",
               "forecast_pct": 9.4,
-              "betting_share_pct": 8.59,
+              "betting_share_pct": 8.47,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 7.55,
-              "win_odds": 10.12,
+              "toto_pool_pct": 8.51,
+              "win_odds": 10.26,
               "opening_win_odds": 3.69,
               "scratched": false,
               "is_upset": false,
@@ -1534,10 +1534,10 @@
               "horse_name": "Fortunato",
               "driver_name": "Hannu Hietanen",
               "forecast_pct": 5.6,
-              "betting_share_pct": 10.16,
+              "betting_share_pct": 5.93,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 2.32,
-              "win_odds": 8.56,
+              "toto_pool_pct": 2.16,
+              "win_odds": 14.66,
               "opening_win_odds": 14.79,
               "scratched": false,
               "is_upset": false,
@@ -1560,10 +1560,10 @@
               "horse_name": "The Big Hope (SE)",
               "driver_name": "Tino Keväänranta",
               "forecast_pct": 24.0,
-              "betting_share_pct": 14.06,
+              "betting_share_pct": 9.32,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 22.05,
-              "win_odds": 6.18,
+              "toto_pool_pct": 23.87,
+              "win_odds": 9.33,
               "opening_win_odds": 3.69,
               "scratched": false,
               "is_upset": false,
@@ -1589,10 +1589,10 @@
               "horse_name": "Global Fortune (SE)",
               "driver_name": "Henry Ala-Korpi",
               "forecast_pct": 12.9,
-              "betting_share_pct": 0.78,
+              "betting_share_pct": 1.27,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 2.79,
-              "win_odds": 111.36,
+              "toto_pool_pct": 2.58,
+              "win_odds": 68.44,
               "opening_win_odds": 111.36,
               "scratched": false,
               "is_upset": false,
@@ -1616,10 +1616,10 @@
               "horse_name": "Rim Bay Weasel",
               "driver_name": "Jarmo Saarela",
               "forecast_pct": 5.3,
-              "betting_share_pct": 1.56,
+              "betting_share_pct": 1.27,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.29,
-              "win_odds": 55.68,
+              "toto_pool_pct": 0.33,
+              "win_odds": 68.44,
               "opening_win_odds": 7.39,
               "scratched": false,
               "is_upset": false,
@@ -1640,10 +1640,10 @@
               "horse_name": "Tap Look",
               "driver_name": "Janne Lukkari",
               "forecast_pct": 6.9,
-              "betting_share_pct": 2.34,
+              "betting_share_pct": 1.69,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 3.35,
-              "win_odds": 37.12,
+              "toto_pool_pct": 3.2,
+              "win_odds": 51.33,
               "opening_win_odds": 14.79,
               "scratched": false,
               "is_upset": false,
@@ -1666,10 +1666,10 @@
               "horse_name": "Love Lee Hook (SE)",
               "driver_name": "Antti Ala-Rantala",
               "forecast_pct": 3.3,
-              "betting_share_pct": 0.78,
+              "betting_share_pct": 0.85,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.37,
-              "win_odds": 111.36,
+              "toto_pool_pct": 0.55,
+              "win_odds": 102.66,
               "opening_win_odds": 111.36,
               "scratched": false,
               "is_upset": false,
@@ -1690,10 +1690,10 @@
               "horse_name": "Match Point (SE)",
               "driver_name": "Aleksi Salojensaari",
               "forecast_pct": 3.2,
-              "betting_share_pct": 1.56,
+              "betting_share_pct": 8.05,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.74,
-              "win_odds": 55.68,
+              "toto_pool_pct": 0.91,
+              "win_odds": 10.8,
               "opening_win_odds": 14.79,
               "scratched": false,
               "is_upset": false,
@@ -1714,10 +1714,10 @@
               "horse_name": "Kapa o Pango (FR)",
               "driver_name": "Ville Pohjola",
               "forecast_pct": 6.0,
-              "betting_share_pct": 2.34,
+              "betting_share_pct": 1.69,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.92,
-              "win_odds": 37.12,
+              "toto_pool_pct": 0.73,
+              "win_odds": 51.33,
               "opening_win_odds": 14.79,
               "scratched": false,
               "is_upset": false,
@@ -1738,10 +1738,10 @@
               "horse_name": "Loaded T.G. (SE)",
               "driver_name": "Tapio Perttunen",
               "forecast_pct": 1.6,
-              "betting_share_pct": 4.69,
+              "betting_share_pct": 4.24,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 4.06,
-              "win_odds": 18.56,
+              "toto_pool_pct": 3.66,
+              "win_odds": 20.53,
               "opening_win_odds": 9.57,
               "scratched": false,
               "is_upset": false,
@@ -1762,10 +1762,10 @@
               "horse_name": "Callela Albatross",
               "driver_name": "Hannu Torvinen",
               "forecast_pct": 20.0,
-              "betting_share_pct": 49.22,
+              "betting_share_pct": 53.39,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 52.8,
-              "win_odds": 1.76,
+              "toto_pool_pct": 50.88,
+              "win_odds": 1.62,
               "opening_win_odds": 14.79,
               "scratched": false,
               "is_upset": false,
@@ -1789,10 +1789,10 @@
               "horse_name": "Newbury Park (SE)",
               "driver_name": "Juha-Pekka Ahonen",
               "forecast_pct": 1.8,
-              "betting_share_pct": 3.91,
+              "betting_share_pct": 3.81,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 2.75,
-              "win_odds": 22.27,
+              "toto_pool_pct": 2.63,
+              "win_odds": 22.81,
               "opening_win_odds": 7.39,
               "scratched": false,
               "is_upset": false,
@@ -1819,7 +1819,7 @@
           "start_method": "auto",
           "race_status": "OPEN",
           "prediction_locked": false,
-          "predicted_at": "2027-01-02 10:22:34",
+          "predicted_at": "2027-01-02 12:32:41",
           "is_novice": false,
           "kaksari_tier_key": "strong",
           "toto_pool_name": "Toto75",
@@ -1833,11 +1833,11 @@
               "program_number": 1,
               "horse_name": "Margarita Frido",
               "driver_name": "Hannu Torvinen",
-              "forecast_pct": 6.6,
-              "betting_share_pct": 5.84,
+              "forecast_pct": 7.0,
+              "betting_share_pct": 5.13,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 7.45,
-              "win_odds": 14.88,
+              "toto_pool_pct": 7.87,
+              "win_odds": 16.94,
               "opening_win_odds": 4.64,
               "scratched": false,
               "is_upset": false,
@@ -1859,11 +1859,11 @@
               "program_number": 2,
               "horse_name": "T.Wall's Nitro (SE)",
               "driver_name": "Tommi Törnvall",
-              "forecast_pct": 8.9,
-              "betting_share_pct": 2.6,
+              "forecast_pct": 9.4,
+              "betting_share_pct": 2.11,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 1.32,
-              "win_odds": 33.49,
+              "toto_pool_pct": 1.3,
+              "win_odds": 41.15,
               "opening_win_odds": 52.2,
               "scratched": false,
               "is_upset": false,
@@ -1887,11 +1887,11 @@
               "program_number": 3,
               "horse_name": "Pure Titan (SE)",
               "driver_name": "Hannu Hietanen",
-              "forecast_pct": 9.3,
-              "betting_share_pct": 5.19,
+              "forecast_pct": 9.8,
+              "betting_share_pct": 4.23,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 3.0,
-              "win_odds": 16.74,
+              "toto_pool_pct": 2.97,
+              "win_odds": 20.57,
               "opening_win_odds": 3.48,
               "scratched": false,
               "is_upset": false,
@@ -1914,11 +1914,11 @@
               "program_number": 4,
               "horse_name": "Heartbreaker",
               "driver_name": "Jarmo Saarela",
-              "forecast_pct": 5.7,
-              "betting_share_pct": 5.19,
+              "forecast_pct": 6.0,
+              "betting_share_pct": 9.36,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 7.57,
-              "win_odds": 16.74,
+              "toto_pool_pct": 7.58,
+              "win_odds": 9.29,
               "opening_win_odds": 13.92,
               "scratched": false,
               "is_upset": false,
@@ -1940,19 +1940,18 @@
               "program_number": 5,
               "horse_name": "Ramiro Bo (SE)",
               "driver_name": "Ville Koivisto",
-              "forecast_pct": 23.3,
-              "betting_share_pct": 11.04,
+              "forecast_pct": 19.0,
+              "betting_share_pct": 27.18,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 23.52,
-              "win_odds": 7.88,
+              "toto_pool_pct": 22.95,
+              "win_odds": 3.2,
               "opening_win_odds": 12.61,
               "scratched": false,
               "is_upset": false,
-              "comment_score": 2,
+              "comment_score": 0,
               "positive_signals": [
                 "vahva perusvire",
-                "talvihevonen talvikelissä",
-                "vahva +2 tallikommentti"
+                "talvihevonen talvikelissä"
               ],
               "factor_scores": {
                 "form": 0.694,
@@ -1961,18 +1960,18 @@
                 "home_driver": -0.029,
                 "post_position": 0.172,
                 "weather_season": 0.107,
-                "comment": 0.21
+                "comment": 0.0
               }
             },
             {
               "program_number": 6,
               "horse_name": "Ludovie Sisu (SE)",
               "driver_name": "Eelis Murtola",
-              "forecast_pct": 10.3,
-              "betting_share_pct": 4.55,
+              "forecast_pct": 10.9,
+              "betting_share_pct": 4.53,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 9.88,
-              "win_odds": 19.14,
+              "toto_pool_pct": 11.16,
+              "win_odds": 19.2,
               "opening_win_odds": 13.92,
               "scratched": false,
               "is_upset": false,
@@ -1994,11 +1993,11 @@
               "program_number": 7,
               "horse_name": "Little Tobin",
               "driver_name": "Veera Vekola",
-              "forecast_pct": 3.7,
-              "betting_share_pct": 1.95,
+              "forecast_pct": 3.9,
+              "betting_share_pct": 1.21,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.47,
-              "win_odds": 44.66,
+              "toto_pool_pct": 0.3,
+              "win_odds": 72.02,
               "opening_win_odds": 13.92,
               "scratched": false,
               "is_upset": false,
@@ -2020,11 +2019,11 @@
               "program_number": 8,
               "horse_name": "Miragtion",
               "driver_name": "Tommi Kylliäinen",
-              "forecast_pct": 2.3,
-              "betting_share_pct": 3.25,
+              "forecast_pct": 2.5,
+              "betting_share_pct": 2.72,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.31,
-              "win_odds": 26.79,
+              "toto_pool_pct": 0.25,
+              "win_odds": 32.01,
               "opening_win_odds": 26.97,
               "scratched": false,
               "is_upset": false,
@@ -2044,11 +2043,11 @@
               "program_number": 9,
               "horse_name": "Donna Arioso",
               "driver_name": "Henri Bollström",
-              "forecast_pct": 4.6,
-              "betting_share_pct": 1.95,
+              "forecast_pct": 4.8,
+              "betting_share_pct": 3.02,
               "toto_pool_name": "Toto75",
               "toto_pool_pct": 0.91,
-              "win_odds": 44.66,
+              "win_odds": 28.81,
               "opening_win_odds": 25.23,
               "scratched": false,
               "is_upset": false,
@@ -2070,11 +2069,11 @@
               "program_number": 10,
               "horse_name": "Birchwood Beast",
               "driver_name": "Olli Koivunen",
-              "forecast_pct": 14.2,
-              "betting_share_pct": 32.47,
+              "forecast_pct": 15.0,
+              "betting_share_pct": 22.7,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 20.81,
-              "win_odds": 2.67,
+              "toto_pool_pct": 20.59,
+              "win_odds": 3.83,
               "opening_win_odds": 2.78,
               "scratched": false,
               "is_upset": false,
@@ -2096,11 +2095,11 @@
               "program_number": 11,
               "horse_name": "Whirlwind (SE)",
               "driver_name": "Ari Moilanen",
-              "forecast_pct": 11.1,
-              "betting_share_pct": 25.97,
+              "forecast_pct": 11.7,
+              "betting_share_pct": 17.82,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 24.76,
-              "win_odds": 3.34,
+              "toto_pool_pct": 24.12,
+              "win_odds": 4.88,
               "opening_win_odds": 10.0,
               "scratched": false,
               "is_upset": false,
@@ -2146,7 +2145,7 @@
           "start_method": "volt",
           "race_status": "OPEN",
           "prediction_locked": false,
-          "predicted_at": "2027-01-02 10:22:34",
+          "predicted_at": "2027-01-02 12:32:41",
           "is_novice": false,
           "kaksari_tier_key": "strong",
           "toto_pool_name": "Toto75",
@@ -2160,15 +2159,15 @@
               "program_number": 1,
               "horse_name": "Fiileri",
               "driver_name": "Niko Jokela",
-              "forecast_pct": 4.1,
-              "betting_share_pct": 3.08,
+              "forecast_pct": 3.7,
+              "betting_share_pct": 2.8,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 3.48,
-              "win_odds": 28.27,
+              "toto_pool_pct": 3.11,
+              "win_odds": 31.07,
               "opening_win_odds": 46.11,
               "scratched": false,
               "is_upset": false,
-              "comment_score": 1,
+              "comment_score": 0,
               "positive_signals": [
                 "vahva talvirekordi"
               ],
@@ -2179,22 +2178,22 @@
                 "home_driver": -0.004,
                 "post_position": 0.109,
                 "weather_season": 0.147,
-                "comment": 0.103
+                "comment": 0.0
               }
             },
             {
               "program_number": 2,
               "horse_name": "Hissun Kalle",
               "driver_name": "Tuukka Varis",
-              "forecast_pct": 5.2,
-              "betting_share_pct": 3.08,
+              "forecast_pct": 4.7,
+              "betting_share_pct": 1.6,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.8,
-              "win_odds": 28.27,
+              "toto_pool_pct": 0.79,
+              "win_odds": 54.37,
               "opening_win_odds": 15.37,
               "scratched": false,
               "is_upset": false,
-              "comment_score": 1,
+              "comment_score": 0,
               "positive_signals": [],
               "factor_scores": {
                 "form": -0.088,
@@ -2203,18 +2202,18 @@
                 "home_driver": 0.023,
                 "post_position": -0.042,
                 "weather_season": -0.07,
-                "comment": 0.103
+                "comment": 0.0
               }
             },
             {
               "program_number": 3,
               "horse_name": "Tatu",
               "driver_name": "Jukka Torvinen",
-              "forecast_pct": 8.0,
-              "betting_share_pct": 3.85,
+              "forecast_pct": 8.1,
+              "betting_share_pct": 7.6,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 10.65,
-              "win_odds": 22.62,
+              "toto_pool_pct": 10.11,
+              "win_odds": 11.44,
               "opening_win_odds": 15.37,
               "scratched": false,
               "is_upset": false,
@@ -2236,11 +2235,11 @@
               "program_number": 4,
               "horse_name": "Stormi",
               "driver_name": "Antti Ala-Rantala",
-              "forecast_pct": 5.4,
-              "betting_share_pct": 4.62,
+              "forecast_pct": 5.5,
+              "betting_share_pct": 4.8,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 1.09,
-              "win_odds": 18.85,
+              "toto_pool_pct": 0.88,
+              "win_odds": 18.12,
               "opening_win_odds": 11.52,
               "scratched": false,
               "is_upset": false,
@@ -2260,11 +2259,11 @@
               "program_number": 5,
               "horse_name": "Lumi-Ukki",
               "driver_name": "Hannu Hietanen",
-              "forecast_pct": 8.1,
-              "betting_share_pct": 8.46,
+              "forecast_pct": 8.3,
+              "betting_share_pct": 9.2,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 16.12,
-              "win_odds": 10.28,
+              "toto_pool_pct": 15.67,
+              "win_odds": 9.45,
               "opening_win_odds": 15.37,
               "scratched": false,
               "is_upset": false,
@@ -2286,11 +2285,11 @@
               "program_number": 6,
               "horse_name": "Comistus",
               "driver_name": "Tino Keväänranta",
-              "forecast_pct": 14.0,
-              "betting_share_pct": 30.0,
+              "forecast_pct": 14.4,
+              "betting_share_pct": 26.8,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 35.1,
-              "win_odds": 2.9,
+              "toto_pool_pct": 36.57,
+              "win_odds": 3.24,
               "opening_win_odds": 46.11,
               "scratched": false,
               "is_upset": false,
@@ -2313,15 +2312,15 @@
               "program_number": 7,
               "horse_name": "Helmi-Leena",
               "driver_name": "Markus Porokka",
-              "forecast_pct": 12.6,
-              "betting_share_pct": 3.08,
+              "forecast_pct": 12.8,
+              "betting_share_pct": 5.6,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 2.45,
-              "win_odds": 28.27,
+              "toto_pool_pct": 2.66,
+              "win_odds": 15.53,
               "opening_win_odds": 23.05,
               "scratched": false,
               "is_upset": false,
-              "comment_score": 1,
+              "comment_score": 0,
               "positive_signals": [
                 "juoksurataetu voltissa",
                 "talvihevonen talvikelissä",
@@ -2341,15 +2340,15 @@
               "program_number": 8,
               "horse_name": "Loukon Leijona",
               "driver_name": "Hannu Torvinen",
-              "forecast_pct": 3.6,
-              "betting_share_pct": 3.08,
+              "forecast_pct": 3.3,
+              "betting_share_pct": 4.4,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.69,
-              "win_odds": 28.27,
+              "toto_pool_pct": 0.54,
+              "win_odds": 19.77,
               "opening_win_odds": 28.27,
               "scratched": false,
               "is_upset": false,
-              "comment_score": 1,
+              "comment_score": 0,
               "positive_signals": [],
               "factor_scores": {
                 "form": -0.406,
@@ -2358,18 +2357,18 @@
                 "home_driver": 0.089,
                 "post_position": -0.284,
                 "weather_season": 0.0,
-                "comment": 0.103
+                "comment": 0.0
               }
             },
             {
               "program_number": 9,
               "horse_name": "Uskotoivo",
               "driver_name": "Riku M Lindgren",
-              "forecast_pct": 12.3,
-              "betting_share_pct": 12.31,
+              "forecast_pct": 12.5,
+              "betting_share_pct": 7.6,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 10.28,
-              "win_odds": 7.06,
+              "toto_pool_pct": 10.7,
+              "win_odds": 11.44,
               "opening_win_odds": 3.29,
               "scratched": false,
               "is_upset": false,
@@ -2391,11 +2390,11 @@
               "program_number": 10,
               "horse_name": "Vikken Eemeli",
               "driver_name": "Jarmo Saarela",
-              "forecast_pct": 5.0,
-              "betting_share_pct": 1.54,
+              "forecast_pct": 5.1,
+              "betting_share_pct": 1.6,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.67,
-              "win_odds": 56.55,
+              "toto_pool_pct": 0.63,
+              "win_odds": 54.37,
               "opening_win_odds": 23.05,
               "scratched": false,
               "is_upset": false,
@@ -2417,11 +2416,11 @@
               "program_number": 11,
               "horse_name": "Kojolan Costi",
               "driver_name": "Ari Moilanen",
-              "forecast_pct": 2.2,
-              "betting_share_pct": 8.46,
+              "forecast_pct": 2.3,
+              "betting_share_pct": 8.0,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 6.88,
-              "win_odds": 10.28,
+              "toto_pool_pct": 6.26,
+              "win_odds": 10.87,
               "opening_win_odds": 6.58,
               "scratched": false,
               "is_upset": false,
@@ -2457,11 +2456,11 @@
               "program_number": 13,
               "horse_name": "Teijan Romeo",
               "driver_name": "Ville Koivisto",
-              "forecast_pct": 9.8,
-              "betting_share_pct": 9.23,
+              "forecast_pct": 10.0,
+              "betting_share_pct": 10.8,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 8.58,
-              "win_odds": 9.42,
+              "toto_pool_pct": 8.24,
+              "win_odds": 8.05,
               "opening_win_odds": 7.68,
               "scratched": false,
               "is_upset": false,
@@ -2481,15 +2480,15 @@
               "program_number": 14,
               "horse_name": "Uhmapeli",
               "driver_name": "Ville Pohjola",
-              "forecast_pct": 4.5,
-              "betting_share_pct": 0.77,
+              "forecast_pct": 4.0,
+              "betting_share_pct": 2.0,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.35,
-              "win_odds": 113.1,
+              "toto_pool_pct": 0.51,
+              "win_odds": 43.5,
               "opening_win_odds": 46.11,
               "scratched": false,
               "is_upset": false,
-              "comment_score": 0,
+              "comment_score": -1,
               "positive_signals": [],
               "factor_scores": {
                 "form": -0.095,
@@ -2498,7 +2497,7 @@
                 "home_driver": -0.011,
                 "post_position": -0.143,
                 "weather_season": -0.105,
-                "comment": 0.0
+                "comment": -0.105
               }
             },
             {
@@ -2506,10 +2505,10 @@
               "horse_name": "Lipassi",
               "driver_name": "Heikki Hoffren",
               "forecast_pct": 1.7,
-              "betting_share_pct": 1.54,
+              "betting_share_pct": 2.0,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.73,
-              "win_odds": 56.55,
+              "toto_pool_pct": 0.95,
+              "win_odds": 43.5,
               "opening_win_odds": 56.55,
               "scratched": false,
               "is_upset": false,
@@ -2529,11 +2528,11 @@
               "program_number": 16,
               "horse_name": "Tatuari",
               "driver_name": "Terho Rautiainen",
-              "forecast_pct": 3.5,
-              "betting_share_pct": 6.92,
+              "forecast_pct": 3.6,
+              "betting_share_pct": 5.2,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 2.12,
-              "win_odds": 12.56,
+              "toto_pool_pct": 2.39,
+              "win_odds": 16.73,
               "opening_win_odds": 7.68,
               "scratched": false,
               "is_upset": false,
@@ -2562,7 +2561,7 @@
           "start_method": "volt",
           "race_status": "OPEN",
           "prediction_locked": false,
-          "predicted_at": "2027-01-02 10:22:34",
+          "predicted_at": "2027-01-02 12:32:41",
           "is_novice": false,
           "kaksari_tier_key": "strong",
           "toto_pool_name": "Toto75",
@@ -2575,10 +2574,10 @@
           "kaksari_picks": [
             {
               "pair": "1-5",
-              "prob_pct": 14.1,
-              "odds_limit": 7.07,
-              "market_odds": 12.85,
-              "ev": 1.817
+              "prob_pct": 11.9,
+              "odds_limit": 8.41,
+              "market_odds": 11.6,
+              "ev": 1.379
             }
           ],
           "runners": [
@@ -2586,11 +2585,11 @@
               "program_number": 1,
               "horse_name": "Wallander",
               "driver_name": "Janne Räisänen",
-              "forecast_pct": 38.1,
-              "betting_share_pct": 49.21,
+              "forecast_pct": 39.9,
+              "betting_share_pct": 38.1,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 53.45,
-              "win_odds": 1.76,
+              "toto_pool_pct": 54.44,
+              "win_odds": 2.28,
               "opening_win_odds": 2.61,
               "scratched": false,
               "is_upset": false,
@@ -2614,11 +2613,11 @@
               "program_number": 2,
               "horse_name": "Tuhkalan Toivo",
               "driver_name": "Juha Nurminen",
-              "forecast_pct": 13.4,
-              "betting_share_pct": 19.05,
+              "forecast_pct": 13.9,
+              "betting_share_pct": 12.7,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 7.75,
-              "win_odds": 4.56,
+              "toto_pool_pct": 6.87,
+              "win_odds": 6.85,
               "opening_win_odds": 5.22,
               "scratched": false,
               "is_upset": false,
@@ -2641,10 +2640,10 @@
               "horse_name": "Tuulitimantti",
               "driver_name": "Eelis Murtola",
               "forecast_pct": 1.0,
-              "betting_share_pct": 4.76,
+              "betting_share_pct": 3.17,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.13,
-              "win_odds": 18.27,
+              "toto_pool_pct": 0.09,
+              "win_odds": 27.4,
               "opening_win_odds": 5.22,
               "scratched": false,
               "is_upset": false,
@@ -2666,11 +2665,11 @@
               "program_number": 4,
               "horse_name": "Markin Tähti",
               "driver_name": "Hannu Hietanen",
-              "forecast_pct": 4.4,
-              "betting_share_pct": 6.35,
+              "forecast_pct": 4.5,
+              "betting_share_pct": 6.88,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 19.09,
-              "win_odds": 13.7,
+              "toto_pool_pct": 20.21,
+              "win_odds": 12.64,
               "opening_win_odds": 13.48,
               "scratched": false,
               "is_upset": false,
@@ -2692,19 +2691,18 @@
               "program_number": 5,
               "horse_name": "Kömin Tuli",
               "driver_name": "Hannu Torvinen",
-              "forecast_pct": 13.4,
-              "betting_share_pct": 3.17,
+              "forecast_pct": 10.7,
+              "betting_share_pct": 4.23,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 4.38,
-              "win_odds": 27.4,
+              "toto_pool_pct": 3.33,
+              "win_odds": 20.55,
               "opening_win_odds": 26.97,
               "scratched": false,
               "is_upset": false,
-              "comment_score": 2,
+              "comment_score": 0,
               "positive_signals": [
                 "vahva perusvire",
-                "vahva talvirekordi",
-                "vahva +2 tallikommentti"
+                "vahva talvirekordi"
               ],
               "factor_scores": {
                 "form": 0.414,
@@ -2713,19 +2711,19 @@
                 "home_driver": 0.089,
                 "post_position": -0.253,
                 "weather_season": 0.147,
-                "comment": 0.221
+                "comment": 0.0
               }
             },
             {
               "program_number": 6,
               "horse_name": "Viljakas",
               "driver_name": "Mauno Laurila",
-              "forecast_pct": 7.6,
-              "betting_share_pct": 3.43,
+              "forecast_pct": 7.9,
+              "betting_share_pct": 4.76,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.89,
-              "win_odds": null,
-              "opening_win_odds": null,
+              "toto_pool_pct": 1.24,
+              "win_odds": 18.27,
+              "opening_win_odds": 18.27,
               "scratched": false,
               "is_upset": false,
               "comment_score": 1,
@@ -2746,15 +2744,15 @@
               "program_number": 7,
               "horse_name": "Rahtun Ruletti",
               "driver_name": "Niko Jokela",
-              "forecast_pct": 8.6,
-              "betting_share_pct": 3.17,
+              "forecast_pct": 7.9,
+              "betting_share_pct": 5.29,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 6.54,
-              "win_odds": 27.4,
+              "toto_pool_pct": 7.06,
+              "win_odds": 16.44,
               "opening_win_odds": 26.97,
               "scratched": false,
               "is_upset": false,
-              "comment_score": 1,
+              "comment_score": 0,
               "positive_signals": [
                 "juoksurataetu voltissa",
                 "talvihevonen talvikelissä"
@@ -2766,18 +2764,18 @@
                 "home_driver": -0.004,
                 "post_position": 0.166,
                 "weather_season": 0.112,
-                "comment": 0.103
+                "comment": 0.0
               }
             },
             {
               "program_number": 8,
               "horse_name": "Loikkarilla",
               "driver_name": "Olavi Oja-Nisula",
-              "forecast_pct": 5.0,
-              "betting_share_pct": 6.35,
+              "forecast_pct": 5.2,
+              "betting_share_pct": 3.7,
               "toto_pool_name": "Toto75",
               "toto_pool_pct": 0.52,
-              "win_odds": 13.7,
+              "win_odds": 23.49,
               "opening_win_odds": 2.61,
               "scratched": false,
               "is_upset": false,
@@ -2799,11 +2797,11 @@
               "program_number": 9,
               "horse_name": "Muiston Aaroni",
               "driver_name": "Tommi Kylliäinen",
-              "forecast_pct": 1.7,
-              "betting_share_pct": 1.59,
+              "forecast_pct": 1.8,
+              "betting_share_pct": 4.23,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.53,
-              "win_odds": 54.81,
+              "toto_pool_pct": 0.39,
+              "win_odds": 20.55,
               "opening_win_odds": 53.94,
               "scratched": false,
               "is_upset": false,
@@ -2823,11 +2821,11 @@
               "program_number": 10,
               "horse_name": "Kaapo",
               "driver_name": "Anssi Penttilä",
-              "forecast_pct": 3.5,
-              "betting_share_pct": 6.35,
+              "forecast_pct": 3.7,
+              "betting_share_pct": 15.87,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 6.26,
-              "win_odds": 13.7,
+              "toto_pool_pct": 5.34,
+              "win_odds": 5.48,
               "opening_win_odds": 8.26,
               "scratched": false,
               "is_upset": false,
@@ -2849,12 +2847,12 @@
               "program_number": 11,
               "horse_name": "Kirassi",
               "driver_name": "Terho Rautiainen",
-              "forecast_pct": 3.3,
-              "betting_share_pct": 1.63,
+              "forecast_pct": 3.5,
+              "betting_share_pct": 1.06,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.47,
-              "win_odds": null,
-              "opening_win_odds": null,
+              "toto_pool_pct": 0.5,
+              "win_odds": 82.21,
+              "opening_win_odds": 82.21,
               "scratched": false,
               "is_upset": false,
               "comment_score": 0,
@@ -2880,7 +2878,7 @@
           "start_method": "auto",
           "race_status": "OPEN",
           "prediction_locked": false,
-          "predicted_at": "2027-01-02 10:22:34",
+          "predicted_at": "2027-01-02 12:32:41",
           "is_novice": false,
           "kaksari_tier_key": "strong",
           "toto_pool_name": "Toto75",
@@ -2894,11 +2892,11 @@
               "program_number": 1,
               "horse_name": "Empere's Battle",
               "driver_name": "Olli Koivunen",
-              "forecast_pct": 14.2,
-              "betting_share_pct": 11.86,
+              "forecast_pct": 14.3,
+              "betting_share_pct": 17.29,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 32.66,
-              "win_odds": 7.33,
+              "toto_pool_pct": 32.53,
+              "win_odds": 5.03,
               "opening_win_odds": 9.57,
               "scratched": false,
               "is_upset": false,
@@ -2921,10 +2919,10 @@
               "horse_name": "Miking (SE)",
               "driver_name": "Tommi Kylliäinen",
               "forecast_pct": 4.4,
-              "betting_share_pct": 4.24,
+              "betting_share_pct": 5.61,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.91,
-              "win_odds": 20.53,
+              "toto_pool_pct": 0.73,
+              "win_odds": 15.51,
               "opening_win_odds": 19.83,
               "scratched": false,
               "is_upset": false,
@@ -2946,11 +2944,11 @@
               "program_number": 3,
               "horse_name": "Premiär Tooma (SE)",
               "driver_name": "Elina Leinonen",
-              "forecast_pct": 6.2,
-              "betting_share_pct": 5.93,
+              "forecast_pct": 6.3,
+              "betting_share_pct": 4.67,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 5.0,
-              "win_odds": 14.66,
+              "toto_pool_pct": 4.51,
+              "win_odds": 18.61,
               "opening_win_odds": 3.48,
               "scratched": false,
               "is_upset": false,
@@ -2972,11 +2970,11 @@
               "program_number": 4,
               "horse_name": "Ray Of Sunshine",
               "driver_name": "Jere Ala-Korpi",
-              "forecast_pct": 27.7,
-              "betting_share_pct": 2.54,
+              "forecast_pct": 28.0,
+              "betting_share_pct": 5.61,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 20.06,
-              "win_odds": 34.22,
+              "toto_pool_pct": 22.01,
+              "win_odds": 15.51,
               "opening_win_odds": 33.06,
               "scratched": false,
               "is_upset": false,
@@ -2999,15 +2997,15 @@
               "program_number": 5,
               "horse_name": "Juliet Ray",
               "driver_name": "Esa Holopainen",
-              "forecast_pct": 5.7,
-              "betting_share_pct": 2.54,
+              "forecast_pct": 5.1,
+              "betting_share_pct": 2.34,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.32,
-              "win_odds": 34.22,
+              "toto_pool_pct": 0.34,
+              "win_odds": 37.23,
               "opening_win_odds": 21.75,
               "scratched": false,
               "is_upset": false,
-              "comment_score": 0,
+              "comment_score": -1,
               "positive_signals": [],
               "factor_scores": {
                 "form": -0.086,
@@ -3016,22 +3014,22 @@
                 "home_driver": -0.005,
                 "post_position": 0.172,
                 "weather_season": 0.0,
-                "comment": 0.0
+                "comment": -0.1
               }
             },
             {
               "program_number": 6,
               "horse_name": "One Lady Boko (SE)",
               "driver_name": "Hannu Korpi",
-              "forecast_pct": 3.3,
-              "betting_share_pct": 1.69,
+              "forecast_pct": 2.9,
+              "betting_share_pct": 0.93,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.76,
-              "win_odds": 51.33,
+              "toto_pool_pct": 0.82,
+              "win_odds": 93.09,
               "opening_win_odds": 49.59,
               "scratched": false,
               "is_upset": false,
-              "comment_score": 0,
+              "comment_score": -1,
               "positive_signals": [
                 "talvihevonen talvikelissä"
               ],
@@ -3042,7 +3040,7 @@
                 "home_driver": -0.024,
                 "post_position": -0.049,
                 "weather_season": 0.107,
-                "comment": 0.0
+                "comment": -0.1
               }
             },
             {
@@ -3050,10 +3048,10 @@
               "horse_name": "Callela Alfa",
               "driver_name": "Tapio Perttunen",
               "forecast_pct": 4.4,
-              "betting_share_pct": 8.47,
+              "betting_share_pct": 7.01,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 1.08,
-              "win_odds": 10.26,
+              "toto_pool_pct": 1.0,
+              "win_odds": 12.41,
               "opening_win_odds": 9.57,
               "scratched": false,
               "is_upset": false,
@@ -3073,11 +3071,11 @@
               "program_number": 8,
               "horse_name": "Macho Match",
               "driver_name": "Ari Moilanen",
-              "forecast_pct": 2.5,
-              "betting_share_pct": 11.86,
+              "forecast_pct": 2.6,
+              "betting_share_pct": 8.88,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 0.58,
-              "win_odds": 7.33,
+              "toto_pool_pct": 0.64,
+              "win_odds": 9.79,
               "opening_win_odds": 1.59,
               "scratched": false,
               "is_upset": false,
@@ -3097,11 +3095,11 @@
               "program_number": 9,
               "horse_name": "Ever Loving (SE)",
               "driver_name": "Eelis Murtola",
-              "forecast_pct": 6.8,
-              "betting_share_pct": 3.39,
+              "forecast_pct": 6.9,
+              "betting_share_pct": 1.87,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 1.2,
-              "win_odds": 25.66,
+              "toto_pool_pct": 1.06,
+              "win_odds": 46.54,
               "opening_win_odds": 9.57,
               "scratched": false,
               "is_upset": false,
@@ -3123,11 +3121,11 @@
               "program_number": 10,
               "horse_name": "Time for Me to Fly (SE)",
               "driver_name": "Hannu Torvinen",
-              "forecast_pct": 15.5,
-              "betting_share_pct": 22.03,
+              "forecast_pct": 15.7,
+              "betting_share_pct": 20.09,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 27.24,
-              "win_odds": 3.94,
+              "toto_pool_pct": 27.03,
+              "win_odds": 4.32,
               "opening_win_odds": 9.57,
               "scratched": false,
               "is_upset": false,
@@ -3152,10 +3150,10 @@
               "horse_name": "Supreme Tarantella",
               "driver_name": "Tino Keväänranta",
               "forecast_pct": 2.8,
-              "betting_share_pct": 17.8,
+              "betting_share_pct": 19.63,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 5.8,
-              "win_odds": 4.88,
+              "toto_pool_pct": 5.67,
+              "win_odds": 4.43,
               "opening_win_odds": 9.57,
               "scratched": false,
               "is_upset": false,
@@ -3175,11 +3173,11 @@
               "program_number": 12,
               "horse_name": "BWT Johnny B Goode",
               "driver_name": "Niko Jokela",
-              "forecast_pct": 6.5,
-              "betting_share_pct": 7.63,
+              "forecast_pct": 6.6,
+              "betting_share_pct": 6.07,
               "toto_pool_name": "Toto75",
-              "toto_pool_pct": 4.4,
-              "win_odds": 11.4,
+              "toto_pool_pct": 3.66,
+              "win_odds": 14.32,
               "opening_win_odds": 17.4,
               "scratched": false,
               "is_upset": false,
@@ -3399,7 +3397,29 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 2,
+            "top2_pair": [
+              2,
+              5
+            ],
+            "placements": {
+              "2": 1,
+              "5": 2,
+              "4": 3,
+              "6": 4,
+              "7": 5,
+              "1": 6,
+              "3": 7
+            },
+            "gallops": {
+              "2": true,
+              "3": true
+            },
+            "dq_codes": {},
+            "kaksari_payout": 4.52,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 2,
@@ -3594,7 +3614,26 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 7,
+            "top2_pair": [
+              6,
+              7
+            ],
+            "placements": {
+              "7": 1,
+              "6": 2,
+              "2": 3,
+              "1": 4,
+              "5": 5,
+              "3": 6,
+              "4": 7
+            },
+            "gallops": {},
+            "dq_codes": {},
+            "kaksari_payout": 3.3,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 3,
@@ -3783,7 +3822,26 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 3,
+            "top2_pair": [
+              3,
+              4
+            ],
+            "placements": {
+              "3": 1,
+              "4": 2,
+              "7": 3,
+              "1": 4,
+              "5": 5,
+              "6": 6,
+              "2": 7
+            },
+            "gallops": {},
+            "dq_codes": {},
+            "kaksari_payout": 8.05,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 4,
@@ -4070,7 +4128,33 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 11,
+            "top2_pair": [
+              7,
+              11
+            ],
+            "placements": {
+              "11": 1,
+              "7": 2,
+              "5": 3,
+              "9": 4,
+              "10": 5,
+              "8": 6,
+              "2": 7,
+              "6": 8,
+              "1": 9
+            },
+            "gallops": {
+              "10": true,
+              "4": true
+            },
+            "dq_codes": {
+              "4": "hpl"
+            },
+            "kaksari_payout": 55.57,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 5,
@@ -4309,7 +4393,31 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 8,
+            "top2_pair": [
+              6,
+              8
+            ],
+            "placements": {
+              "8": 1,
+              "6": 2,
+              "5": 3,
+              "3": 4,
+              "9": 5,
+              "4": 6,
+              "7": 7
+            },
+            "gallops": {
+              "6": true,
+              "1": true
+            },
+            "dq_codes": {
+              "1": "hpl"
+            },
+            "kaksari_payout": 20.83,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 6,
@@ -4317,8 +4425,8 @@
           "start_time": "14:50",
           "distance_m": 2140,
           "start_method": "auto",
-          "race_status": "OPEN",
-          "prediction_locked": false,
+          "race_status": "OFFICIAL",
+          "prediction_locked": true,
           "predicted_at": "2027-01-01 14:48:50",
           "is_novice": false,
           "kaksari_tier_key": "neutral",
@@ -4615,7 +4723,36 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 5,
+            "top2_pair": [
+              5,
+              11
+            ],
+            "placements": {
+              "5": 1,
+              "11": 2,
+              "4": 3,
+              "1": 4,
+              "10": 5,
+              "9": 6,
+              "3": 7,
+              "8": 8,
+              "2": 9
+            },
+            "gallops": {
+              "8": true,
+              "2": true,
+              "7": true,
+              "12": true
+            },
+            "dq_codes": {
+              "7": "hll",
+              "12": "hpl"
+            },
+            "kaksari_payout": 4.3,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 7,
@@ -4623,8 +4760,8 @@
           "start_time": "15:10",
           "distance_m": 2140,
           "start_method": "volt",
-          "race_status": "OPEN",
-          "prediction_locked": false,
+          "race_status": "OFFICIAL",
+          "prediction_locked": true,
           "predicted_at": "2027-01-01 14:48:50",
           "is_novice": false,
           "kaksari_tier_key": "skip",
@@ -4965,7 +5102,41 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 12,
+            "top2_pair": [
+              3,
+              12
+            ],
+            "placements": {
+              "12": 1,
+              "3": 2,
+              "2": 3,
+              "4": 4,
+              "5": 5,
+              "10": 6,
+              "7": 7,
+              "8": 8,
+              "13": 9,
+              "9": 102,
+              "1": 106
+            },
+            "gallops": {
+              "7": true,
+              "6": true,
+              "9": true,
+              "1": true,
+              "11": true
+            },
+            "dq_codes": {
+              "6": "hpl",
+              "9": "hlo",
+              "1": "hlo",
+              "11": "k"
+            },
+            "kaksari_payout": 66.98,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 8,
@@ -4973,8 +5144,8 @@
           "start_time": "15:25",
           "distance_m": 2140,
           "start_method": "auto",
-          "race_status": "OPEN",
-          "prediction_locked": false,
+          "race_status": "OFFICIAL",
+          "prediction_locked": true,
           "predicted_at": "2027-01-01 14:48:50",
           "is_novice": false,
           "kaksari_tier_key": "strong",
@@ -4991,7 +5162,15 @@
               "prob_pct": 18.2,
               "odds_limit": 5.48,
               "market_odds": 6.18,
-              "ev": 1.128
+              "ev": 1.128,
+              "stake_units": 1.0,
+              "payout": 12.51,
+              "top2_pair": [
+                1,
+                8
+              ],
+              "hit": false,
+              "return_units": 0.0
             }
           ],
           "runners": [
@@ -5242,7 +5421,31 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 1,
+            "top2_pair": [
+              1,
+              8
+            ],
+            "placements": {
+              "1": 1,
+              "8": 2,
+              "9": 3,
+              "7": 4,
+              "10": 5,
+              "6": 6,
+              "3": 7,
+              "2": 8,
+              "5": 9,
+              "4": 10
+            },
+            "gallops": {
+              "4": true
+            },
+            "dq_codes": {},
+            "kaksari_payout": 12.51,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 9,
@@ -5250,8 +5453,8 @@
           "start_time": "15:40",
           "distance_m": 2140,
           "start_method": "auto",
-          "race_status": "OPEN",
-          "prediction_locked": false,
+          "race_status": "OFFICIAL",
+          "prediction_locked": true,
           "predicted_at": "2027-01-01 14:48:50",
           "is_novice": false,
           "kaksari_tier_key": "neutral",
@@ -5476,7 +5679,30 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 9,
+            "top2_pair": [
+              6,
+              9
+            ],
+            "placements": {
+              "9": 1,
+              "6": 2,
+              "3": 3,
+              "4": 4,
+              "2": 5,
+              "7": 6,
+              "5": 7
+            },
+            "gallops": {
+              "1": true
+            },
+            "dq_codes": {
+              "1": "hpl"
+            },
+            "kaksari_payout": 21.98,
+            "hippos_enriched": true
+          }
         }
       ]
     },
@@ -5509,14 +5735,30 @@
               "prob_pct": 10.1,
               "odds_limit": 9.91,
               "market_odds": 32.2,
-              "ev": 3.25
+              "ev": 3.25,
+              "stake_units": 1.0,
+              "payout": 11.13,
+              "top2_pair": [
+                1,
+                8
+              ],
+              "hit": false,
+              "return_units": 0.0
             },
             {
               "pair": "1-3",
               "prob_pct": 11.2,
               "odds_limit": 8.92,
               "market_odds": 15.78,
-              "ev": 1.769
+              "ev": 1.769,
+              "stake_units": 1.0,
+              "payout": 11.13,
+              "top2_pair": [
+                1,
+                8
+              ],
+              "hit": false,
+              "return_units": 0.0
             }
           ],
           "runners": [
@@ -5742,7 +5984,28 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 8,
+            "top2_pair": [
+              1,
+              8
+            ],
+            "placements": {
+              "8": 1,
+              "1": 2,
+              "3": 3,
+              "7": 4,
+              "5": 5,
+              "4": 6,
+              "9": 7,
+              "2": 8,
+              "6": 9
+            },
+            "gallops": {},
+            "dq_codes": {},
+            "kaksari_payout": 11.13,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 2,
@@ -5936,7 +6199,26 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 1,
+            "top2_pair": [
+              1,
+              6
+            ],
+            "placements": {
+              "1": 1,
+              "6": 2,
+              "7": 3,
+              "5": 4,
+              "2": 5,
+              "3": 6,
+              "4": 7
+            },
+            "gallops": {},
+            "dq_codes": {},
+            "kaksari_payout": 3.14,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 3,
@@ -6160,7 +6442,27 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 4,
+            "top2_pair": [
+              4,
+              5
+            ],
+            "placements": {
+              "4": 1,
+              "5": 2,
+              "6": 3,
+              "3": 4,
+              "1": 5,
+              "7": 6,
+              "8": 7,
+              "2": 8
+            },
+            "gallops": {},
+            "dq_codes": {},
+            "kaksari_payout": 3.69,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 4,
@@ -6426,7 +6728,32 @@
               "factor_scores": {}
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 8,
+            "top2_pair": [
+              6,
+              8
+            ],
+            "placements": {
+              "8": 1,
+              "6": 2,
+              "3": 3,
+              "5": 4,
+              "2": 5,
+              "9": 6,
+              "7": 7
+            },
+            "gallops": {
+              "2": true,
+              "1": true
+            },
+            "dq_codes": {
+              "1": "hpl",
+              "4": "k"
+            },
+            "kaksari_payout": 17.58,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 5,
@@ -6657,7 +6984,27 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 2,
+            "top2_pair": [
+              2,
+              6
+            ],
+            "placements": {
+              "2": 1,
+              "6": 2,
+              "1": 3,
+              "4": 4,
+              "8": 5,
+              "7": 6,
+              "3": 7,
+              "5": 8
+            },
+            "gallops": {},
+            "dq_codes": {},
+            "kaksari_payout": 17.28,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 6,
@@ -6902,7 +7249,28 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 8,
+            "top2_pair": [
+              1,
+              8
+            ],
+            "placements": {
+              "8": 1,
+              "1": 2,
+              "5": 3,
+              "6": 4,
+              "9": 5,
+              "7": 6,
+              "3": 7
+            },
+            "gallops": {
+              "7": true
+            },
+            "dq_codes": {},
+            "kaksari_payout": 5.84,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 7,
@@ -7219,7 +7587,32 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 11,
+            "top2_pair": [
+              4,
+              11
+            ],
+            "placements": {
+              "11": 1,
+              "4": 2,
+              "10": 3,
+              "7": 4,
+              "1": 5,
+              "2": 6,
+              "8": 7,
+              "12": 8,
+              "9": 9,
+              "3": 10,
+              "6": 11
+            },
+            "gallops": {
+              "1": true
+            },
+            "dq_codes": {},
+            "kaksari_payout": 260.5,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 8,
@@ -7469,7 +7862,30 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 1,
+            "top2_pair": [
+              1,
+              6
+            ],
+            "placements": {
+              "1": 1,
+              "6": 2,
+              "4": 3,
+              "9": 4,
+              "3": 5,
+              "7": 6,
+              "5": 7
+            },
+            "gallops": {
+              "2": true
+            },
+            "dq_codes": {
+              "2": "hpl"
+            },
+            "kaksari_payout": 15.45,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 9,
@@ -7654,7 +8070,28 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 6,
+            "top2_pair": [
+              1,
+              6
+            ],
+            "placements": {
+              "6": 1,
+              "1": 2,
+              "7": 3,
+              "3": 4,
+              "2": 103
+            },
+            "gallops": {
+              "2": true
+            },
+            "dq_codes": {
+              "2": "hlo"
+            },
+            "kaksari_payout": 1.81,
+            "hippos_enriched": true
+          }
         }
       ]
     },
@@ -7687,7 +8124,15 @@
               "prob_pct": 5.4,
               "odds_limit": 18.53,
               "market_odds": 44.54,
-              "ev": 2.403
+              "ev": 2.403,
+              "stake_units": 1.0,
+              "payout": 113.56,
+              "top2_pair": [
+                5,
+                10
+              ],
+              "hit": false,
+              "return_units": 0.0
             }
           ],
           "runners": [
@@ -8821,7 +9266,15 @@
               "prob_pct": 11.1,
               "odds_limit": 9.01,
               "market_odds": 15.69,
-              "ev": 1.741
+              "ev": 1.741,
+              "stake_units": 1.0,
+              "payout": 5.44,
+              "top2_pair": [
+                1,
+                8
+              ],
+              "hit": false,
+              "return_units": 0.0
             }
           ],
           "runners": [
@@ -9445,7 +9898,31 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 3,
+            "top2_pair": [
+              3,
+              5
+            ],
+            "placements": {
+              "3": 1,
+              "5": 2,
+              "6": 3,
+              "9": 4,
+              "11": 5,
+              "7": 6,
+              "10": 7,
+              "2": 8,
+              "12": 9,
+              "4": 10,
+              "8": 11,
+              "1": 12
+            },
+            "gallops": {},
+            "dq_codes": {},
+            "kaksari_payout": 23.09,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 7,
@@ -9471,7 +9948,15 @@
               "prob_pct": 11.4,
               "odds_limit": 8.76,
               "market_odds": 13.22,
-              "ev": 1.51
+              "ev": 1.51,
+              "stake_units": 1.0,
+              "payout": 12.98,
+              "top2_pair": [
+                2,
+                11
+              ],
+              "hit": false,
+              "return_units": 0.0
             }
           ],
           "runners": [
@@ -9779,7 +10264,34 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 2,
+            "top2_pair": [
+              2,
+              11
+            ],
+            "placements": {
+              "2": 1,
+              "11": 2,
+              "8": 3,
+              "12": 4,
+              "6": 5,
+              "1": 6,
+              "13": 7,
+              "10": 8,
+              "3": 9,
+              "4": 10,
+              "5": 11,
+              "9": 12
+            },
+            "gallops": {
+              "1": true,
+              "9": true
+            },
+            "dq_codes": {},
+            "kaksari_payout": 12.98,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 8,
@@ -9999,7 +10511,26 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 8,
+            "top2_pair": [
+              7,
+              8
+            ],
+            "placements": {
+              "8": 1,
+              "7": 2,
+              "2": 3,
+              "5": 4,
+              "6": 5,
+              "1": 6,
+              "3": 7
+            },
+            "gallops": {},
+            "dq_codes": {},
+            "kaksari_payout": 25.0,
+            "hippos_enriched": true
+          }
         },
         {
           "race_number": 9,
@@ -10007,8 +10538,8 @@
           "start_time": "20:43",
           "distance_m": 2100,
           "start_method": "volt",
-          "race_status": "OPEN",
-          "prediction_locked": false,
+          "race_status": "OFFICIAL",
+          "prediction_locked": true,
           "predicted_at": "2026-12-29 20:47:59",
           "is_novice": false,
           "kaksari_tier_key": "skip",
@@ -10307,7 +10838,39 @@
               }
             }
           ],
-          "outcome": null
+          "outcome": {
+            "winner": 9,
+            "top2_pair": [
+              3,
+              9
+            ],
+            "placements": {
+              "9": 1,
+              "3": 2,
+              "12": 3,
+              "5": 4,
+              "8": 5,
+              "2": 6,
+              "11": 7
+            },
+            "gallops": {
+              "8": true,
+              "2": true,
+              "1": true,
+              "6": true,
+              "7": true,
+              "10": true
+            },
+            "dq_codes": {
+              "1": "hpl",
+              "4": "k",
+              "6": "hll",
+              "7": "k",
+              "10": "hll"
+            },
+            "kaksari_payout": 45.01,
+            "hippos_enriched": true
+          }
         }
       ]
     },

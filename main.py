@@ -744,6 +744,25 @@ def settle_selected_bets_outcomes(
     return updated_count
 
 
+def _enrich_kaksari_picks_with_outcome(race_entry: Dict[str, Any]) -> None:
+    """Merkitse lähdön Kaksari-suosituksiin toteutunut osumatieto, kerroin ja 1.0 yksikön panos."""
+    out = race_entry.get("outcome")
+    if not isinstance(out, dict) or not out.get("top2_pair"):
+        return
+    win_pair = tuple(sorted(int(x) for x in out["top2_pair"]))
+    payout = float(out.get("kaksari_payout") or 0.0)
+    for pick in race_entry.get("kaksari_picks") or []:
+        if not isinstance(pick, dict):
+            continue
+        parts = [int(x) for x in str(pick.get("pair") or "").split("-") if x.strip().isdigit()]
+        won = len(parts) == 2 and tuple(sorted(parts)) == win_pair and payout > 0
+        pick["stake_units"] = float(pick.get("stake_units") or 1.0)
+        pick["payout"] = round(payout, 2)
+        pick["top2_pair"] = list(win_pair)
+        pick["hit"] = won
+        pick["return_units"] = round(payout * pick["stake_units"], 2) if won else 0.0
+
+
 def _update_predictions_history(
     report: Any,
     history_path: Path,
@@ -799,6 +818,7 @@ def _update_predictions_history(
                         track_name=p_track,
                         hippos_tc=hippos_tc_map[ck],
                     )
+                _enrich_kaksari_picks_with_outcome(past_race)
 
     existing_card: Optional[Dict[str, Any]] = None
     for c_item in cards:
@@ -903,6 +923,7 @@ def _update_predictions_history(
                 track_name=card.track_name,
                 hippos_tc=htc,
             )
+        _enrich_kaksari_picks_with_outcome(race_entry)
 
         new_races_list.append(race_entry)
 
