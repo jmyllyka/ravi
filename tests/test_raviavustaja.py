@@ -1110,6 +1110,70 @@ class TestRaviavustaja(unittest.TestCase):
         neutral = _heuristic_comment_analysis(3, 1, "Tasuri", "Valmentaja", "Tasainen suorittaja näistä asemista.")
         self.assertGreaterEqual(neutral.score, 0)
 
+        # Kaksijakoinen / varauksia sisältävä kommentti ei saa koskaan +1 tai +2
+        hedged = _heuristic_comment_analysis(
+            4,
+            5,
+            "Epävarma Suosikki",
+            "Valmentaja",
+            "Oli viimeksi nahkea, vaikka paikka oli hyvä. Pieni arvoitus ja paikka on hieman haastava, vaikka parantaa saattaa.",
+        )
+        self.assertLessEqual(hedged.score, 0)
+
+        for caveat_txt in (
+            "Tarvitsee startin alle, sija olisi hyvä tästä.",
+            "Katsotaan mitä tekee, parhaimmillaan voisi riittää, mutta paikka on haastava.",
+        ):
+            res_c = _heuristic_comment_analysis(4, 6, "Varovainen", "Valmentaja", caveat_txt)
+            self.assertLessEqual(res_c.score, 0, f"Varauksellinen kommentti sai positiivisen pisteen: {caveat_txt}")
+
+        # Yksiselitteinen huippukunto ilman varauksia saa +2
+        confident = _heuristic_comment_analysis(
+            5,
+            1,
+            "Tähti",
+            "Valmentaja",
+            "Hevonen on huippukunnossa ja voittaa normaalijuoksulla.",
+        )
+        self.assertEqual(confident.score, 2)
+
+        # Gemini-promptti ja post-prosessointi estävät +2-yliarvioinnin varauksellisessa kommentissa
+        card_gem = build_demo_race_card(target_date="2026-07-15", track_name="Vermo", use_live_weather=False)
+        card_gem.races[0].runners[0].raw_comment = (
+            "Oli viimeksi nahkea. Hevonen on pieni arvoitus ja paikka on hieman haastava."
+        )
+        captured_prompts = []
+
+        def _fake_urlopen(req, timeout=20.0):
+            req_body = __import__("json").loads(req.data.decode("utf-8"))
+            captured_prompts.append(req_body["contents"][0]["parts"][0]["text"])
+            fake_rows = [
+                {
+                    "race_number": 1,
+                    "program_number": card_gem.races[0].runners[0].program_number,
+                    "summary": "Oli viimeksi nahkea, paikka haastava.",
+                    "score": 2,
+                }
+            ]
+            m_resp = MagicMock()
+            m_resp.__enter__.return_value = m_resp
+            m_resp.__exit__.return_value = False
+            m_resp.read.return_value = __import__("json").dumps(
+                {"candidates": [{"content": {"parts": [{"text": __import__("json").dumps(fake_rows)}]}}]}
+            ).encode("utf-8")
+            return m_resp
+
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "fake-key"}, clear=False), patch(
+            "comment_analyzer.requests", None
+        ), patch("comment_analyzer.urllib.request.urlopen", side_effect=_fake_urlopen):
+            gem_map = analyze_card_comments(card_gem, fetch_feeds=False)
+        self.assertTrue(captured_prompts)
+        self.assertIn("TIUKAT PISTEYTYSSÄÄNNÖT", captured_prompts[0])
+        self.assertIn("EI KOSKAAN +1 tai +2", captured_prompts[0])
+        self.assertIn("Erota valmentajan kommentti ja toimittajan/vihjaajan arvio", captured_prompts[0])
+        pno0 = card_gem.races[0].runners[0].program_number
+        self.assertLessEqual(gem_map[(1, pno0)].score, 0)
+
     def test_recent_winner_gallop_relief_archive_and_hippos_calibration(self) -> None:
         w = WeatherInfo("Kuopio", 62.9, 27.7, 0.0, 1.0, 0.0, 0.0, 0.0, 3.0, "Pouta", "hyvä", "Hyvä")
         # Molemmilla 2/5 laukkaa, täsmälleen samat muut statsit — A:lla viimeisin startti voitto (1), B:llä 5. sija

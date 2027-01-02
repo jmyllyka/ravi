@@ -189,6 +189,45 @@ NEGATIVE_LEADING_CONTEXT_FOR_KEULA: tuple[str, ...] = (
     "antautui",
 )
 
+# Varaukset, epävarmuustekijät ja negatiiviset havainnot, jotka estävät +1/+2-arvosanan antamisen
+CAVEAT_UNCERTAINTY_PHRASES: tuple[str, ...] = (
+    "nahkea",
+    "nahkeahko",
+    "arvoitus",
+    "pieni arvoitus",
+    "kysymysmerkki",
+    "kysymyksiä",
+    "haastava paikka",
+    "paikka on hieman haastava",
+    "paikka on haastava",
+    "haastavalta paikalta",
+    "hieman haastava",
+    "tarvitsee startin",
+    "kaipaa startin",
+    "startti alle",
+    "sija olisi hyvä",
+    "rahoille",
+    "katsotaan",
+    "katsellaan",
+    "voisi riittää, mutta",
+    "parhaimmillaan voisi riittää",
+    "riittää, mutta",
+    "epävarma",
+    "varovainen",
+    "ehjää juoksua",
+    "haetaan ehjää",
+    "vain tasainen",
+    "tasapaksu",
+    "nätillä ajolla",
+    "normaalia heikommat",
+    "vaikeuksia",
+    "keskenkuntoinen",
+    "tauon jäljiltä kesken",
+    "ongelmia",
+    "ei parhaimmillaan",
+    "laukkariski",
+)
+
 
 def _has_non_negated_phrase(
     text_low: str,
@@ -232,6 +271,18 @@ def _has_non_negated_phrase(
         start = idx + len(phrase)
 
 
+def _has_caveat_or_uncertainty(text: str) -> bool:
+    """Tarkista sisältääkö kommentti varauksia, epävarmuutta tai negatiivisia havaintoja."""
+    low = (text or "").lower()
+    if not low:
+        return False
+    if any(_has_non_negated_phrase(low, phrase) for phrase in CAVEAT_UNCERTAINTY_PHRASES):
+        return True
+    if any(_has_non_negated_phrase(low, phrase) for phrase in NEGATIVE_RUNNING_PHRASES):
+        return True
+    return False
+
+
 def detect_running_comment_signal(text: str) -> tuple[str, Optional[float]]:
     """
     Tunnista juoksunkulkuun ja piilevään vireeseen viittaavat vihjefraasit.
@@ -270,6 +321,10 @@ def _heuristic_comment_analysis(
     strong_pos = (
         "huippukunto",
         "huippukunnossa",
+        "tosi kova luotto",
+        "kova luotto",
+        "voittaa normaalijuoksulla",
+        "parantaa paljon",
         "haetaan voittoa",
         "erittäin vahva",
         "tähtää voittoon",
@@ -329,11 +384,24 @@ def _heuristic_comment_analysis(
         "varovainen",
         "rahoille",
         "haetaan ehjää",
+        "ehjää juoksua",
         "vain tasainen",
         "tasapaksu",
         "katsellaan",
+        "katsotaan",
         "nätillä ajolla",
         "normaalia heikommat",
+        "nahkea",
+        "nahkeahko",
+        "arvoitus",
+        "haastava paikka",
+        "hieman haastava",
+        "haastavalta paikalta",
+        "tarvitsee startin",
+        "kaipaa startin",
+        "sija olisi hyvä",
+        "epävarma",
+        "kysymysmerkki",
     )
     strong_neg = (
         "vaikeuksia",
@@ -375,6 +443,11 @@ def _heuristic_comment_analysis(
         score = -2
     elif net < 0:
         score = -1
+
+    # Tiukka varaus-/epävarmuussuoja: jos tekstissä on vähänkään varauksia, epävarmuutta tai negatiivisia havaintoja,
+    # arvosana saa olla korkeintaan 0 tai -1 (ei koskaan +1 tai +2).
+    if _has_caveat_or_uncertainty(raw_comment) and score >= 0:
+        score = -1 if neg_points > pos_points else 0
 
     # Poimitaan tiivistelmään mieluiten se virke, jossa juoksunkulku-/vihjesignaali mainitaan.
     # Vältetään pilkkomista suomen kielen järjestyslukujen ("3.", "22.11.") kohdalta.
@@ -418,20 +491,30 @@ def _call_gemini_batch(
         "Olet suomalaisen raviurheilun asiantuntija. Analysoi alla olevat hevoskohtaiset tallikommentit, "
         "Toto-vihjetekstit (🔥-liekki merkitsee vihjaajan pääideaa) ja edellisten juoksujen juoksuselostukset.\n"
         "Tunnista erityisesti piilevät juoksunkulkusignaalit sekä vahvat keula-/kirisignaalit:\n"
-        '- POSITIIVISET (nostavat arviota): "🔥", "jäi pussiin", "voimia jäljellä", "tilaa liian myöhään", '
+        '- POSITIIVISET (nostavat arviota vain jos ei varauksia): "🔥", "jäi pussiin", "voimia jäljellä", "tilaa liian myöhään", '
         '"terävä lopetus", "treenitietojen mukaan parantaa", "epäonninen juoksu", "keulapaikalle", "johtopaikan", '
         '"onnistunee vaivatta", "vakuuttavasti", "lujaa loppuun", "ei kierrettävissä", "hyvä kakkonen".\n'
-        '- NEGATIIVISET (laskevat arviota): "taipui keulasta", "väsyi pahoin", "ei vakuuttanut".\n\n'
+        '- NEGATIIVISET / VARAUKSET (rajoittavat tai laskevat arviota): "taipui keulasta", "väsyi pahoin", "ei vakuuttanut", '
+        '"nahkea", "arvoitus", "haastava paikka", "tarvitsee startin", "sija olisi hyvä", "katsotaan", '
+        '"parhaimmillaan voisi riittää, mutta...".\n\n'
+        "TIUKAT PISTEYTYSSÄÄNNÖT (NOUDATA EHDOTTOMASTI):\n"
+        '1. +2 (Huippukunto / haetaan voittoa): Anna +2 VAIN silloin, kun kommentti on yksiselitteisen luottavainen ja täysin ilman varauksia '
+        '(esim. "huippukunnossa", "tosi kova luotto", "voittaa normaalijuoksulla", "parantaa paljon").\n'
+        '2. Varaukset ja epävarmuus: Jos kommentissa on vähänkään varauksia, epävarmuutta tai negatiivisia havaintoja '
+        '(esim. "nahkea", "arvoitus", "haastava paikka", "tarvitsee startin", "sija olisi hyvä", "katsotaan", '
+        '"parhaimmillaan voisi riittää, mutta..."), arvosana saa olla KORKEINTAAN 0 tai -1 — EI KOSKAAN +1 tai +2.\n'
+        "3. Erota valmentajan kommentti ja toimittajan/vihjaajan arvio: jos valmentaja ei ole luvannut huippukuntoa ja "
+        "vihjaaja/toimittaja mainitsee epävarmuuden tai haastavan lähtöpaikan/vireen, pisteytä varovaisesti (0 tai -1).\n\n"
         "Palauta JSON-taulukko, jossa jokaiselle syötteen hevoselle on objekti kentillä:\n"
         '- "race_number": kokonaisluku\n'
         '- "program_number": kokonaisluku\n'
         '- "summary": tiivistetty kommentti yhtenä ytimekkäänä suomenkielisenä lauseena (mainitse rata/juoksunkulku jos annettu, esim. "Jäi pussiin Bodenissa, parantaa")\n'
         '- "score": kokonaisluku asteikolla:\n'
         "    -2 = vaikeuksia / keskenkuntoinen / taipui selvästi\n"
-        "    -1 = varovainen / rahasija tavoitteena / heikko viime juoksu\n"
-        "     0 = neutraali\n"
-        "     1 = hyvä viimeistely / toiveikas / piilevä vahva juoksu (pussissa, voimia jäi)\n"
-        "     2 = huippukunto / haetaan voittoa\n"
+        "    -1 = varovainen / rahasija tavoitteena / heikko tai nahkea viime juoksu / epävarma tai haastava paikka\n"
+        "     0 = neutraali tai kaksijakoinen / varauksia sisältävä arvio\n"
+        "     1 = hyvä viimeistely / toiveikas / piilevä vahva juoksu (ilman varauksia)\n"
+        "     2 = yksiselitteinen huippukunto / kova luotto / haetaan voittoa (täysin ilman varauksia)\n"
         '- "running_signal": "positive", "negative" tai "none" riippuen siitä, löytyykö tekstistä piilevä juoksunkulkusignaali\n\n'
         f"Syötedata:\n{json.dumps(items, ensure_ascii=False)}"
     )
@@ -560,6 +643,8 @@ def analyze_card_comments(
                     raw_txt = raw_by_runner.get(key, "")
                     summary_txt = str(row["summary"]).strip()
                     clamped_score = max(-2, min(2, int(row["score"])))
+                    if clamped_score > 0 and (_has_caveat_or_uncertainty(raw_txt) or _has_caveat_or_uncertainty(summary_txt)):
+                        clamped_score = 0
                     run_sig, run_imp = detect_running_comment_signal(f"{raw_txt} {summary_txt}")
                     gem_sig = str(row.get("running_signal") or "").strip().lower()
                     if not run_sig and gem_sig in {"positive", "negative"}:
