@@ -1767,6 +1767,58 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertIn("runner.v_pct !== null && runner.v_pct !== undefined", html)
             self.assertIn("updateVGameSystem();", html)
 
+    def test_toto75_budget_expansion_15_to_20_eur_with_value_challengers(self) -> None:
+        from web_generator import generate_web_report
+
+        w = WeatherInfo("Seinäjoki", 62.7, 22.8, -1.0, 0.0, -1.0, -1.0, 0.0, 2.0, "Pouta", "talvirata", "Talvirata")
+        races = []
+        analyses = []
+        for idx in range(1, 8):
+            sm = "auto" if idx == 1 else "volt"
+            r = Race(idx, "Lämminveriset", "15:00", 2100, sm, 5000, "Seinäjoki", [], toto_pool_name="Toto75", toto_pool_id=755)
+            if idx == 1:
+                # 1 huippuvarma (44 % vs 42 %), ei pidä laajentaa jos muut riittävät
+                ha = [
+                    HorseAnalysis(idx, 1, "Varma Tähti", "Kuski A", 1, 2100, 0, 42.0, 2.1, 1.0, 44.0, toto_pool_name="Toto75", toto_pool_pct=42.0),
+                    HorseAnalysis(idx, 2, "Pieni Haastaja", "Kuski B", 2, 2100, 0, 6.0, 12.0, 0.2, 10.0, toto_pool_name="Toto75", toto_pool_pct=6.0),
+                    HorseAnalysis(idx, 3, "Statisti", "Kuski C", 3, 2100, 0, 52.0, 3.0, 0.1, 46.0, toto_pool_name="Toto75", toto_pool_pct=52.0),
+                ]
+            else:
+                # Voltti: #1 (39 %) & #2 (39 %) eivät ole >=40 % varmoja, summa 78 % >= 78 % -> perusrunko 64 riviä (3,20 €),
+                # ja #3 (11 % vs 4 %) + #4 (10 % vs 3 %) lisätään arvo-haastajina kunnes 300–400 riviä (15–20 €);
+                # AlleRajan (#5, 5 % vs 1 %) alle 9 % ei kelpaa lisäykseen.
+                ha = [
+                    HorseAnalysis(idx, 1, f"Suosikki {idx}", "Kuski A", 1, 2100, 0, 41.0, 2.2, 0.8, 39.0, toto_pool_name="Toto75", toto_pool_pct=41.0),
+                    HorseAnalysis(idx, 2, f"Toinen {idx}", "Kuski B", 2, 2100, 0, 40.0, 2.5, 0.6, 39.0, toto_pool_name="Toto75", toto_pool_pct=40.0),
+                    HorseAnalysis(idx, 3, f"ArvoHaastajaA {idx}", "Kuski C", 3, 2100, 0, 4.0, 15.0, 0.5, 11.0, toto_pool_name="Toto75", toto_pool_pct=4.0),
+                    HorseAnalysis(idx, 4, f"ArvoHaastajaB {idx}", "Kuski D", 4, 2100, 0, 3.0, 20.0, 0.4, 10.0, toto_pool_name="Toto75", toto_pool_pct=3.0),
+                    HorseAnalysis(idx, 5, f"AlleRajan {idx}", "Kuski F", 5, 2100, 0, 1.0, 30.0, 0.1, 5.0, toto_pool_name="Toto75", toto_pool_pct=1.0),
+                ]
+            races.append(r)
+            analyses.append(RaceAnalysis(r, ha))
+
+        v_sys = build_v_game_system(analyses)
+        assert v_sys is not None
+        self.assertEqual(v_sys.pool_name, "Toto75")
+        self.assertEqual(v_sys.row_price, 0.05)
+        self.assertGreaterEqual(v_sys.total_rows, 300)
+        self.assertLessEqual(v_sys.total_rows, 400)
+        self.assertGreaterEqual(v_sys.total_cost_eur, 15.0)
+        self.assertLessEqual(v_sys.total_cost_eur, 20.0)
+        # Varmakohde säilyy varmana eikä alle 9 % hevosia tai ylipelattuja lisätä
+        self.assertEqual(v_sys.legs[0].selections, [1])
+        all_labels = " ".join(lbl for leg in v_sys.legs for lbl in leg.runner_labels)
+        self.assertIn("+Haastaja (arvo)", all_labels)
+        self.assertFalse(any("AlleRajan" in lbl for leg in v_sys.legs for lbl in leg.runner_labels))
+
+        # Myös web-raportin staattinen ja JS-puoli sisältävät 15–20 € budjettilogiikan
+        rep = build_daily_report(RaceCard("2027-01-02", "Seinäjoki", "Sj", w, races), analyses)
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            html = generate_web_report(rep, Path(tmp_dir) / "t75_budget.html").read_text(encoding="utf-8")
+            self.assertIn("+Haastaja (arvo)", html)
+            self.assertIn("targetMinRows = isT75Pool ? 300 : 0", html)
+            self.assertIn("maxTotalRows = isT75Pool ? 400", html)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -63,13 +63,17 @@ def classify_v_game_runners(race_analyses: List[RaceAnalysis]) -> None:
                 h.v_tag_label = "⚠️ YLIPELATTU SUOSIKKI"
 
 
-def build_v_game_system(race_analyses: List[RaceAnalysis], max_total_rows: int = 160) -> Optional[VGameSystem]:
+def build_v_game_system(race_analyses: List[RaceAnalysis], max_total_rows: Optional[int] = None) -> Optional[VGameSystem]:
     """
     Muodosta päivän pää-V-peliin ehdotettu systeemirunko:
     - Jos >= 35 % varmoja löytyy: 1–2 varmaa + 2–4 merkkiä muihin kohteisiin.
     - Jos >= 35 % varmaa ei löydy: valitse korkeimman positiivisen edun kärkihevonen (>= 24 %)
       "🔑 Tukipilari / Ideavarma" -lähdöksi (1–2 merkkiä) ja rajoita muut kohteet 2–4 merkkiin.
-    - Rajoita kokonaisrivimäärä aina järkevälle tasolle (<= max_total_rows, oletus 160).
+    - Mitoitus pelimuodon mukaan:
+      * Toto75 (0,05 €/rivi): tavoitebudjetti 15,00–20,00 € (300–400 riviä) täydentämällä
+        alipelatuilla arvo-haastajilla (ennuste >= 9.0 % ja Ennuste-% > Pelattu-%).
+      * Toto65 (0,10 €/rivi): max 150 riviä (~10–15 €).
+      * Toto5 / Toto4 (0,10 €/rivi): max 120 riviä (~6–12 €).
     """
     classify_v_game_runners(race_analyses)
 
@@ -87,6 +91,26 @@ def build_v_game_system(race_analyses: List[RaceAnalysis], max_total_rows: int =
         key=lambda p: (V_POOL_PRIORITY.get(p, 0), len(by_pool[p])),
     )
     pool_races = sorted(by_pool[primary_pool], key=lambda ra: ra.race.race_number)
+    p_upper = primary_pool.upper()
+    is_t75_pool = p_upper in {"TOTO75", "T75"}
+    if p_upper in {"TOTO75", "T75"}:
+        row_price = 0.05
+        default_max_rows = 400
+        target_min_rows = 300 if max_total_rows is None else 0
+    elif p_upper in {"TOTO76", "T76"}:
+        row_price = 0.05
+        default_max_rows = 240
+        target_min_rows = 0
+    elif p_upper in {"TOTO65", "T65"}:
+        row_price = 0.10
+        default_max_rows = 150
+        target_min_rows = 0
+    else:
+        row_price = 0.10
+        default_max_rows = 120
+        target_min_rows = 0
+
+    eff_max_rows = max_total_rows if max_total_rows is not None else default_max_rows
     max_bankers = 1 if len(pool_races) <= 4 else 2
 
     banker_candidates: List[Tuple[float, int, HorseAnalysis]] = []
@@ -181,8 +205,8 @@ def build_v_game_system(race_analyses: List[RaceAnalysis], max_total_rows: int =
         leg_picks.append(picked)
         leg_meta.append((idx, rnum, active, False, False))
 
-    # Varmista ettei kokonaisrivimäärä koskaan ylitä max_total_rows (esim. 160)
-    while leg_picks and math.prod(len(p) for p in leg_picks) > max_total_rows:
+    # Varmista ettei kokonaisrivimäärä koskaan ylitä eff_max_rows
+    while leg_picks and math.prod(len(p) for p in leg_picks) > eff_max_rows:
         trim_idx: Optional[int] = None
         trim_score = float("inf")
         for i, picked in enumerate(leg_picks):
@@ -199,13 +223,65 @@ def build_v_game_system(race_analyses: List[RaceAnalysis], max_total_rows: int =
             break
         leg_picks[trim_idx].pop()
 
+    # Toto75-budjetin täyttö (15,00 – 20,00 € = 300 – 400 riviä 0,05 € rivihinnalla)
+    added_value_nums_by_leg: List[set[int]] = [set() for _ in leg_picks]
+    if is_t75_pool and target_min_rows > 0 and leg_picks:
+        true_banker_count = len(banker_race_nums)
+        while True:
+            cur_rows = math.prod(len(p) for p in leg_picks)
+            if cur_rows >= target_min_rows:
+                break
+
+            def _pick_best_extra(allow_single_anchor: bool) -> Optional[Tuple[int, HorseAnalysis]]:
+                best_rank: Optional[Tuple[float, float, float]] = None
+                best_cand: Optional[Tuple[int, HorseAnalysis]] = None
+                for i, picked in enumerate(leg_picks):
+                    _, _, active, is_banker, is_pillar = leg_meta[i]
+                    if len(picked) >= 6:
+                        continue
+                    if is_banker or is_pillar:
+                        # Lukittuihin huippuvarmoihin ei lisätä jos kierroksella >= 2 varmaa;
+                        # jos 0–1 varmaa, laajennetaan tukipilari-/varmakohde vasta toissijaisena
+                        if not allow_single_anchor or (is_banker and true_banker_count >= 2):
+                            continue
+                    cur_len = len(picked)
+                    new_rows = (cur_rows // max(1, cur_len)) * (cur_len + 1)
+                    if new_rows > eff_max_rows:
+                        continue
+                    used_nums = {h.program_number for h in picked}
+                    for h in active:
+                        if h.program_number in used_nums or h.is_v_overbet:
+                            continue
+                        v_pct = h.toto_pool_pct if h.toto_pool_pct is not None else h.betting_share_pct
+                        if h.forecast_pct < 9.0 or h.forecast_pct <= v_pct:
+                            continue
+                        ev_ratio = h.forecast_pct / max(0.5, v_pct)
+                        edge = h.forecast_pct - v_pct
+                        rank = (ev_ratio, edge, h.forecast_pct)
+                        if best_rank is None or rank > best_rank:
+                            best_rank = rank
+                            best_cand = (i, h)
+                return best_cand
+
+            chosen = _pick_best_extra(allow_single_anchor=False)
+            if chosen is None and true_banker_count <= 1:
+                chosen = _pick_best_extra(allow_single_anchor=True)
+            if chosen is None:
+                break
+            c_idx, c_horse = chosen
+            leg_picks[c_idx].append(c_horse)
+            added_value_nums_by_leg[c_idx].add(c_horse.program_number)
+
     legs: List[VGameLeg] = []
     for i, picked in enumerate(leg_picks):
         idx, rnum, active, is_banker, is_pillar = leg_meta[i]
+        added_nums = added_value_nums_by_leg[i]
         sorted_p = sorted(picked, key=lambda h: h.program_number)
         labels = []
         for h in sorted_p:
-            if is_banker and h.program_number == banker_race_nums[rnum].program_number:
+            if h.program_number in added_nums:
+                tag = (" 💎" if h.is_v_idea else "") + " +Haastaja (arvo)"
+            elif is_banker and h.program_number == banker_race_nums[rnum].program_number:
                 tag = " 🔒"
             elif is_pillar and h.program_number == pillar_race_nums[rnum].program_number:
                 tag = " 🔑"
@@ -226,12 +302,14 @@ def build_v_game_system(race_analyses: List[RaceAnalysis], max_total_rows: int =
                 banker_nums=[h.program_number for h in active if h.is_v_banker],
                 idea_nums=[h.program_number for h in active if h.is_v_idea],
                 overbet_nums=[h.program_number for h in active if h.is_v_overbet],
-                is_banker_leg=(is_banker or is_pillar),
+                added_value_nums=sorted(added_nums),
+                is_banker_leg=bool((is_banker or is_pillar) and len(sorted_p) == 1),
                 runner_labels=labels,
             )
         )
 
     total_rows = math.prod(len(leg.selections) for leg in legs) if legs else 0
+    total_cost_eur = round(total_rows * row_price, 2)
     idea_candidates.sort(key=lambda x: x[0], reverse=True)
     overbet_candidates.sort(key=lambda x: x[0], reverse=True)
     best_banker_obj: Optional[HorseAnalysis] = None
@@ -300,6 +378,8 @@ def build_v_game_system(race_analyses: List[RaceAnalysis], max_total_rows: int =
         pool_name=primary_pool,
         legs=legs,
         total_rows=total_rows,
+        row_price=row_price,
+        total_cost_eur=total_cost_eur,
         best_banker=best_banker_obj,
         best_idea=idea_candidates[0][1] if idea_candidates else None,
         top_overbet=overbet_candidates[0][1] if overbet_candidates else None,

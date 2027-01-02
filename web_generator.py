@@ -259,7 +259,7 @@ def _render_v_system_box(report: DailyReport) -> str:
     legs_html = "\n".join(
         f'<div class="v-leg-card{" is-banker" if leg.is_banker_leg else ""}">'
         f'<div class="v-leg-head"><span>Kohde {leg.leg_number} (L{leg.race_number})</span>'
-        f'<span class="v-leg-cnt">{ ("VARMA" if leg.banker_nums else "TUKIPILARI") if leg.is_banker_leg else f"{len(leg.selections)} merkkiä" }</span></div>'
+        f'<span class="v-leg-cnt">{ ("VARMA" if (leg.banker_nums and leg.is_banker_leg) else "TUKIPILARI") if leg.is_banker_leg else f"{len(leg.selections)} merkkiä" }</span></div>'
         f'<div class="v-leg-picks">{", ".join(_esc(lbl) for lbl in leg.runner_labels)}</div>'
         f'</div>'
         for leg in v_sys.legs
@@ -277,14 +277,25 @@ def _render_v_system_box(report: DailyReport) -> str:
         jp_amt = f" {v_sys.jackpot_eur:,.0f} €".replace(",", " ") if v_sys.jackpot_eur > 0 else ""
         jp_badge_html = f' <span class="badge-upset" style="background:#b45309;margin-left:0.35rem;">JACKPOT{jp_amt}</span>'
 
+    p_up = v_sys.pool_name.upper()
+    row_price = v_sys.row_price if v_sys.row_price > 0 else (0.05 if p_up in {"TOTO75", "T75", "TOTO76", "T76"} else 0.10)
+    cost_eur = v_sys.total_cost_eur if v_sys.total_cost_eur > 0 else round(v_sys.total_rows * row_price, 2)
+    cost_txt = f"{cost_eur:.2f}".replace(".", ",")
+    if p_up in {"TOTO75", "T75"}:
+        sub_txt = "1–2 varmaa/tukipilaria + alipelatut arvo-haastajat (tavoite 15,00–20,00 € / 300–400 riviä)"
+    elif p_up in {"TOTO65", "T65"}:
+        sub_txt = "1–2 varmaa/tukipilaria + 2–4 merkkiä (max 150 riviä / ~10–15 €)"
+    else:
+        sub_txt = "1–2 varmaa/tukipilaria + 2–4 merkkiä (max 120 riviä / ~6–12 €)"
+
     return f"""
     <section class="v-system-box" id="v-system-panel">
       <div class="v-system-head">
         <div>
           <span class="v-pool-title">Ehdotettu V-pelirunko ({_esc(v_sys.pool_name)}){jp_badge_html}</span>
-          <span class="v-system-sub">1–2 varmaa/tukipilaria + 2–4 merkkiä (max 160 riviä)</span>
+          <span id="v-system-sub" class="v-system-sub">{_esc(sub_txt)}</span>
         </div>
-        <span id="v-system-rows" class="v-rows-pill">Kokonaisrivimäärä: {v_sys.total_rows} riviä</span>
+        <span id="v-system-rows" class="v-rows-pill">Kokonaisrivimäärä: {v_sys.total_rows} riviä ({cost_txt} €)</span>
       </div>
       {t75_tip_html}
       <div id="v-system-highlights" class="v-hl-strip">{"".join(highlights)}</div>
@@ -2930,8 +2941,14 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       if (!primaryPool || !(primaryPool.races || []).length) return;
 
       const legRaces = [...primaryPool.races].sort((a, b) => a - b);
+      const pNameUp = String(primaryPool.pool_name || "").toUpperCase();
+      const isT75Pool = (pNameUp === "TOTO75" || pNameUp === "T75");
+      const isT76Pool = (pNameUp === "TOTO76" || pNameUp === "T76");
+      const isT65Pool = (pNameUp === "TOTO65" || pNameUp === "T65");
+      const rowPrice = (isT75Pool || isT76Pool) ? 0.05 : 0.10;
+      const maxTotalRows = isT75Pool ? 400 : (isT76Pool ? 240 : (isT65Pool ? 150 : 120));
+      const targetMinRows = isT75Pool ? 300 : 0;
       const maxBankers = legRaces.length <= 4 ? 1 : 2;
-      const maxTotalRows = 160;
       const bankerCandidates = [];
       const pillarCandidates = [];
       const ideaCandidates = [];
@@ -3051,20 +3068,65 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         trimTarget.picked.pop();
       }}
 
+      // Toto75-budjetin täyttö (15,00 – 20,00 € = 300 – 400 riviä 0,05 € rivihinnalla)
+      const addedValueByRace = {{}};
+      if (isT75Pool && targetMinRows > 0 && legModels.length) {{
+        const trueBankerCount = Object.keys(bankerMap).length;
+        const pickBestExtra = (allowSingleAnchor) => {{
+          const curRows = legModels.reduce((acc, m) => acc * Math.max(1, m.picked.length), 1);
+          let best = null;
+          for (const m of legModels) {{
+            if (m.picked.length >= 6) continue;
+            if (m.isBanker || m.isPillar) {{
+              if (!allowSingleAnchor || (m.isBanker && trueBankerCount >= 2)) continue;
+            }}
+            const curLen = Math.max(1, m.picked.length);
+            const newRows = Math.floor(curRows / curLen) * (curLen + 1);
+            if (newRows > maxTotalRows) continue;
+            const usedNums = new Set(m.picked.map(x => x.num));
+            for (const h of (activeByRace[m.rn] || [])) {{
+              if (usedNums.has(h.num) || h.isOverbet) continue;
+              if (h.forecast < 9.0 || h.forecast <= h.vPct) continue;
+              const evRatio = h.forecast / Math.max(0.5, h.vPct);
+              const edge = h.forecast - h.vPct;
+              if (
+                !best ||
+                evRatio > best.evRatio + 1e-9 ||
+                (Math.abs(evRatio - best.evRatio) <= 1e-9 && (edge > best.edge + 1e-9 || (Math.abs(edge - best.edge) <= 1e-9 && h.forecast > best.h.forecast)))
+              ) {{
+                best = {{ m, h, evRatio, edge }};
+              }}
+            }}
+          }}
+          return best;
+        }};
+        while (legModels.reduce((acc, m) => acc * Math.max(1, m.picked.length), 1) < targetMinRows) {{
+          let chosen = pickBestExtra(false);
+          if (!chosen && trueBankerCount <= 1) chosen = pickBestExtra(true);
+          if (!chosen) break;
+          chosen.m.picked.push(chosen.h);
+          if (!addedValueByRace[chosen.m.rn]) addedValueByRace[chosen.m.rn] = new Set();
+          addedValueByRace[chosen.m.rn].add(chosen.h.num);
+        }}
+      }}
+
       let totalRows = 1;
       const legsHtml = legModels.map(m => {{
         const sortedP = [...m.picked].sort((a, b) => a.num - b.num);
         totalRows *= Math.max(1, sortedP.length);
+        const addedSet = addedValueByRace[m.rn] || new Set();
         const labels = sortedP.map(h => {{
           let tag = "";
-          if (m.isBanker && bankerMap[m.rn] && h.num === bankerMap[m.rn].num) tag = " 🔒";
+          if (addedSet.has(h.num)) tag = (h.isIdea ? " 💎" : "") + " +Haastaja (arvo)";
+          else if (m.isBanker && bankerMap[m.rn] && h.num === bankerMap[m.rn].num) tag = " 🔒";
           else if (m.isPillar && pillarMap[m.rn] && h.num === pillarMap[m.rn].num) tag = " 🔑";
           else if (h.isIdea) tag = " 💎";
           else if (h.isOverbet) tag = " ⚠️";
           return `#${{h.num}} ${{escHtml(h.name)}}${{tag}}`;
         }});
-        const cls = (m.isBanker || m.isPillar) ? "v-leg-card is-banker" : "v-leg-card";
-        const cntTxt = m.isBanker ? "VARMA" : (m.isPillar ? "TUKIPILARI" : `${{sortedP.length}} merkkiä`);
+        const isSingleAnchor = (m.isBanker || m.isPillar) && sortedP.length === 1;
+        const cls = isSingleAnchor ? "v-leg-card is-banker" : "v-leg-card";
+        const cntTxt = isSingleAnchor ? (m.isBanker ? "VARMA" : "TUKIPILARI") : `${{sortedP.length}} merkkiä`;
         return (
           `<div class="${{cls}}">` +
           `<div class="v-leg-head"><span>Kohde ${{m.idx + 1}} (L${{m.rn}})</span><span class="v-leg-cnt">${{cntTxt}}</span></div>` +
@@ -3073,10 +3135,19 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       }}).join("");
 
       const rowsEl = document.getElementById("v-system-rows");
+      const subEl = document.getElementById("v-system-sub");
       const hlEl = document.getElementById("v-system-highlights");
       const legsEl = document.getElementById("v-system-legs");
       const t75El = document.getElementById("v-system-t75-tip");
-      if (rowsEl) rowsEl.textContent = `Kokonaisrivimäärä: ${{totalRows}} riviä`;
+      const costStr = (totalRows * rowPrice).toFixed(2).replace(".", ",");
+      if (rowsEl) rowsEl.textContent = `Kokonaisrivimäärä: ${{totalRows}} riviä (${{costStr}} €)`;
+      if (subEl) {{
+        subEl.textContent = isT75Pool
+          ? "1–2 varmaa/tukipilaria + alipelatut arvo-haastajat (tavoite 15,00–20,00 € / 300–400 riviä)"
+          : (isT65Pool
+            ? "1–2 varmaa/tukipilaria + 2–4 merkkiä (max 150 riviä / ~10–15 €)"
+            : "1–2 varmaa/tukipilaria + 2–4 merkkiä (max 120 riviä / ~6–12 €)");
+      }}
       if (legsEl) legsEl.innerHTML = legsHtml;
       if (t75El) {{
         const pUpper = String(primaryPool.pool_name || "").toUpperCase();

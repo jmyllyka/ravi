@@ -209,6 +209,7 @@ class VGameLeg:
     banker_nums: List[int] = field(default_factory=list)
     idea_nums: List[int] = field(default_factory=list)
     overbet_nums: List[int] = field(default_factory=list)
+    added_value_nums: List[int] = field(default_factory=list)
     is_banker_leg: bool = False
     runner_labels: List[str] = field(default_factory=list)
 
@@ -220,6 +221,8 @@ class VGameSystem:
     pool_name: str
     legs: List[VGameLeg] = field(default_factory=list)
     total_rows: int = 0
+    row_price: float = 0.05
+    total_cost_eur: float = 0.0
     best_banker: Optional[HorseAnalysis] = None
     best_idea: Optional[HorseAnalysis] = None
     top_overbet: Optional[HorseAnalysis] = None

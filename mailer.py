@@ -145,7 +145,8 @@ def build_email_bodies(report: DailyReport, report_url: Optional[str] = None) ->
     v_html_block = ""
     if v_sys and (v_sys.best_banker or v_sys.best_idea or v_sys.legs):
         lines.append("")
-        lines.append(f"V-PELIN NOSTOT ({v_sys.pool_name} · runko {v_sys.total_rows} riviä):")
+        cost_str = f"{v_sys.total_cost_eur:.2f}".replace(".", ",")
+        lines.append(f"V-PELIN NOSTOT ({v_sys.pool_name} · runko {v_sys.total_rows} riviä, {cost_str} €):")
         v_items_html = []
         if v_sys.best_banker:
             bh = v_sys.best_banker
