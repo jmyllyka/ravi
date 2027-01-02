@@ -728,3 +728,37 @@ def analyze_card_comments(
             results[key] = _heuristic_comment_analysis(key[0], key[1], h_name, t_name, txt)
 
     return results
+
+
+def get_trainer_broadcast_profile(
+    trainer_name: str,
+    trainer_stats_path: Optional[Any] = None,
+    trainer_records: Optional[List[Dict[str, Any]]] = None,
+) -> tuple[float, str]:
+    """Hae valmentajan lähetyskommenttikerroin ja kategoria trainer_stats.jsonista tai historiasta."""
+    from pathlib import Path
+    from trainer_tracker import compute_broadcast_multiplier, compute_trainer_reliability, load_trainer_stats
+
+    t_clean = (trainer_name or "").strip()
+    if not t_clean:
+        return 1.18, "Neutraali"
+
+    if trainer_stats_path is not None:
+        stats_data = load_trainer_stats(Path(trainer_stats_path))
+        trainers_map = stats_data.get("trainers") or {}
+        if isinstance(trainers_map, dict):
+            entry = trainers_map.get(t_clean)
+            if entry is None:
+                low = t_clean.lower()
+                for k, v in trainers_map.items():
+                    if str(k).strip().lower() == low:
+                        entry = v
+                        break
+            if isinstance(entry, dict) and entry.get("broadcast_multiplier"):
+                return float(entry["broadcast_multiplier"]), str(entry.get("category") or "Neutraali")
+
+    if trainer_records is not None:
+        rel = compute_trainer_reliability(trainer_records, t_clean)
+        return compute_broadcast_multiplier(rel)
+
+    return 1.18, "Neutraali"

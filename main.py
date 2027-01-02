@@ -45,9 +45,13 @@ from data_fetcher import (
 )
 from mailer import send_summary_email
 from trainer_tracker import (
+    build_trainer_stats_payload,
     load_trainer_comments,
+    load_trainer_stats,
     record_card_comments,
     save_trainer_comments,
+    save_trainer_stats,
+    sync_broadcast_interviews_into_history,
     update_historical_outcomes,
 )
 from upset_detector import build_daily_report
@@ -1044,12 +1048,21 @@ def run_pipeline(
 
     root_dir = Path(__file__).resolve().parent
     trainer_path = root_dir / "trainer_comments.json"
+    trainer_stats_path = root_dir / "trainer_stats.json"
     trainer_records = load_trainer_comments(trainer_path)
+    trainer_stats_data = load_trainer_stats(trainer_stats_path)
     if not demo:
         try:
-            settled = update_historical_outcomes(trainer_records, date_str)
-            if settled > 0:
-                logger.info("Päivitetty %d aiemman valmentajakommentin toteutunut tulos.", settled)
+            b_synced = sync_broadcast_interviews_into_history(
+                trainer_records, trainer_stats_data, date_str, client=live_client
+            )
+            settled = update_historical_outcomes(trainer_records, date_str, client=live_client)
+            if settled > 0 or b_synced > 0:
+                logger.info(
+                    "Päivitetty %d aiemman valmentajakommentin toteutunut tulos (lähetyspalautteita: %d).",
+                    settled,
+                    b_synced,
+                )
         except Exception as exc:
             logger.warning("Aiempien kommenttitulosten päivitys ohitettiin: %s", exc)
 
@@ -1058,6 +1071,19 @@ def run_pipeline(
         logger.info("Analysoitu %d valmentaja-/ennakkokommenttia.", len(comment_map))
         record_card_comments(trainer_records, race_card, comment_map)
     save_trainer_comments(trainer_path, trainer_records)
+    card_trainers = [
+        (h.trainer or h.driver.name)
+        for r in race_card.races
+        for h in r.runners
+        if (h.trainer or h.driver.name)
+    ]
+    trainer_stats_payload = build_trainer_stats_payload(
+        trainer_records,
+        existing_stats=trainer_stats_data,
+        extra_trainers=card_trainers,
+        updated_at=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    )
+    save_trainer_stats(trainer_stats_path, trainer_stats_payload)
 
     race_analyses = analyze_race_card(
         race_card,

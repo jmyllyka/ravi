@@ -124,9 +124,30 @@ def _render_factor_rows(h: HorseAnalysis) -> str:
             f'</div>'
         )
 
+    b_trainer = h.trainer_name or h.driver_name
+    b_mult = float(getattr(h, "trainer_broadcast_multiplier", 1.18) or 1.18)
+    b_cat = getattr(h, "trainer_category", "Neutraali") or "Neutraali"
+    broadcast_box = (
+        f'<div class="broadcast-bar" data-race="{h.race_number}" data-runner="{h.program_number}" '
+        f'data-trainer="{_esc(b_trainer)}" data-trainer-mult="{b_mult:.2f}">'
+        f'<div class="broadcast-head">'
+        f'<span>🎙️ <strong>Lähetyskommentti:</strong> '
+        f'<span class="broadcast-trainer-meta" id="bcast-meta-r{h.race_number}-h{h.program_number}">Valm. {_esc(b_trainer)} · {_esc(b_cat)} {b_mult:.2f}x</span></span>'
+        f'<span id="bcast-status-r{h.race_number}-h{h.program_number}" class="bcast-status"></span>'
+        f'</div>'
+        f'<div class="broadcast-btns" role="group" aria-label="Suoran lähetyksen valmentajahaastattelu">'
+        f'<button type="button" class="bcast-btn is-active" data-bcast-score="0" onclick="onBroadcastCommentSelect(this, 0)">0 Ei merkintää</button>'
+        f'<button type="button" class="bcast-btn" data-bcast-score="1" onclick="onBroadcastCommentSelect(this, 1)">+1 Positiivinen</button>'
+        f'<button type="button" class="bcast-btn" data-bcast-score="2" onclick="onBroadcastCommentSelect(this, 2)">+2 Valmentaja kehui</button>'
+        f'<button type="button" class="bcast-btn" data-bcast-score="-1" onclick="onBroadcastCommentSelect(this, -1)">-1 Varovainen</button>'
+        f'</div>'
+        f'</div>'
+    )
+
     return f"""
       {upset_box}
       {comment_box}
+      {broadcast_box}
       <div class="meta-strip">
         <span>Lähtörata: <strong>{h.post_position}</strong> ({h.distance_m} m{f', +{h.handicap_m}m' if h.handicap_m else ''})</span>
         <span class="meta-share">{share_desc}: <strong>{active_share:.1f} %</strong></span>
@@ -176,6 +197,11 @@ def _render_horse_row(h: HorseAnalysis, start_method: str) -> str:
         f'data-signals-count="{len(h.positive_signals)}" '
         f'data-signals="{_esc(signals_joined)}" '
         f'data-reliable-plus2="{"1" if (h.comment_score == 2 and h.trainer_is_reliable) else "0"}" '
+        f'data-trainer="{_esc(h.trainer_name or h.driver_name)}" '
+        f'data-trainer-mult="{getattr(h, "trainer_broadcast_multiplier", 1.18):.2f}" '
+        f'data-trainer-cat="{_esc(getattr(h, "trainer_category", "Neutraali"))}" '
+        f'data-broadcast-score="0" '
+        f'data-win-odds="{f"{h.win_odds:.2f}" if h.win_odds else ""}" '
         f'data-opening-odds="{open_attr}"'
     )
 
@@ -627,6 +653,22 @@ def _build_live_config(report: DailyReport) -> Dict[str, Any]:
                     round(float(r.toto_jackpot_eur or 0.0), 2),
                 )
 
+    initial_kaksari_odds = {
+        str(ra.race.race_number): dict(ra.race.kaksari_odds or {})
+        for ra in report.race_analyses
+        if ra.race.kaksari_odds
+    }
+    trainer_stats_map: Dict[str, Dict[str, Any]] = {}
+    for ra in report.race_analyses:
+        for h in ra.analyses:
+            t_nm = (h.trainer_name or h.driver_name or "").strip()
+            if t_nm and t_nm not in trainer_stats_map:
+                trainer_stats_map[t_nm] = {
+                    "mult": round(float(getattr(h, "trainer_broadcast_multiplier", 1.18) or 1.18), 2),
+                    "category": getattr(h, "trainer_category", "Neutraali") or "Neutraali",
+                    "text": h.trainer_reliability_text or "Ei vielä arviohistoriaa",
+                }
+
     return {
         "card_id": report.race_card.card_id,
         "date_str": report.race_card.date_str,
@@ -636,6 +678,10 @@ def _build_live_config(report: DailyReport) -> Dict[str, Any]:
         "toto_pools": list(toto_pools.values()),
         "win_pools": win_pools,
         "kaksari_pools": kaksari_pools,
+        "initial_kaksari_odds": initial_kaksari_odds,
+        "trainer_stats": trainer_stats_map,
+        "trainer_stats_raw_url": "https://raw.githubusercontent.com/jmyllyka/ravi/main/trainer_stats.json",
+        "trainer_stats_path": "trainer_stats.json",
         "auto_post_weights": {str(k): v for k, v in track_profile.auto_post_weights.items()},
         "volt_post_weights": {str(k): v for k, v in track_profile.volt_post_weights.items()},
         "upset_min_forecast": 15.0,
@@ -1190,6 +1236,82 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     .cscore-neu {{ background: #e5e7eb; color: #374151; }}
     .cscore-neg1 {{ background: #fef3c7; color: #92400e; }}
     .cscore-neg2 {{ background: #fee2e2; color: #991b1b; }}
+    .broadcast-bar {{
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      margin-bottom: 0.6rem;
+      font-size: 0.82rem;
+      color: #1e3a8a;
+    }}
+    .broadcast-head {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.35rem 0.7rem;
+      margin-bottom: 0.4rem;
+    }}
+    .broadcast-trainer-meta {{
+      font-size: 0.77rem;
+      color: #3b82f6;
+      font-weight: 600;
+    }}
+    .broadcast-btns {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }}
+    .bcast-btn {{
+      appearance: none;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 6px;
+      padding: 0.25rem 0.55rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }}
+    .bcast-btn:hover {{
+      border-color: #60a5fa;
+      background: #f8fafc;
+    }}
+    .bcast-btn.is-active[data-bcast-score="0"] {{
+      background: #334155;
+      color: #ffffff;
+      border-color: #334155;
+    }}
+    .bcast-btn.is-active[data-bcast-score="1"] {{
+      background: #0d9488;
+      color: #ffffff;
+      border-color: #0d9488;
+    }}
+    .bcast-btn.is-active[data-bcast-score="2"] {{
+      background: #15803d;
+      color: #ffffff;
+      border-color: #15803d;
+    }}
+    .bcast-btn.is-active[data-bcast-score="-1"] {{
+      background: #b45309;
+      color: #ffffff;
+      border-color: #b45309;
+    }}
+    .bcast-status {{
+      font-size: 0.74rem;
+      color: #475569;
+    }}
+    .badge-bcast {{
+      display: inline-block;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.12rem 0.42rem;
+      border-radius: 999px;
+      margin-left: 0.2rem;
+    }}
     .meta-strip {{
       display: flex;
       flex-wrap: wrap;
@@ -1941,6 +2063,10 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         if (isVIdea) badgeParts.push('<span class="badge-v-idea">💎 IDEAMERKKI</span>');
         if (isVOverbet) badgeParts.push('<span class="badge-v-overbet">⚠️ YLIPELATTU</span>');
       }}
+      const bcastScoreVal = parseInt(cardEl.dataset.broadcastScore || "0", 10);
+      if (bcastScoreVal === 2) badgeParts.push('<span class="badge-bcast">🎙️ +2 Kehuttu</span>');
+      else if (bcastScoreVal === 1) badgeParts.push('<span class="badge-bcast" style="background:#0d9488;">🎙️ +1 Posit.</span>');
+      else if (bcastScoreVal === -1) badgeParts.push('<span class="badge-bcast" style="background:#b45309;">🎙️ -1 Varov.</span>');
       if (badgeEl) badgeEl.innerHTML = badgeParts.join(" ");
 
       return isUpset;
@@ -2004,7 +2130,16 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
 
       if (!activeCards.length) return;
       const maxS = Math.max(...activeScores);
-      const exps = activeScores.map(s => Math.exp((s - maxS) / 0.84));
+      const exps = activeScores.map((s, idx) => {{
+        let weight = Math.exp((s - maxS) / 0.84);
+        const c = activeCards[idx];
+        const bScore = parseInt(c.dataset.broadcastScore || "0", 10);
+        const tMult = parseFloat(c.dataset.trainerMult || "1.18") || 1.18;
+        if (bScore === 2) weight *= tMult;
+        else if (bScore === 1) weight *= (1.0 + Math.max(0.05, tMult - 1.0) * 0.55);
+        else if (bScore === -1) weight *= 0.85;
+        return weight;
+      }});
       const totalExp = exps.reduce((a, b) => a + b, 0);
       const rounded = exps.map(e => Math.round((e / totalExp) * 1000) / 10);
       const sumRounded = rounded.reduce((a, b) => a + b, 0);
@@ -3917,9 +4052,274 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       }}
     }}
 
+    const RAVI_BROADCAST_STORAGE_KEY = "ravi_broadcast_comments_v1";
+    let broadcastSyncDebounceTimer = null;
+
+    function loadBroadcastCommentsMap() {{
+      try {{
+        const raw = localStorage.getItem(RAVI_BROADCAST_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {{}};
+        return (parsed && typeof parsed === "object") ? parsed : {{}};
+      }} catch (_) {{
+        return {{}};
+      }}
+    }}
+
+    function saveBroadcastCommentsMap(mapObj) {{
+      try {{
+        localStorage.setItem(RAVI_BROADCAST_STORAGE_KEY, JSON.stringify(mapObj));
+      }} catch (_) {{}}
+    }}
+
+    function applyBroadcastUiState(raceNum, runnerNum, scoreVal, noteText = "") {{
+      const cardEl = document.querySelector(`.horse-card[data-race="${{raceNum}}"][data-runner="${{runnerNum}}"]`);
+      if (!cardEl) return;
+      cardEl.dataset.broadcastScore = String(scoreVal);
+      const bar = cardEl.querySelector(".broadcast-bar");
+      if (bar) {{
+        bar.querySelectorAll(".bcast-btn").forEach(btn => {{
+          const s = parseInt(btn.dataset.bcastScore || "0", 10);
+          btn.classList.toggle("is-active", s === scoreVal);
+        }});
+      }}
+      const stEl = document.getElementById(`bcast-status-r${{raceNum}}-h${{runnerNum}}`);
+      if (stEl) {{
+        const tMult = parseFloat(cardEl.dataset.trainerMult || "1.18") || 1.18;
+        if (noteText) stEl.textContent = noteText;
+        else if (scoreVal === 2) stEl.textContent = `Kerroin ${{(tMult).toFixed(2)}}x käytössä`;
+        else if (scoreVal === 1) stEl.textContent = "Positiivinen lähetysbonus käytössä";
+        else if (scoreVal === -1) stEl.textContent = "Varovainen miinus käytössä";
+        else stEl.textContent = "";
+      }}
+    }}
+
+    function recalculateRaceAfterBroadcast(raceNum) {{
+      const rkey = String(raceNum);
+      rescaleRaceForecasts(rkey, globalRunnerData);
+      document.querySelectorAll(`.horse-card[data-race="${{rkey}}"][data-runner]`).forEach(cardEl => {{
+        const pn = cardEl.dataset.runner;
+        const upd = globalRunnerData[`${{rkey}}-${{pn}}`];
+        if (upd) {{
+          applyRunnerUpdate(cardEl, upd.pct, upd.label, upd.odds, upd.openingOdds, upd.scratched);
+        }} else {{
+          const isScr = cardEl.classList.contains("scratched");
+          const poolLbl = cardEl.dataset.totoPool || "Voittaja";
+          const mktPct = poolLbl !== "Voittaja"
+            ? parseFloat(cardEl.dataset.vPct || cardEl.dataset.marketPct || "0")
+            : parseFloat(cardEl.dataset.marketPct || "0");
+          const winOdds = parseFloat(cardEl.dataset.winOdds || "0") || null;
+          const openOdds = parseFloat(cardEl.dataset.openingOdds || "0") || null;
+          applyRunnerUpdate(cardEl, Number.isNaN(mktPct) ? null : mktPct, poolLbl, winOdds, openOdds, isScr);
+        }}
+      }});
+      const kakMap = (globalKaksariByRace[rkey] && Object.keys(globalKaksariByRace[rkey]).length)
+        ? globalKaksariByRace[rkey]
+        : ((RAVI_CONFIG.initial_kaksari_odds || {{}})[rkey] || {{}});
+      updateRaceKaksari(rkey, kakMap);
+      updateUpsetCounter();
+      updateVGameSystem();
+    }}
+
+    async function syncBroadcastCommentsToGitHub(retryOnConflict = true) {{
+      const token = getGithubToken();
+      if (!token) return false;
+      const repo = RAVI_CONFIG.github_repo || "jmyllyka/ravi";
+      const branch = RAVI_CONFIG.github_branch || "main";
+      const filePath = RAVI_CONFIG.trainer_stats_path || "trainer_stats.json";
+      const apiUrl = `https://api.github.com/repos/${{repo}}/contents/${{filePath}}`;
+
+      try {{
+        let existingDoc = {{ version: 1, updated_at: "", trainers: {{}}, broadcast_interviews: [] }};
+        let fileSha = null;
+        const getResp = await fetch(`${{apiUrl}}?ref=${{encodeURIComponent(branch)}}&t=${{Date.now()}}`, {{
+          cache: "no-store",
+          headers: {{
+            "Accept": "application/vnd.github+json",
+            "Authorization": `Bearer ${{token}}`
+          }}
+        }});
+        if (getResp.ok) {{
+          const metaJson = await getResp.json();
+          fileSha = metaJson.sha || null;
+          if (metaJson.content) {{
+            try {{
+              const parsed = JSON.parse(decodeUtf8Base64(metaJson.content));
+              if (parsed && typeof parsed === "object") existingDoc = parsed;
+            }} catch (_) {{}}
+          }}
+        }} else if (getResp.status !== 404) {{
+          throw new Error(`HTTP ${{getResp.status}}`);
+        }}
+
+        const dateStr = String(RAVI_CONFIG.date_str || "");
+        const bMap = loadBroadcastCommentsMap();
+        const prevList = Array.isArray(existingDoc.broadcast_interviews) ? existingDoc.broadcast_interviews : [];
+        const kept = prevList.filter(it => it && String(it.date || "") !== dateStr);
+        const todaysList = Object.values(bMap)
+          .filter(it => it && it.date === dateStr && Number(it.score || 0) !== 0)
+          .map(it => ({{
+            key: it.key,
+            date: it.date,
+            track: it.track,
+            race_number: it.race_number,
+            race_id: it.race_id || null,
+            program_number: it.program_number,
+            horse: it.horse,
+            trainer: it.trainer,
+            score: it.score,
+            mult: it.mult,
+            evaluated: false,
+            saved_at: it.saved_at || new Date().toISOString()
+          }}));
+        existingDoc.broadcast_interviews = [...kept, ...todaysList];
+        existingDoc.updated_at = new Date().toISOString();
+
+        const putBody = {{
+          message: `Tallenna lähetyskommentit (${{dateStr}} ${{RAVI_CONFIG.track_name}})`,
+          content: encodeUtf8Base64(JSON.stringify(existingDoc, null, 2) + "\\n"),
+          branch
+        }};
+        if (fileSha) putBody.sha = fileSha;
+        const putResp = await fetch(apiUrl, {{
+          method: "PUT",
+          headers: {{
+            "Accept": "application/vnd.github+json",
+            "Authorization": `Bearer ${{token}}`,
+            "Content-Type": "application/json"
+          }},
+          body: JSON.stringify(putBody)
+        }});
+        if (putResp.status === 409 && retryOnConflict) {{
+          return await syncBroadcastCommentsToGitHub(false);
+        }}
+        if (!putResp.ok) throw new Error(`HTTP ${{putResp.status}}`);
+        for (const it of todaysList) {{
+          const stEl = document.getElementById(`bcast-status-r${{it.race_number}}-h${{it.program_number}}`);
+          if (stEl) stEl.textContent = "Tallennettu trainer_stats.json ✓";
+        }}
+        return true;
+      }} catch (err) {{
+        console.warn("trainer_stats.json synkronointi epäonnistui:", err);
+        return false;
+      }}
+    }}
+
+    function scheduleBroadcastGitHubSync() {{
+      if (broadcastSyncDebounceTimer) clearTimeout(broadcastSyncDebounceTimer);
+      if (!getGithubToken()) return;
+      broadcastSyncDebounceTimer = setTimeout(() => {{
+        syncBroadcastCommentsToGitHub();
+      }}, 1500);
+    }}
+
+    function onBroadcastCommentSelect(btnEl, scoreVal) {{
+      const cardEl = btnEl.closest(".horse-card");
+      if (!cardEl) return;
+      const raceNum = parseInt(cardEl.dataset.race || "0", 10);
+      const runnerNum = parseInt(cardEl.dataset.runner || "0", 10);
+      if (raceNum <= 0 || runnerNum <= 0) return;
+
+      const dateStr = String(RAVI_CONFIG.date_str || "");
+      const trackName = String(RAVI_CONFIG.track_name || "");
+      const bKey = `${{dateStr}}_${{trackName}}_L${{raceNum}}_#${{runnerNum}}`;
+      const nameEl = cardEl.querySelector(".col-name");
+      const trainer = cardEl.dataset.trainer || "";
+      const tMult = parseFloat(cardEl.dataset.trainerMult || "1.18") || 1.18;
+      const raceId = ((RAVI_CONFIG.races_meta || {{}})[String(raceNum)] || {{}}).race_id || null;
+
+      const bMap = loadBroadcastCommentsMap();
+      if (scoreVal === 0) {{
+        delete bMap[bKey];
+      }} else {{
+        bMap[bKey] = {{
+          key: bKey,
+          date: dateStr,
+          track: trackName,
+          race_number: raceNum,
+          race_id: raceId,
+          program_number: runnerNum,
+          horse: nameEl ? nameEl.textContent.trim() : `#${{runnerNum}}`,
+          trainer,
+          score: scoreVal,
+          mult: tMult,
+          saved_at: new Date().toISOString()
+        }};
+      }}
+      saveBroadcastCommentsMap(bMap);
+      applyBroadcastUiState(raceNum, runnerNum, scoreVal);
+      recalculateRaceAfterBroadcast(raceNum);
+      scheduleBroadcastGitHubSync();
+    }}
+
+    async function loadRemoteTrainerStatsOnStart() {{
+      const urls = [
+        RAVI_CONFIG.trainer_stats_raw_url ? `${{RAVI_CONFIG.trainer_stats_raw_url}}?t=${{Date.now()}}` : "",
+        `./trainer_stats.json?t=${{Date.now()}}`
+      ].filter(Boolean);
+      for (const u of urls) {{
+        try {{
+          const resp = await fetch(u, {{ cache: "no-store" }});
+          if (!resp.ok) continue;
+          const doc = await resp.json();
+          const trainersObj = doc && doc.trainers;
+          if (trainersObj && typeof trainersObj === "object") {{
+            const byLower = {{}};
+            for (const [tk, tv] of Object.entries(trainersObj)) {{
+              byLower[String(tk).trim().toLowerCase()] = tv;
+            }}
+            document.querySelectorAll(".horse-card[data-trainer]").forEach(cardEl => {{
+              const info = byLower[String(cardEl.dataset.trainer || "").trim().toLowerCase()];
+              if (info && info.broadcast_multiplier) {{
+                const m = Number(info.broadcast_multiplier);
+                const cat = String(info.category || "Neutraali");
+                cardEl.dataset.trainerMult = m.toFixed(2);
+                cardEl.dataset.trainerCat = cat;
+                const bar = cardEl.querySelector(".broadcast-bar");
+                if (bar) bar.dataset.trainerMult = m.toFixed(2);
+                const metaEl = document.getElementById(`bcast-meta-r${{cardEl.dataset.race}}-h${{cardEl.dataset.runner}}`);
+                if (metaEl) metaEl.textContent = `Valm. ${{cardEl.dataset.trainer}} · ${{cat}} ${{m.toFixed(2)}}x`;
+              }}
+            }});
+          }}
+          const dateStr = String(RAVI_CONFIG.date_str || "");
+          const trackName = String(RAVI_CONFIG.track_name || "");
+          const interviews = Array.isArray(doc?.broadcast_interviews) ? doc.broadcast_interviews : [];
+          const bMap = loadBroadcastCommentsMap();
+          let changed = false;
+          for (const it of interviews) {{
+            if (!it || it.date !== dateStr || !it.key) continue;
+            if (!bMap[it.key] && Number(it.score || 0) !== 0) {{
+              bMap[it.key] = it;
+              changed = true;
+            }}
+          }}
+          if (changed) saveBroadcastCommentsMap(bMap);
+          break;
+        }} catch (_) {{}}
+      }}
+      // Palauta tallennetut lähetyskommentit localStorage-muistista ja laske lähdöt heti uudelleen
+      const dateStr = String(RAVI_CONFIG.date_str || "");
+      const trackName = String(RAVI_CONFIG.track_name || "");
+      const prefix = `${{dateStr}}_${{trackName}}_`;
+      const savedMap = loadBroadcastCommentsMap();
+      const dirtyRaces = new Set();
+      for (const entry of Object.values(savedMap)) {{
+        if (!entry || (!String(entry.key || "").startsWith(prefix) && entry.date !== dateStr)) continue;
+        const rn = parseInt(entry.race_number || "0", 10);
+        const pn = parseInt(entry.program_number || "0", 10);
+        const sc = parseInt(entry.score || "0", 10);
+        if (rn > 0 && pn > 0 && sc !== 0) {{
+          applyBroadcastUiState(rn, pn, sc);
+          dirtyRaces.add(rn);
+        }}
+      }}
+      dirtyRaces.forEach(rn => recalculateRaceAfterBroadcast(rn));
+    }}
+
     document.addEventListener("DOMContentLoaded", () => {{
       updateGithubTokenButtonUI();
       applySavedRaceVisibility();
+      loadRemoteTrainerStatsOnStart();
       loadRemoteSelectedBetsOnStart().finally(() => {{
         syncBetCheckboxesFromStorage();
         updateLiveTrackerUI();

@@ -186,6 +186,8 @@ class HorseAnalysis:
     comment_score: Optional[int] = None
     trainer_reliability_text: str = ""
     trainer_is_reliable: bool = False
+    trainer_broadcast_multiplier: float = 1.18
+    trainer_category: str = "Neutraali"
     factors: Dict[str, FactorDetail] = field(default_factory=dict)
     positive_signals: List[str] = field(default_factory=list)
     is_upset: bool = False

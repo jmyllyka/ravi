@@ -890,7 +890,7 @@ def analyze_race(
     factor_weights: Optional[Dict[str, float]] = None,
 ) -> RaceAnalysis:
     """Analysoi kaikki yhden lähdön hevoset ja laske Ennuste-%."""
-    from trainer_tracker import compute_trainer_reliability
+    from trainer_tracker import compute_broadcast_multiplier, compute_trainer_reliability
 
     active_weights = factor_weights if factor_weights is not None else load_factor_weights()
     breed_code, tier_code = classify_race_segment(race.name)
@@ -971,6 +971,7 @@ def analyze_race(
         trainer_name = horse.trainer or horse.driver.name
         ca = (comment_map or {}).get((race.race_number, horse.program_number))
         rel = compute_trainer_reliability(trainer_records or [], ca.trainer_name if ca else trainer_name)
+        b_mult, b_cat = compute_broadcast_multiplier(rel)
         comment_summary = ""
         comment_score: Optional[int] = None
 
@@ -1086,6 +1087,8 @@ def analyze_race(
                 comment_score=comment_score,
                 trainer_reliability_text=rel.format_badge_text(),
                 trainer_is_reliable=rel.is_reliable,
+                trainer_broadcast_multiplier=b_mult,
+                trainer_category=b_cat,
                 factors=factors,
                 positive_signals=signals,
                 gallop_rate=round(gallop_rate, 3),

@@ -1819,6 +1819,99 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertIn("targetMinRows = isT75Pool ? 300 : 0", html)
             self.assertIn("maxTotalRows = isT75Pool ? 400", html)
 
+    def test_broadcast_interview_selector_and_trainer_stats_feedback(self) -> None:
+        from comment_analyzer import get_trainer_broadcast_profile
+        from trainer_tracker import (
+            build_trainer_stats_payload,
+            compute_broadcast_multiplier,
+            load_trainer_stats,
+            save_trainer_stats,
+            sync_broadcast_interviews_into_history,
+        )
+        from web_generator import generate_web_report
+
+        records = [
+            # Luotettava valmentaja (3/4 Top-3 -> 1.25x)
+            {"date": "2026-12-01", "track": "Vermo", "race_number": 1, "race_id": 11, "program_number": 1, "trainer": "Kokenut Luotettava", "score": 2, "evaluated": True, "placement": 1, "top2_hit": True, "top3_hit": True},
+            {"date": "2026-12-05", "track": "Vermo", "race_number": 2, "race_id": 12, "program_number": 2, "trainer": "Kokenut Luotettava", "score": 2, "evaluated": True, "placement": 2, "top2_hit": True, "top3_hit": True},
+            {"date": "2026-12-09", "track": "Teivo", "race_number": 3, "race_id": 13, "program_number": 3, "trainer": "Kokenut Luotettava", "score": 1, "evaluated": True, "placement": 3, "top2_hit": False, "top3_hit": True},
+        ] + [
+            # Yltiöoptimistinen valmentaja (0/4 Top-3 -> 1.10x)
+            {"date": f"2026-12-0{i}", "track": "Oulu", "race_number": i, "race_id": 20 + i, "program_number": 1, "trainer": "Yltiö Kehuja", "score": 2, "evaluated": True, "placement": 8, "top2_hit": False, "top3_hit": False}
+            for i in range(1, 5)
+        ]
+
+        rel_luot = compute_trainer_reliability(records, "Kokenut Luotettava")
+        rel_neut = compute_trainer_reliability(records, "Tuntematon Neutraali")
+        rel_over = compute_trainer_reliability(records, "Yltiö Kehuja")
+        self.assertEqual(compute_broadcast_multiplier(rel_luot), (1.25, "Luotettava"))
+        self.assertEqual(compute_broadcast_multiplier(rel_neut), (1.18, "Neutraali"))
+        self.assertEqual(compute_broadcast_multiplier(rel_over), (1.10, "Yltiöoptimistinen"))
+
+        # Palautekytkentä: lähetyksessä annettu +2 arvio arvioidaan ja siirtyy valmentajan historiaan
+        stats_in = {
+            "version": 1,
+            "trainers": {},
+            "broadcast_interviews": [
+                {
+                    "key": "2027-01-02_Seinäjoki_L5_#7",
+                    "date": "2027-01-02",
+                    "track": "Seinäjoki",
+                    "race_number": 5,
+                    "race_id": 905,
+                    "program_number": 7,
+                    "horse": "Lähetyshit",
+                    "trainer": "Kokenut Luotettava",
+                    "score": 2,
+                    "evaluated": False,
+                }
+            ],
+        }
+        mock_api = MagicMock()
+        mock_api._get_json.return_value = {"raceStatus": "OFFICIAL", "results": [{"position": 2, "startNumber": 7}]}
+        synced = sync_broadcast_interviews_into_history(records, stats_in, "2027-01-02", client=mock_api)
+        self.assertGreaterEqual(synced, 1)
+        self.assertTrue(stats_in["broadcast_interviews"][0]["evaluated"])
+        self.assertTrue(stats_in["broadcast_interviews"][0]["top2_hit"])
+        payload = build_trainer_stats_payload(records, existing_stats=stats_in, updated_at="2027-01-02 16:00:00")
+        self.assertEqual(payload["trainers"]["Kokenut Luotettava"]["broadcast_positive_calls"], 1)
+        self.assertEqual(payload["trainers"]["Kokenut Luotettava"]["broadcast_top3_hits"], 1)
+        self.assertEqual(payload["trainers"]["Kokenut Luotettava"]["broadcast_multiplier"], 1.25)
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            ts_path = Path(tmp_dir) / "trainer_stats.json"
+            save_trainer_stats(ts_path, payload)
+            loaded = load_trainer_stats(ts_path)
+            self.assertEqual(loaded["trainers"]["Yltiö Kehuja"]["broadcast_multiplier"], 1.1)
+            self.assertEqual(get_trainer_broadcast_profile("Kokenut Luotettava", trainer_stats_path=ts_path), (1.25, "Luotettava"))
+
+            # HTML + JS-tarkistus
+            w = WeatherInfo("Seinäjoki", 62.7, 22.8, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0, "Pouta", "kostea", "Kostea")
+            d1 = DriverStats("Kokenut Luotettava", 100, 20, 40, 20, 5, 10)
+            h1 = HorseEntry(1, "Lähetyshit", 5, "Seinäjoki", d1, "Kokenut Luotettava", 1, betting_share_pct=20.0, win_odds=4.5)
+            h2 = HorseEntry(2, "Kaveri", 5, "Seinäjoki", DriverStats("Yltiö Kehuja", 100, 10, 20, 10, 1, 2), "Yltiö Kehuja", 2, betting_share_pct=30.0, win_odds=3.2)
+            race = Race(5, "Lämminveriset ryhmäajo", "15:25", 2100, "auto", 4000, "Seinäjoki", [h1, h2], kaksari_odds={"1-2": 9.5}, toto_pool_name="Toto75")
+            card = RaceCard("2027-01-02", "Seinäjoki", "Sj", w, [race])
+            ra = analyze_race(race, card, trainer_records=records)
+            ha1 = next(a for a in ra.analyses if a.program_number == 1)
+            ha2 = next(a for a in ra.analyses if a.program_number == 2)
+            self.assertEqual(ha1.trainer_broadcast_multiplier, 1.25)
+            self.assertEqual(ha2.trainer_broadcast_multiplier, 1.10)
+
+            rep = build_daily_report(card, [ra])
+            html = generate_web_report(rep, Path(tmp_dir) / "bcast.html").read_text(encoding="utf-8")
+            self.assertIn("🎙️ <strong>Lähetyskommentti:</strong>", html)
+            self.assertIn("0 Ei merkintää", html)
+            self.assertIn("+1 Positiivinen", html)
+            self.assertIn("+2 Valmentaja kehui", html)
+            self.assertIn("-1 Varovainen", html)
+            self.assertIn('data-trainer-mult="1.25"', html)
+            self.assertIn('data-trainer-mult="1.10"', html)
+            self.assertIn("ravi_broadcast_comments_v1", html)
+            self.assertIn("trainer_stats.json", html)
+            self.assertIn("recalculateRaceAfterBroadcast(", html)
+            self.assertIn("weight *= tMult", html)
+
 
 if __name__ == "__main__":
     unittest.main()

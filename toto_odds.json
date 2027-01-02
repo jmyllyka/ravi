@@ -1263,7 +1263,7 @@
       "toto_pool_id": 228834787,
       "toto_jackpot_eur": 55172.53,
       "has_jackpot": true,
-      "race_status": "OPEN",
+      "race_status": "CLOSED",
       "start_timestamp_ms": 1798897920000,
       "runners": {
         "1": {
