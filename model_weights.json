@@ -1,14 +1,47 @@
 {
   "version": 1,
-  "last_calibrated_month": "",
-  "updated_at": "",
+  "last_calibrated_month": "2027-01",
+  "updated_at": "2027-01-02 13:28:52",
   "weights": {
-    "form": 1.0,
-    "layoff": 1.0,
-    "shoeing": 1.0,
-    "home_driver": 1.0,
-    "post_position": 1.0,
-    "weather_season": 1.0
+    "form": 1.0646,
+    "layoff": 0.9992,
+    "shoeing": 0.9909,
+    "home_driver": 1.0279,
+    "post_position": 0.9629,
+    "weather_season": 0.9947
   },
-  "history": []
+  "history": [
+    {
+      "calibrated_at": "2027-01-02 13:28:52",
+      "month": "2027-01",
+      "settled_races": 36,
+      "kaksari_bets": 5,
+      "kaksari_wins": 0,
+      "kaksari_roi_pct": -100.0,
+      "factor_corrs": {
+        "form": 0.2413,
+        "layoff": 0.096,
+        "shoeing": 0.0774,
+        "home_driver": 0.1598,
+        "post_position": -0.0742,
+        "weather_season": 0.086
+      },
+      "old_weights": {
+        "form": 1.0,
+        "layoff": 1.0,
+        "shoeing": 1.0,
+        "home_driver": 1.0,
+        "post_position": 1.0,
+        "weather_season": 1.0
+      },
+      "new_weights": {
+        "form": 1.0646,
+        "layoff": 0.9992,
+        "shoeing": 0.9909,
+        "home_driver": 1.0279,
+        "post_position": 0.9629,
+        "weather_season": 0.9947
+      }
+    }
+  ]
 }
