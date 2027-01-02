@@ -3564,27 +3564,14 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
     async function refreshSingleRace(raceNum, btnEl) {{
       const statusEl = document.getElementById("refresh-status");
       if (btnEl) btnEl.disabled = true;
+      if (statusEl) {{
+        statusEl.className = "refresh-status";
+        statusEl.textContent = `Haetaan lähdön L${{raceNum}} reaaliaikaiset live-kertoimet...`;
+      }}
       let res = {{ ok: false, finished: false, errReason: "" }};
       try {{
         await ensureOpeningOddsLoaded();
-        // 1. Ensisijainen haku: tuore toto_odds.json suoraan GitHubin raw-osoitteesta (0.1 s, CORS-vapaa)
-        const ghSnap = await loadCachedOddsJson(true);
-        if (isSnapshotFresh(ghSnap)) {{
-          if (applySnapshotRace(raceNum, ghSnap, "github")) {{
-            updateUpsetCounter();
-            updateVGameSystem();
-            updateLiveTrackerUI();
-            if (statusEl) {{
-              const ageMin = Math.max(0, Math.round(getSnapshotAgeMs(ghSnap) / 60000));
-              const hhmm = ghSnap.updated_at ? String(ghSnap.updated_at).slice(11, 16) : "";
-              statusEl.className = "refresh-status ok";
-              statusEl.textContent = `Lähtö L${{raceNum}} päivitetty GitHubista (${{hhmm || "juuri nyt"}}, ${{ageMin}} min sitten)`;
-            }}
-            return;
-          }}
-        }}
-
-        // 2. Varareitti vain jos toto_odds.json > 10 min vanha tai puuttuu: tiukasti jonotettu CORS-proxy
+        // Yksittäisen lähdön ↻-nappi ohittaa toto_odds.json-välimuistin ja hakee aina suoraan live-datan CORS-proxyketjulla
         await syncCardRaceStatuses();
         if (isRaceFinished(raceNum)) {{
           markRaceFinished(raceNum);
@@ -3597,18 +3584,37 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
         }}
         await ensurePoolIdsDiscovered();
         res = await fetchAndRenderRace(raceNum, true);
-        if (!res.ok && ghSnap) {{
-          if (applySnapshotRace(raceNum, ghSnap, "cache", res.errReason)) {{
+        if (!res.ok && !res.finished) {{
+          // Varareitti vain jos live-haku epäonnistui: toto_odds.json
+          const ghSnap = await loadCachedOddsJson(true);
+          if (ghSnap && applySnapshotRace(raceNum, ghSnap, "cache", res.errReason)) {{
+            updateUpsetCounter();
+            updateVGameSystem();
+            updateLiveTrackerUI();
             res.usedCache = true;
-            res.cacheTime = ghSnap?.updated_at || "";
+            res.cacheTime = ghSnap?.updated_at ? String(ghSnap.updated_at).slice(11, 16) : "";
           }}
         }}
       }} catch (err) {{
         const rsn = summarizeFetchError(err);
         const timeStr = new Date().toLocaleTimeString("fi-FI", {{ hour: "2-digit", minute: "2-digit" }});
         console.error(`Lähdön L${{raceNum}} yksittäispäivitys epäonnistui (${{rsn}}):`, err);
-        setRaceUpdatedTimestamp(raceNum, "error", `Päivitysvirhe (${{rsn}}) (${{timeStr}})`, "", err?.details || String(err));
-        res = {{ ok: false, finished: false, errReason: rsn }};
+        let usedFallback = false;
+        let cacheTime = "";
+        try {{
+          const ghSnap = await loadCachedOddsJson(true);
+          if (ghSnap && applySnapshotRace(raceNum, ghSnap, "cache", rsn)) {{
+            updateUpsetCounter();
+            updateVGameSystem();
+            updateLiveTrackerUI();
+            usedFallback = true;
+            cacheTime = ghSnap?.updated_at ? String(ghSnap.updated_at).slice(11, 16) : "";
+          }}
+        }} catch (_cacheErr) {{}}
+        if (!usedFallback) {{
+          setRaceUpdatedTimestamp(raceNum, "error", `Päivitysvirhe (${{rsn}}) (${{timeStr}})`, "", err?.details || String(err));
+        }}
+        res = {{ ok: false, finished: false, errReason: rsn, usedCache: usedFallback, cacheTime }};
       }} finally {{
         if (btnEl) btnEl.disabled = false;
       }}
@@ -3619,10 +3625,10 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           statusEl.textContent = `Lähtö L${{raceNum}} on jo ajettu.`;
         }} else if (res.ok) {{
           statusEl.className = "refresh-status ok";
-          statusEl.textContent = `Lähtö L${{raceNum}} päivitetty klo ${{nowStr}} (Proxy Live)`;
+          statusEl.textContent = `Lähtö L${{raceNum}} päivitetty klo ${{nowStr}} (Live)`;
         }} else if (res.usedCache) {{
           statusEl.className = "refresh-status warn";
-          statusEl.textContent = `L${{raceNum}} proxy estyi (${{res.errReason || "Yhteysvirhe"}}) – käytetään välimuistia (${{res.cacheTime || nowStr}})`;
+          statusEl.textContent = `L${{raceNum}} live-haku epäonnistui (${{res.errReason || "Yhteysvirhe"}}) – käytetään toto_odds.json-välimuistia (${{res.cacheTime || nowStr}})`;
         }} else {{
           statusEl.className = "refresh-status err";
           statusEl.textContent = `Päivitysvirhe (${{res.errReason || "Yhteysvirhe"}}) lähdössä L${{raceNum}}`;

@@ -1611,6 +1611,27 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertIn("JACKPOT", html_jp)
             self.assertIn("Jackpot maksetaan kokonaisuudessaan ylimpään voittoluokkaan", html_jp)
 
+    def test_single_race_refresh_bypasses_toto_odds_cache_while_global_uses_it(self) -> None:
+        from web_generator import generate_web_report
+
+        w = WeatherInfo("Seinäjoki", 62.7, 22.8, -1.0, 0.0, -1.0, -1.0, 0.0, 2.0, "Pouta", "talvirata", "Talvirata")
+        r = Race(1, "Lämminveriset ryhmäajo", "15:00", 2100, "auto", 5000, "Seinäjoki", [])
+        ha = [HorseAnalysis(1, 1, "Testihevonen", "Kuski A", 1, 2100, 0, 35.0, 2.8, 0.9, 30.0)]
+        rep = build_daily_report(RaceCard("2027-01-02", "Seinäjoki", "Sj", w, [r]), [RaceAnalysis(r, ha)])
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            html = generate_web_report(rep, Path(tmp_dir) / "split.html").read_text(encoding="utf-8")
+            single_block = html.split("async function refreshSingleRace(")[1].split("async function refreshLiveOdds(")[0]
+            global_block = html.split("async function refreshLiveOdds(")[1].split("</script>")[0]
+
+            # Yläpalkin yleispäivitys käyttää ensisijaisesti toto_odds.json-välimuistia
+            self.assertIn("isSnapshotFresh(", global_block)
+            self.assertLess(global_block.find("loadCachedOddsJson(true)"), global_block.find("fetchAndRenderRace"))
+
+            # Yksittäislähdön päivitys ohittaa toto_odds.json-tarkistuksen ja kutsuu suoraan live-hakua
+            self.assertNotIn("isSnapshotFresh(", single_block)
+            self.assertIn("fetchAndRenderRace(raceNum, true)", single_block)
+            self.assertLess(single_block.find("fetchAndRenderRace(raceNum, true)"), single_block.find("loadCachedOddsJson(true)"))
+
 
 if __name__ == "__main__":
     unittest.main()
