@@ -1141,6 +1141,34 @@ class TestRaviavustaja(unittest.TestCase):
         )
         self.assertEqual(confident.score, 2)
 
+        # Veikkauksen 🔥-vihje ja "todella vakuuttava" + "matsissa" eivät saa nollaantua "saattaa"-sanasta
+        flame_tip = _heuristic_comment_analysis(
+            8,
+            6,
+            "Comistus",
+            "Saku Mikkola",
+            "🔥 oli viimeksi todella vakuuttava johtavan rinnalta. Nyt saattaa saada jo kunnioitusta ja on joka tapauksessa ravilla matsissa.",
+        )
+        self.assertIn(flame_tip.score, (1, 2))
+        self.assertGreaterEqual(flame_tip.score, 1)
+
+        # Myös yhdistetty 🔥-vihje + [Tallikommentti] pysyy positiivisena (+1), kun itse 🔥-vihjeessä ei ole varausta
+        flame_with_trainer = _heuristic_comment_analysis(
+            8,
+            6,
+            "Comistus",
+            "Saku Mikkola",
+            "🔥 oli viimeksi todella vakuuttava johtavan rinnalta. Nyt saattaa saada jo kunnioitusta ja on joka tapauksessa ravilla matsissa. [Tallikommentti] Valmentaja ”Comistus ei ole nopeimpia avaamaan, mutta kehittynyt.”",
+        )
+        self.assertEqual(flame_with_trainer.score, 1)
+
+        for phrase_sample in (
+            "🔥 Esitys oli erittäin vakuuttava ja on voittomatsissa.",
+            "🔥 Hevonen on varmasti kärkimatsissa tällä kertaa.",
+        ):
+            res_p = _heuristic_comment_analysis(8, 7, "Vihjehevonen", "Valmentaja", phrase_sample)
+            self.assertGreaterEqual(res_p.score, 1)
+
         # Gemini-promptti ja post-prosessointi estävät +2-yliarvioinnin varauksellisessa kommentissa
         card_gem = build_demo_race_card(target_date="2026-07-15", track_name="Vermo", use_live_weather=False)
         card_gem.races[0].runners[0].raw_comment = (

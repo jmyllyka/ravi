@@ -376,6 +376,9 @@ def _heuristic_comment_analysis(
         "hyvässä iskussa",
         "onnistunee vaivatta",
         "ei kierrettävissä",
+        "todella vakuuttava",
+        "erittäin vakuuttava",
+        "vakuuttava johtavan rinnalta",
         "vakuuttava",
         "vakuuttavasti",
         "lujaa loppuun",
@@ -389,6 +392,9 @@ def _heuristic_comment_analysis(
         "hyvältä tuntuu",
         "taistelee",
         "pärjää",
+        "matsissa",
+        "voittomatsissa",
+        "kärkimatsissa",
         "normaalia paremmat",
         "pitämään kärkipaikan",
         "keulapaikalle",
@@ -462,6 +468,7 @@ def _heuristic_comment_analysis(
     )
 
     has_flame = "🔥" in raw_comment
+    starts_with_flame = raw_comment.lstrip().startswith("🔥")
     _idiom_neg_pos = {"ei ollut uhattuna", "missään vaiheessa uhattuna", "ei kierrettävissä"}
     strong_pos_hits = sum(
         1 for w in strong_pos if (w in low if w in _idiom_neg_pos else _has_non_negated_phrase(low, w))
@@ -480,6 +487,8 @@ def _heuristic_comment_analysis(
         mild_pos_hits += 1
     if has_flame:
         mild_pos_hits += 1
+        if starts_with_flame:
+            mild_pos_hits += 1
 
     strong_neg_hits = sum(1 for w in strong_neg if _has_non_negated_phrase(low, w))
     mild_neg_hits = sum(1 for w in mild_neg if _has_non_negated_phrase(low, w))
@@ -500,10 +509,15 @@ def _heuristic_comment_analysis(
     elif net < 0:
         score = -1
 
-    # Tiukka varaus-/epävarmuussuoja: jos tekstissä on vähänkään varauksia, epävarmuutta tai negatiivisia havaintoja,
-    # arvosana saa olla korkeintaan 0 tai -1 (ei koskaan +1 tai +2).
+    # Tiukka varaus-/epävarmuussuoja: jos tekstissä on varauksia tai epävarmuutta,
+    # arvosana saa olla korkeintaan 0 tai -1 — paitsi jos vihjetekstin pääosa alkaa 🔥-liekillä
+    # ilman omaa varausta ja varaus ("mutta") tulee vasta erillisestä [Tallikommentti]-osasta.
+    tip_only = raw_comment.split("[Tallikommentti]", 1)[0]
     if _has_caveat_or_uncertainty(raw_comment) and score >= 0:
-        score = -1 if neg_points > pos_points else 0
+        if starts_with_flame and strong_pos_hits > 0 and not _has_caveat_or_uncertainty(tip_only) and strong_neg_hits == 0:
+            score = 1
+        else:
+            score = -1 if neg_points > pos_points else 0
 
     # Poimitaan tiivistelmään mieluiten se virke, jossa juoksunkulku-/vihjesignaali mainitaan.
     # Vältetään pilkkomista suomen kielen järjestyslukujen ("3.", "22.11.") kohdalta.
@@ -547,9 +561,11 @@ def _call_gemini_batch(
         "Olet suomalaisen raviurheilun asiantuntija. Analysoi alla olevat hevoskohtaiset tallikommentit, "
         "Toto-vihjetekstit (🔥-liekki merkitsee vihjaajan pääideaa) ja edellisten juoksujen juoksuselostukset.\n"
         "Tunnista erityisesti piilevät juoksunkulkusignaalit sekä vahvat keula-/kirisignaalit:\n"
-        '- POSITIIVISET (nostavat arviota vain jos ei varauksia): "🔥", "jäi pussiin", "voimia jäljellä", "tilaa liian myöhään", '
-        '"terävä lopetus", "treenitietojen mukaan parantaa", "epäonninen juoksu", "keulapaikalle", "johtopaikan", '
-        '"onnistunee vaivatta", "vakuuttavasti", "lujaa loppuun", "ei kierrettävissä", "hyvä kakkonen".\n'
+        '- POSITIIVISET (nostavat arviota vain jos ei varauksia): "🔥" (vihjeen alussa), "todella vakuuttava", "erittäin vakuuttava", '
+        '"vakuuttava johtavan rinnalta", "matsissa", "voittomatsissa", "kärkimatsissa", "jäi pussiin", "voimia jäljellä", '
+        '"tilaa liian myöhään", "terävä lopetus", "treenitietojen mukaan parantaa", "epäonninen juoksu", "keulapaikalle", "johtopaikan", '
+        '"onnistunee vaivatta", "vakuuttavasti", "lujaa loppuun", "ei kierrettävissä", "hyvä kakkonen". '
+        '(Huom: sana "saattaa" neutraalissa juoksuarviossa kuten "saattaa saada jo kunnioitusta" ei nollaa vahvaa "todella vakuuttava" -arviota.)\n'
         '- NEGATIIVISET / VARAUKSET (rajoittavat tai laskevat arviota): "taipui keulasta", "väsyi pahoin", "ei vakuuttanut", '
         '"nahkea", "arvoitus", "haastava paikka", "tarvitsee startin", "sija olisi hyvä", "katsotaan", '
         '"parhaimmillaan voisi riittää, mutta...".\n\n'
@@ -699,8 +715,12 @@ def analyze_card_comments(
                     raw_txt = raw_by_runner.get(key, "")
                     summary_txt = str(row["summary"]).strip()
                     clamped_score = max(-2, min(2, int(row["score"])))
+                    tip_only = raw_txt.split("[Tallikommentti]", 1)[0]
                     if clamped_score > 0 and (_has_caveat_or_uncertainty(raw_txt) or _has_caveat_or_uncertainty(summary_txt)):
-                        clamped_score = 0
+                        if raw_txt.lstrip().startswith("🔥") and not _has_caveat_or_uncertainty(tip_only):
+                            clamped_score = 1
+                        else:
+                            clamped_score = 0
                     run_sig, run_imp = detect_running_comment_signal(f"{raw_txt} {summary_txt}")
                     gem_sig = str(row.get("running_signal") or "").strip().lower()
                     if not run_sig and gem_sig in {"positive", "negative"}:
