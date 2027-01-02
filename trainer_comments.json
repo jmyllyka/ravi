@@ -10140,10 +10140,10 @@
       "score": -1,
       "summary": "menetti viimeksi asemiaan neljännessä sisällä. Muuten oli ok.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -10156,10 +10156,10 @@
       "score": -1,
       "summary": "palaa paussilta, joten vireestä on hankala sanoa. Hevosena on taatusti riittävä ja avaakin reippaasti.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -10172,10 +10172,10 @@
       "score": -1,
       "summary": "laukkasi viimeksi, mutta ei puhutellut taustallakaan. Todella hankala nähdä kärjessä tässä.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -10188,10 +10188,10 @@
       "score": 0,
       "summary": "🔥 vastaili viimeksi johtavan rinnalla ja avauskierros mentiin 11,8. Teki suorastaan hurjan esityksen ja kamppaili voitosta loppuun saakka.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 1,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2027-01-02",
@@ -10204,10 +10204,10 @@
       "score": 0,
       "summary": "oli viimeksi ok kolmannesta / neljännestä ulkoa. Avaa reippaasti, mutta normaalisti ei riitä parhaille.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -10220,10 +10220,10 @@
       "score": -2,
       "summary": "oli viimeksi todella vaisu kolmannesta sisältä. Parantanee startti alla ja kuski vahvistuu, mutta tuskin keikkuu ihan kärjessä.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -10236,10 +10236,10 @@
       "score": 0,
       "summary": "sai viimeksi juuri ennen linjaa tilat ja oli hyvä. Kilpailee iskussa ja kuski vahvistuu.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -10252,10 +10252,10 @@
       "score": 0,
       "summary": "tuli viimeksi kuudennesta ulkoa päätöskierroksen 13,3 ja oli hyvä. Riittää hevosena suosikille, mutta antaa asetelmien muodossa tasoitusta.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 2,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2027-01-02",
@@ -10268,10 +10268,10 @@
       "score": 0,
       "summary": "oli viimeksi asiallinen viidennestä ulkoa. On välillä ollut rajussakin iskussa, mutta onnistumiset ovat harvassa.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -10284,10 +10284,10 @@
       "score": 0,
       "summary": "oli viimeksi jo ihan asiallinen keulasta. On saanut muutaman startin pitkän paussin jälkeen ja suunta on oikea.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -10300,10 +10300,10 @@
       "score": 0,
       "summary": "on laukkaillut viimeisiin. Kolmanneksi viimeisessä oli todella vakuuttava johtavan rinnalta, kun avauskierros mentiin 12,8.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 3,
+      "top2_hit": false,
+      "top3_hit": true
     },
     {
       "date": "2027-01-02",
@@ -10316,10 +10316,10 @@
       "score": 0,
       "summary": "oli viimeksi ok viidennestä sisältä. Tuskin kiertää kaikkia.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
