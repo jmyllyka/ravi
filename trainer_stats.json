@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2027-01-02 16:01:48",
+  "updated_at": "2027-01-02 16:32:26",
   "trainers": {
     "Aada Salo": {
       "trainer": "Aada Salo",
@@ -109,7 +109,7 @@
     },
     "Anne Kärkkäinen": {
       "trainer": "Anne Kärkkäinen",
-      "total_evaluated": 1,
+      "total_evaluated": 2,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -214,7 +214,7 @@
     },
     "Antti Ala-Rantala": {
       "trainer": "Antti Ala-Rantala",
-      "total_evaluated": 3,
+      "total_evaluated": 4,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -664,7 +664,7 @@
     },
     "Hannu Hietanen": {
       "trainer": "Hannu Hietanen",
-      "total_evaluated": 2,
+      "total_evaluated": 4,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -799,7 +799,7 @@
     },
     "Heikki Hoffren": {
       "trainer": "Heikki Hoffren",
-      "total_evaluated": 0,
+      "total_evaluated": 1,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -859,7 +859,7 @@
     },
     "Heli Penttilä": {
       "trainer": "Heli Penttilä",
-      "total_evaluated": 1,
+      "total_evaluated": 2,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -1084,7 +1084,7 @@
     },
     "Jaakko Santala": {
       "trainer": "Jaakko Santala",
-      "total_evaluated": 2,
+      "total_evaluated": 3,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -1144,7 +1144,7 @@
     },
     "Jani Suonperä": {
       "trainer": "Jani Suonperä",
-      "total_evaluated": 0,
+      "total_evaluated": 1,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -1189,7 +1189,7 @@
     },
     "Jari Honkonen": {
       "trainer": "Jari Honkonen",
-      "total_evaluated": 0,
+      "total_evaluated": 1,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -1369,7 +1369,7 @@
     },
     "Jonny Länsimäki": {
       "trainer": "Jonny Länsimäki",
-      "total_evaluated": 0,
+      "total_evaluated": 1,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -1429,7 +1429,7 @@
     },
     "Juha Nurminen": {
       "trainer": "Juha Nurminen",
-      "total_evaluated": 0,
+      "total_evaluated": 1,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -1579,7 +1579,7 @@
     },
     "Jukka-Pekka Kauhanen": {
       "trainer": "Jukka-Pekka Kauhanen",
-      "total_evaluated": 0,
+      "total_evaluated": 1,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -2134,7 +2134,7 @@
     },
     "Markus Porokka": {
       "trainer": "Markus Porokka",
-      "total_evaluated": 0,
+      "total_evaluated": 2,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -2269,7 +2269,7 @@
     },
     "Mauno Laurila": {
       "trainer": "Mauno Laurila",
-      "total_evaluated": 0,
+      "total_evaluated": 1,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -2644,7 +2644,7 @@
     },
     "Niko Jokela": {
       "trainer": "Niko Jokela",
-      "total_evaluated": 1,
+      "total_evaluated": 3,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -2719,7 +2719,7 @@
     },
     "Olavi Oja-Nisula": {
       "trainer": "Olavi Oja-Nisula",
-      "total_evaluated": 0,
+      "total_evaluated": 1,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -2794,7 +2794,7 @@
     },
     "Pasi Teini": {
       "trainer": "Pasi Teini",
-      "total_evaluated": 1,
+      "total_evaluated": 2,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -2899,7 +2899,7 @@
     },
     "Petri Klemola": {
       "trainer": "Petri Klemola",
-      "total_evaluated": 1,
+      "total_evaluated": 2,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -3169,7 +3169,7 @@
     },
     "Saku Mikkola": {
       "trainer": "Saku Mikkola",
-      "total_evaluated": 2,
+      "total_evaluated": 3,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -3334,7 +3334,7 @@
     },
     "Seppo Suuronen": {
       "trainer": "Seppo Suuronen",
-      "total_evaluated": 10,
+      "total_evaluated": 11,
       "positive_calls": 1,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -3394,7 +3394,7 @@
     },
     "Taija Metsälä": {
       "trainer": "Taija Metsälä",
-      "total_evaluated": 1,
+      "total_evaluated": 2,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -3589,13 +3589,13 @@
     },
     "Terho Rautiainen": {
       "trainer": "Terho Rautiainen",
-      "total_evaluated": 14,
-      "positive_calls": 0,
+      "total_evaluated": 16,
+      "positive_calls": 1,
       "top2_hits": 0,
-      "top3_hits": 0,
+      "top3_hits": 1,
       "top2_pct": 0.0,
-      "top3_pct": 0.0,
-      "reliability_multiplier": 0.7,
+      "top3_pct": 100.0,
+      "reliability_multiplier": 1.039,
       "broadcast_multiplier": 1.18,
       "category": "Neutraali",
       "is_reliable": false,
@@ -3889,7 +3889,7 @@
     },
     "Tuulevi Kangas": {
       "trainer": "Tuulevi Kangas",
-      "total_evaluated": 0,
+      "total_evaluated": 1,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,
@@ -3949,7 +3949,7 @@
     },
     "Vesa Vuorenmaa": {
       "trainer": "Vesa Vuorenmaa",
-      "total_evaluated": 0,
+      "total_evaluated": 1,
       "positive_calls": 0,
       "top2_hits": 0,
       "top3_hits": 0,

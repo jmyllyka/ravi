@@ -10956,10 +10956,10 @@
       "score": 0,
       "summary": "oli viimeksi nahkea neljännestä sisältä. Toissakerralla oli hyvä keulasta.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 2,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2027-01-02",
@@ -10972,10 +10972,10 @@
       "score": 0,
       "summary": "oli viimeksi nahkea viidennestä sisältä. Pitää parantaa reilusti.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -10988,10 +10988,10 @@
       "score": 0,
       "summary": "kiri katkesi viimeksi ihmeen pahoin. Toissakerralla oli todella hyvä laukan jälkeen.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11004,10 +11004,10 @@
       "score": 0,
       "summary": "haki viimeksi keulat ja oli asiallinen. Avaa kovaa ja juoksu onnistunee.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11020,10 +11020,10 @@
       "score": -1,
       "summary": "oli viimeksi hyvä toisesta ulkoa. On tasainen alussa ja paikka on haastava.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11036,10 +11036,10 @@
       "score": 0,
       "summary": "🔥 oli viimeksi todella vakuuttava johtavan rinnalta. Nyt saattaa saada jo kunnioitusta ja on joka tapauksessa ravilla matsissa.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 1,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2027-01-02",
@@ -11052,10 +11052,10 @@
       "score": 0,
       "summary": "on ollut kahdesti pussissa ja on tauluaan reilusti paremmassa iskussa. Voi järjestää lähiaikoina jättiyllätyksen.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11068,10 +11068,10 @@
       "score": 0,
       "summary": "menetti viimeksi asemiaan, mutta oli muutenkin nahkea. Parhaimmillaan voisi jopa riittää, mutta pitää parantaa reilusti.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11084,10 +11084,10 @@
       "score": 0,
       "summary": "ei pitänyt viimeksi parijonossa selkää, mutta oli lopulta ihan asiallinen. On valmiiksi toisella radalla ja yksi mahdollisista.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11100,10 +11100,10 @@
       "score": 0,
       "summary": "oli viimeksi asiallinen johtavan takaa. Kilpailee mukavassa vireessä, mutta tässä tehtävässä tarvitaan tuuriakin mukaan.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11116,10 +11116,10 @@
       "score": 0,
       "summary": "oli viimeksi asiallinen laukan jälkeen. Toissakerralla laukkasi loppusuoralla, mutta oli muuten hyvä.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11132,10 +11132,10 @@
       "score": 0,
       "summary": "juoksi viimeksi toisessa / kolmannessa ulkona ja tuli hyvin loppua, kun palasi tauolta.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11148,10 +11148,10 @@
       "score": -1,
       "summary": "oli viimeksi nahkea kolmannesta ulkoa. Tuskin kiertää kaikkia.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11164,10 +11164,10 @@
       "score": 0,
       "summary": "oli viimeksi ok viidennestä sisältä. Parantanee starttien myötä ja kyvythän ovat todella kovat.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11180,10 +11180,10 @@
       "score": 1,
       "summary": "jäi viimeksi voimissaan pussiin ja tuntuisi olevan starttien myötä kovassa nousussa. Annetaan yllätyssaumat, vaikka paikka on paha.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 3,
+      "top2_hit": false,
+      "top3_hit": true
     },
     {
       "date": "2027-01-02",
@@ -11196,10 +11196,10 @@
       "score": 0,
       "summary": "🔥 nousi välistartissa johtavan takaa dödsiin ja oli todella hyvä. On tasainen alussa, mutta eiköhän toiselle pääse nousemaan.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 1,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2027-01-02",
@@ -11212,10 +11212,10 @@
       "score": 0,
       "summary": "haki viimeksi keulat ja oli hyvä. Starttiväli on venynyt ja valmentaja palaa kärryille.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11228,10 +11228,10 @@
       "score": 0,
       "summary": "oli toissakerralla asiallinen kolmannesta sisältä / neljännestä ulkoa. Muutama liian kova on ennakkoon vastassa ja voitto on tiukassa.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11244,10 +11244,10 @@
       "score": 0,
       "summary": "🔥 laukkaili viimeksi pariinkin otteeseen, mutta tuli asiallisesti maaliin ja jatkaa iskussa.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11260,10 +11260,10 @@
       "score": -1,
       "summary": "oli viimeksi nahkea keulasta / johtavan takaa. Parhaimmillaan voisi riittää, mutta on pieni arvoitus ja paikka on hieman haastava.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11276,10 +11276,10 @@
       "score": 0,
       "summary": "oli viimeksi asiallinen keulasta, mutta olisi hävinnyt nro 4:lle, jos se olisi ravannut.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11292,10 +11292,10 @@
       "score": 0,
       "summary": "oli viimeksi nahkea keulasta. Hyvänä päivänään voisi riittää.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11308,10 +11308,10 @@
       "score": -1,
       "summary": "laukkasi viimeksi ennen linjaa ja jäi neljänteen sisälle. Esitys oli ok.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11324,10 +11324,10 @@
       "score": -1,
       "summary": "juoksi viimeksi laukan jälkeen neljännessä sisällä ja seuraili ok. Tuskin kiertää kaikkia.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 2,
+      "top2_hit": true,
+      "top3_hit": true
     },
     {
       "date": "2027-01-02",
@@ -11340,10 +11340,10 @@
       "score": 0,
       "summary": "oli viimeksi asiallinen johtavan rinnalta. On vireessä ja kaiken onnistuessa pystyy jopa voittoon.",
       "source": "heuristic",
-      "evaluated": false,
-      "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "evaluated": true,
+      "placement": 3,
+      "top2_hit": false,
+      "top3_hit": true
     },
     {
       "date": "2027-01-02",
@@ -11356,10 +11356,10 @@
       "score": 0,
       "summary": "oli viimeksi ok neljännestä / kolmannesta sisältä. Tehtävä tuntuu liian kovalta.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
@@ -11580,10 +11580,10 @@
       "score": 0,
       "summary": "oli viimeksi sellainen ok toisesta ulkoa / sisältä. Ihan huippuvire on ollut vielä hakusessa, mutta kyvyt riittävät.",
       "source": "heuristic",
-      "evaluated": false,
+      "evaluated": true,
       "placement": null,
-      "top2_hit": null,
-      "top3_hit": null
+      "top2_hit": false,
+      "top3_hit": false
     },
     {
       "date": "2027-01-02",
