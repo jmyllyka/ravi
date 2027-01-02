@@ -1,12 +1,12 @@
 {
-  "updated_at": "2027-01-02 21:23:05",
+  "updated_at": "2027-01-02 21:31:40",
   "cards": [
     {
       "date_str": "2027-01-02",
       "track_name": "Seinäjoki",
       "card_id": 443855644,
-      "track_condition": "kostea",
-      "updated_at": "2027-01-02 21:23:05",
+      "track_condition": "talvirata",
+      "updated_at": "2027-01-02 21:31:40",
       "races": [
         {
           "race_number": 1,
