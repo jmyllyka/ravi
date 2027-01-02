@@ -2,9 +2,9 @@
   "date_str": "2027-01-02",
   "track_name": "Seinäjoki",
   "card_id": 443855644,
-  "updated_at": "2027-01-02 15:43:36",
-  "updated_iso": "2027-01-02T15:43:36.876316+02:00",
-  "updated_epoch_ms": 1798897416876,
+  "updated_at": "2027-01-02 16:15:35",
+  "updated_iso": "2027-01-02T16:15:35.180338+02:00",
+  "updated_epoch_ms": 1798899335180,
   "v_pools": [
     {
       "pool_id": 228834787,
@@ -71,6 +71,7 @@
       "toto_jackpot_eur": 0.0,
       "has_jackpot": false,
       "race_status": "OFFICIAL",
+      "start_time": "13:07",
       "start_timestamp_ms": 1798888020000,
       "runners": {
         "1": {
@@ -229,6 +230,7 @@
       "toto_jackpot_eur": 0.0,
       "has_jackpot": false,
       "race_status": "OFFICIAL",
+      "start_time": "13:29",
       "start_timestamp_ms": 1798889340000,
       "runners": {
         "1": {
@@ -376,6 +378,7 @@
       "toto_jackpot_eur": 0.0,
       "has_jackpot": false,
       "race_status": "OFFICIAL",
+      "start_time": "13:51",
       "start_timestamp_ms": 1798890660000,
       "runners": {
         "1": {
@@ -512,6 +515,7 @@
       "toto_jackpot_eur": 55172.53,
       "has_jackpot": true,
       "race_status": "OFFICIAL",
+      "start_time": "14:20",
       "start_timestamp_ms": 1798892400000,
       "runners": {
         "1": {
@@ -692,6 +696,7 @@
       "toto_jackpot_eur": 55172.53,
       "has_jackpot": true,
       "race_status": "OFFICIAL",
+      "start_time": "14:42",
       "start_timestamp_ms": 1798893720000,
       "runners": {
         "1": {
@@ -916,6 +921,7 @@
       "toto_jackpot_eur": 55172.53,
       "has_jackpot": true,
       "race_status": "OFFICIAL",
+      "start_time": "15:04",
       "start_timestamp_ms": 1798895040000,
       "runners": {
         "1": {
@@ -1096,6 +1102,7 @@
       "toto_jackpot_eur": 55172.53,
       "has_jackpot": true,
       "race_status": "OFFICIAL",
+      "start_time": "15:30",
       "start_timestamp_ms": 1798896600000,
       "runners": {
         "1": {
@@ -1225,13 +1232,25 @@
           "opening_win_odds": null,
           "odds_drop_pct": null,
           "is_odds_dropping": false,
-          "toto_pool_name": null,
-          "toto_pool_pct": null,
-          "v_pct": null,
+          "toto_pool_name": "Toto75",
+          "toto_pool_pct": 0.0,
+          "v_pct": 0.0,
           "scratched": true
         }
       },
-      "outcome": null
+      "outcome": {
+        "winner": 1,
+        "top2_pair": [
+          1,
+          5
+        ],
+        "placements": {
+          "1": 1,
+          "5": 2,
+          "4": 3
+        },
+        "kaksari_payout": 18.1
+      }
     },
     "8": {
       "race_id": 3477791434,
@@ -1263,7 +1282,8 @@
       "toto_pool_id": 228834787,
       "toto_jackpot_eur": 55172.53,
       "has_jackpot": true,
-      "race_status": "CLOSED",
+      "race_status": "OFFICIAL",
+      "start_time": "15:52",
       "start_timestamp_ms": 1798897920000,
       "runners": {
         "1": {
@@ -1393,9 +1413,9 @@
           "opening_win_odds": null,
           "odds_drop_pct": null,
           "is_odds_dropping": false,
-          "toto_pool_name": null,
-          "toto_pool_pct": null,
-          "v_pct": null,
+          "toto_pool_name": "Toto75",
+          "toto_pool_pct": 0.0,
+          "v_pct": 0.0,
           "scratched": true
         },
         "13": {
@@ -1443,46 +1463,59 @@
           "scratched": false
         }
       },
-      "outcome": null
+      "outcome": {
+        "winner": 6,
+        "top2_pair": [
+          1,
+          6
+        ],
+        "placements": {
+          "6": 1,
+          "1": 2,
+          "16": 3
+        },
+        "kaksari_payout": 24.08
+      }
     },
     "9": {
       "race_id": 3477791441,
       "win_pool_id": 228835837,
       "kaksari_pool_id": 228835459,
       "kaksari_odds": {
-        "1-2": 7.13,
-        "1-4": 7.27,
-        "1-7": 9.35,
-        "1-10": 10.82,
-        "1-5": 12.56,
-        "2-4": 21.1,
-        "4-7": 22.39,
-        "4-5": 26.71,
-        "4-10": 27.06,
-        "7-10": 27.06,
-        "2-7": 28.91,
-        "1-6": 31.03,
-        "2-5": 32.97,
-        "5-7": 35.17,
-        "2-10": 35.77,
-        "1-9": 39.82,
-        "1-8": 50.25,
-        "5-10": 52.76,
-        "9-10": 81.18,
-        "1-11": 84.42
+        "1-4": 5.76,
+        "1-7": 6.86,
+        "1-2": 9.45,
+        "1-5": 12.19,
+        "1-10": 12.39,
+        "4-7": 15.9,
+        "4-10": 20.61,
+        "7-10": 25.35,
+        "2-4": 27.65,
+        "1-6": 29.39,
+        "4-5": 29.77,
+        "1-9": 33.05,
+        "5-7": 33.06,
+        "2-7": 34.24,
+        "2-10": 47.68,
+        "1-8": 52.24,
+        "2-5": 54.18,
+        "5-10": 54.18,
+        "1-11": 56.13,
+        "7-9": 85.19
       },
       "toto_pool_name": "Toto75",
       "toto_pool_id": 228834787,
       "toto_jackpot_eur": 55172.53,
       "has_jackpot": true,
       "race_status": "OPEN",
+      "start_time": "16:12",
       "start_timestamp_ms": 1798899120000,
       "runners": {
         "1": {
-          "betting_share_pct": 63.27,
-          "win_odds": 1.37,
+          "betting_share_pct": 44.8,
+          "win_odds": 1.94,
           "opening_win_odds": 2.61,
-          "odds_drop_pct": 47.5,
+          "odds_drop_pct": 25.7,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 50.82,
@@ -1490,10 +1523,10 @@
           "scratched": false
         },
         "2": {
-          "betting_share_pct": 5.44,
-          "win_odds": 15.98,
+          "betting_share_pct": 5.3,
+          "win_odds": 16.25,
           "opening_win_odds": 5.22,
-          "odds_drop_pct": -206.1,
+          "odds_drop_pct": -211.3,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 5.3,
@@ -1501,10 +1534,10 @@
           "scratched": false
         },
         "3": {
-          "betting_share_pct": 1.19,
-          "win_odds": 73.08,
+          "betting_share_pct": 1.3,
+          "win_odds": 65.93,
           "opening_win_odds": 5.22,
-          "odds_drop_pct": -1300.0,
+          "odds_drop_pct": -1163.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 0.17,
@@ -1512,10 +1545,10 @@
           "scratched": false
         },
         "4": {
-          "betting_share_pct": 7.14,
-          "win_odds": 12.18,
+          "betting_share_pct": 14.1,
+          "win_odds": 6.18,
           "opening_win_odds": 13.48,
-          "odds_drop_pct": 9.6,
+          "odds_drop_pct": 54.2,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 20.75,
@@ -1523,10 +1556,10 @@
           "scratched": false
         },
         "5": {
-          "betting_share_pct": 2.55,
-          "win_odds": 34.1,
+          "betting_share_pct": 5.2,
+          "win_odds": 16.55,
           "opening_win_odds": 26.97,
-          "odds_drop_pct": -26.4,
+          "odds_drop_pct": 38.6,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 3.43,
@@ -1534,10 +1567,10 @@
           "scratched": false
         },
         "6": {
-          "betting_share_pct": 2.21,
-          "win_odds": 39.35,
+          "betting_share_pct": 2.7,
+          "win_odds": 32.07,
           "opening_win_odds": 18.27,
-          "odds_drop_pct": -115.4,
+          "odds_drop_pct": -75.5,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 1.09,
@@ -1545,10 +1578,10 @@
           "scratched": false
         },
         "7": {
-          "betting_share_pct": 4.76,
-          "win_odds": 18.27,
+          "betting_share_pct": 10.8,
+          "win_odds": 8.07,
           "opening_win_odds": 26.97,
-          "odds_drop_pct": 32.3,
+          "odds_drop_pct": 70.1,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 10.91,
@@ -1556,10 +1589,10 @@
           "scratched": false
         },
         "8": {
-          "betting_share_pct": 2.04,
-          "win_odds": 42.63,
+          "betting_share_pct": 1.7,
+          "win_odds": 51.59,
           "opening_win_odds": 2.61,
-          "odds_drop_pct": -1533.3,
+          "odds_drop_pct": -1876.6,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 0.51,
@@ -1567,10 +1600,10 @@
           "scratched": false
         },
         "9": {
-          "betting_share_pct": 2.04,
-          "win_odds": 42.63,
+          "betting_share_pct": 2.0,
+          "win_odds": 42.38,
           "opening_win_odds": 53.94,
-          "odds_drop_pct": 21.0,
+          "odds_drop_pct": 21.4,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 0.61,
@@ -1578,10 +1611,10 @@
           "scratched": false
         },
         "10": {
-          "betting_share_pct": 8.5,
-          "win_odds": 10.23,
+          "betting_share_pct": 10.6,
+          "win_odds": 8.18,
           "opening_win_odds": 8.26,
-          "odds_drop_pct": -23.8,
+          "odds_drop_pct": 1.0,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 6.16,
@@ -1589,10 +1622,10 @@
           "scratched": false
         },
         "11": {
-          "betting_share_pct": 0.85,
-          "win_odds": 102.31,
+          "betting_share_pct": 1.3,
+          "win_odds": 65.93,
           "opening_win_odds": 82.21,
-          "odds_drop_pct": -24.4,
+          "odds_drop_pct": 19.8,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 0.27,
@@ -1607,39 +1640,40 @@
       "win_pool_id": 228835732,
       "kaksari_pool_id": 228835333,
       "kaksari_odds": {
-        "1-10": 5.76,
-        "1-4": 6.6,
-        "4-10": 9.38,
-        "1-3": 19.14,
-        "10-11": 19.97,
-        "1-12": 26.12,
-        "1-11": 26.37,
-        "1-9": 27.75,
-        "9-10": 30.84,
-        "3-10": 31.72,
-        "4-11": 34.59,
-        "10-12": 35.24,
-        "3-4": 36.4,
-        "4-9": 44.41,
-        "1-2": 49.34,
-        "1-8": 55.51,
-        "4-12": 55.51,
-        "2-10": 58.43,
-        "1-5": 60.01,
-        "9-11": 61.37
+        "1-10": 6.23,
+        "1-4": 7.55,
+        "4-10": 9.93,
+        "10-11": 17.45,
+        "1-3": 20.44,
+        "1-11": 21.91,
+        "4-11": 28.04,
+        "1-12": 29.18,
+        "1-9": 30.18,
+        "3-10": 31.97,
+        "3-4": 33.4,
+        "10-12": 34.15,
+        "9-10": 36.91,
+        "1-2": 49.27,
+        "4-9": 52.73,
+        "4-12": 55.66,
+        "11-12": 56.52,
+        "1-7": 56.71,
+        "7-10": 57.8,
+        "9-11": 58.73
       },
       "toto_pool_name": "Toto75",
       "toto_pool_id": 228834787,
       "toto_jackpot_eur": 55172.53,
       "has_jackpot": true,
       "race_status": "OPEN",
+      "start_time": "16:32",
       "start_timestamp_ms": 1798900320000,
       "runners": {
         "1": {
-          "betting_share_pct": 21.4,
-          "win_odds": 4.06,
+          "betting_share_pct": 20.1,
+          "win_odds": 4.33,
           "opening_win_odds": 9.57,
-          "odds_drop_pct": 57.6,
+          "odds_drop_pct": 54.8,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 30.57,
@@ -1647,10 +1681,10 @@
           "scratched": false
         },
         "2": {
-          "betting_share_pct": 3.26,
-          "win_odds": 26.71,
+          "betting_share_pct": 2.7,
+          "win_odds": 31.69,
           "opening_win_odds": 19.83,
-          "odds_drop_pct": -34.7,
+          "odds_drop_pct": -59.8,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 0.77,
@@ -1658,10 +1692,10 @@
           "scratched": false
         },
         "3": {
-          "betting_share_pct": 5.74,
-          "win_odds": 15.16,
+          "betting_share_pct": 7.0,
+          "win_odds": 12.38,
           "opening_win_odds": 3.48,
-          "odds_drop_pct": -335.6,
+          "odds_drop_pct": -255.7,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 4.41,
@@ -1669,10 +1703,10 @@
           "scratched": false
         },
         "4": {
-          "betting_share_pct": 10.51,
-          "win_odds": 8.27,
+          "betting_share_pct": 9.7,
+          "win_odds": 9.01,
           "opening_win_odds": 33.06,
-          "odds_drop_pct": 75.0,
+          "odds_drop_pct": 72.7,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 22.03,
@@ -1680,10 +1714,10 @@
           "scratched": false
         },
         "5": {
-          "betting_share_pct": 1.24,
-          "win_odds": 70.12,
+          "betting_share_pct": 1.3,
+          "win_odds": 66.04,
           "opening_win_odds": 21.75,
-          "odds_drop_pct": -222.4,
+          "odds_drop_pct": -203.6,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 0.41,
@@ -1691,10 +1725,10 @@
           "scratched": false
         },
         "6": {
-          "betting_share_pct": 3.26,
-          "win_odds": 26.71,
+          "betting_share_pct": 2.9,
+          "win_odds": 30.48,
           "opening_win_odds": 49.59,
-          "odds_drop_pct": 46.1,
+          "odds_drop_pct": 38.5,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 1.01,
@@ -1702,10 +1736,10 @@
           "scratched": false
         },
         "7": {
-          "betting_share_pct": 4.65,
-          "win_odds": 18.69,
+          "betting_share_pct": 3.4,
+          "win_odds": 25.56,
           "opening_win_odds": 9.57,
-          "odds_drop_pct": -95.3,
+          "odds_drop_pct": -167.1,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 0.94,
@@ -1713,10 +1747,10 @@
           "scratched": false
         },
         "8": {
-          "betting_share_pct": 8.06,
-          "win_odds": 10.78,
+          "betting_share_pct": 5.9,
+          "win_odds": 14.67,
           "opening_win_odds": 1.59,
-          "odds_drop_pct": -578.0,
+          "odds_drop_pct": -822.6,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 0.46,
@@ -1724,10 +1758,10 @@
           "scratched": false
         },
         "9": {
-          "betting_share_pct": 1.4,
-          "win_odds": 62.33,
+          "betting_share_pct": 1.2,
+          "win_odds": 72.04,
           "opening_win_odds": 9.57,
-          "odds_drop_pct": -551.3,
+          "odds_drop_pct": -652.8,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 1.44,
@@ -1735,10 +1769,10 @@
           "scratched": false
         },
         "10": {
-          "betting_share_pct": 16.59,
-          "win_odds": 5.24,
+          "betting_share_pct": 25.4,
+          "win_odds": 3.43,
           "opening_win_odds": 9.57,
-          "odds_drop_pct": 45.2,
+          "odds_drop_pct": 64.2,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 26.47,
@@ -1746,10 +1780,10 @@
           "scratched": false
         },
         "11": {
-          "betting_share_pct": 14.11,
-          "win_odds": 6.16,
+          "betting_share_pct": 12.2,
+          "win_odds": 7.13,
           "opening_win_odds": 9.57,
-          "odds_drop_pct": 35.6,
+          "odds_drop_pct": 25.5,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 7.93,
@@ -1757,10 +1791,10 @@
           "scratched": false
         },
         "12": {
-          "betting_share_pct": 9.77,
-          "win_odds": 8.9,
+          "betting_share_pct": 8.2,
+          "win_odds": 10.56,
           "opening_win_odds": 17.4,
-          "odds_drop_pct": 48.9,
+          "odds_drop_pct": 39.3,
           "is_odds_dropping": false,
           "toto_pool_name": "Toto75",
           "toto_pool_pct": 3.54,
