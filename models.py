@@ -113,6 +113,8 @@ class Race:
     kaksari_odds: Dict[str, float] = field(default_factory=dict)  # "r1-r2" -> kerroin
     toto_pool_name: Optional[str] = None
     toto_pool_id: Optional[int] = None
+    toto_jackpot_eur: float = 0.0
+    has_jackpot: bool = False
     race_status: str = "OPEN"  # OPEN, CLOSED, OFFICIAL, FINISHED, CANCELLED
     start_timestamp_ms: Optional[int] = None
 
@@ -223,6 +225,8 @@ class VGameSystem:
     top_overbet: Optional[HorseAnalysis] = None
     t75_only7_mode: Optional[bool] = None
     t75_tip: str = ""
+    has_jackpot: bool = False
+    jackpot_eur: float = 0.0
 
 
 @dataclass

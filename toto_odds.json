@@ -34,6 +34,8 @@
       },
       "toto_pool_name": null,
       "toto_pool_id": null,
+      "toto_jackpot_eur": 0.0,
+      "has_jackpot": false,
       "race_status": "OPEN",
       "start_timestamp_ms": 1798888020000,
       "runners": {
@@ -85,7 +87,7 @@
           "is_odds_dropping": false,
           "toto_pool_name": null,
           "toto_pool_pct": null,
-          "scratched": false
+          "scratched": true
         },
         "6": {
           "betting_share_pct": 6.25,

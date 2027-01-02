@@ -1496,6 +1496,121 @@ class TestRaviavustaja(unittest.TestCase):
             self.assertEqual(lt_sel["all_kaksari"]["wins"], 1)
             self.assertAlmostEqual(lt_sel["all_kaksari"]["roi_pct"], 650.0, places=1)
 
+    def test_t75_t65_jackpot_detection_and_winning_class_recommendation(self) -> None:
+        from data_fetcher import VeikkausTotoClient
+
+        # 1. Jackpotin tunnistus Veikkauksen kentistä (senttimääräiset arvot euroiksi)
+        self.assertAlmostEqual(VeikkausTotoClient._extract_jackpot_eur({"jackpot": 5517253}), 55172.53, places=2)
+        self.assertAlmostEqual(VeikkausTotoClient._extract_jackpot_eur({"bonusAmount": 2000000}), 20000.0, places=2)
+        self.assertAlmostEqual(VeikkausTotoClient._extract_jackpot_eur({"extraAmount": 500000}), 5000.0, places=2)
+        self.assertEqual(VeikkausTotoClient._extract_jackpot_eur({"netPool": 100000}), 0.0)
+
+        w = WeatherInfo("Seinäjoki", 62.7, 22.8, -1.0, 0.0, -1.0, -1.0, 0.0, 2.0, "Pouta", "talvirata", "Talvirata")
+
+        # 2. Toto75 Jackpot + normaali / suosikkikierros -> Vain 7 oikein (2,5x)
+        races_jp = []
+        analyses_jp = []
+        for idx in range(1, 8):
+            r = Race(
+                idx,
+                "Lämminveriset ryhmäajo",
+                "15:00",
+                2100,
+                "auto",
+                5000,
+                "Seinäjoki",
+                [],
+                toto_pool_name="Toto75",
+                toto_pool_id=755,
+                toto_jackpot_eur=55172.53,
+                has_jackpot=True,
+            )
+            ha = [
+                HorseAnalysis(idx, 1, f"Kärki {idx}", "Kuski A", 1, 2100, 0, 28.0, 3.2, 0.8, 30.0, toto_pool_name="Toto75", toto_pool_pct=28.0),
+                HorseAnalysis(idx, 2, f"Haastaja {idx}", "Kuski B", 2, 2100, 0, 22.0, 4.5, 0.5, 24.0, toto_pool_name="Toto75", toto_pool_pct=22.0),
+                HorseAnalysis(idx, 3, f"Ulkopuolinen {idx}", "Kuski C", 3, 2100, 0, 50.0, 2.5, 0.4, 46.0, toto_pool_name="Toto75", toto_pool_pct=50.0),
+            ]
+            races_jp.append(r)
+            analyses_jp.append(RaceAnalysis(r, ha))
+
+        v_jp_norm = build_v_game_system(analyses_jp)
+        assert v_jp_norm is not None
+        self.assertTrue(v_jp_norm.has_jackpot)
+        self.assertAlmostEqual(v_jp_norm.jackpot_eur, 55172.53, places=2)
+        self.assertTrue(v_jp_norm.t75_only7_mode)
+        self.assertIn("Vain 7 oikein (2,5x)", v_jp_norm.t75_tip)
+        self.assertIn("Jackpot maksetaan kokonaisuudessaan ylimpään voittoluokkaan – 2,5x-kerroin maksimoi jackpot-osuuden", v_jp_norm.t75_tip)
+
+        # 3. Toto65 Jackpot + normaali kierros -> Vain ylin voittoluokka (2,5x)
+        races_65 = []
+        analyses_65 = []
+        for idx in range(1, 7):
+            r65 = Race(
+                idx,
+                "Lämminveriset",
+                "19:00",
+                2100,
+                "auto",
+                4000,
+                "Vermo",
+                [],
+                toto_pool_name="Toto65",
+                toto_pool_id=655,
+                toto_jackpot_eur=30000.0,
+                has_jackpot=True,
+            )
+            ha65 = [
+                HorseAnalysis(idx, 1, f"T65 A {idx}", "Kuski", 1, 2100, 0, 32.0, 3.0, 0.7, 32.0, toto_pool_name="Toto65", toto_pool_pct=32.0),
+                HorseAnalysis(idx, 2, f"T65 B {idx}", "Kuski", 2, 2100, 0, 25.0, 4.0, 0.5, 25.0, toto_pool_name="Toto65", toto_pool_pct=25.0),
+            ]
+            races_65.append(r65)
+            analyses_65.append(RaceAnalysis(r65, ha65))
+        v_65 = build_v_game_system(analyses_65)
+        assert v_65 is not None
+        self.assertTrue(v_65.has_jackpot)
+        self.assertTrue(v_65.t75_only7_mode)
+        self.assertIn("2,5x", v_65.t75_tip)
+        self.assertIn("Jackpot maksetaan kokonaisuudessaan ylimpään voittoluokkaan", v_65.t75_tip)
+
+        # 4. Poikkeuksellisen vaikea T75-yllätyskierros (0 varmaa + useita < 15 % suosikkeja) -> Kaikki voittoluokat (7-6-5)
+        races_hard = []
+        analyses_hard = []
+        for idx in range(1, 8):
+            rh = Race(
+                idx,
+                "Tasainen ryhmä",
+                "15:00",
+                2100,
+                "auto",
+                5000,
+                "Seinäjoki",
+                [],
+                toto_pool_name="Toto75",
+                toto_pool_id=756,
+                toto_jackpot_eur=50000.0,
+                has_jackpot=True,
+            )
+            hah = [
+                HorseAnalysis(idx, pno, f"Yllättäjä {idx}-{pno}", "Kuski", pno, 2100, 0, 12.5, 8.0, 0.2, 12.5, toto_pool_name="Toto75", toto_pool_pct=12.5)
+                for pno in range(1, 9)
+            ]
+            races_hard.append(rh)
+            analyses_hard.append(RaceAnalysis(rh, hah))
+        v_jp_hard = build_v_game_system(analyses_hard)
+        assert v_jp_hard is not None
+        self.assertTrue(v_jp_hard.has_jackpot)
+        self.assertFalse(v_jp_hard.t75_only7_mode)
+        self.assertIn("KAIKKI VOITTOLUOKAT (7-6-5)", v_jp_hard.t75_tip)
+
+        # 5. HTML-sivu näyttää jackpot-parametrit RAVI_CONFIGissa ja päivittää JS:ssä
+        rep = build_daily_report(RaceCard("2027-01-02", "Seinäjoki", "Sj", w, races_jp), analyses_jp)
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            html_jp = generate_web_report(rep, Path(tmp_dir) / "jp.html").read_text(encoding="utf-8")
+            self.assertIn('"has_jackpot": true', html_jp)
+            self.assertIn("55172.53", html_jp)
+            self.assertIn("JACKPOT", html_jp)
+            self.assertIn("Jackpot maksetaan kokonaisuudessaan ylimpään voittoluokkaan", html_jp)
+
 
 if __name__ == "__main__":
     unittest.main()

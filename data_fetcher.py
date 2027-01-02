@@ -582,6 +582,8 @@ class VeikkausTotoClient:
             race_toto = toto_by_race.get(race_num, {})
             toto_pool_name = race_toto.get("pool_name")
             toto_pool_id = race_toto.get("pool_id")
+            toto_jackpot_eur = float(race_toto.get("jackpot_eur") or 0.0)
+            has_jackpot = bool(race_toto.get("has_jackpot") or toto_jackpot_eur > 0)
             toto_pcts: Dict[int, float] = race_toto.get("percentages", {})
             toto_scratched: set[int] = race_toto.get("scratched_runners", set())
 
@@ -698,6 +700,8 @@ class VeikkausTotoClient:
                 kaksari_odds=kaksari_odds,
                 toto_pool_name=toto_pool_name,
                 toto_pool_id=toto_pool_id,
+                toto_jackpot_eur=toto_jackpot_eur,
+                has_jackpot=has_jackpot,
                 race_status=race_status,
                 start_timestamp_ms=start_timestamp_ms,
                 runners=runners,
@@ -736,6 +740,29 @@ class VeikkausTotoClient:
             source="veikkaus",
             card_id=card_int_id,
         )
+
+    @staticmethod
+    def _extract_jackpot_eur(pool_obj: Any) -> float:
+        """Poimi Veikkauksen pooliobjektista mahdollinen jackpot / lisäraha euroina."""
+        if not isinstance(pool_obj, dict):
+            return 0.0
+        if pool_obj.get("jackpot_eur") is not None:
+            try:
+                val_eur = float(pool_obj["jackpot_eur"])
+                return round(val_eur, 2) if val_eur > 0 else 0.0
+            except (TypeError, ValueError):
+                pass
+        for field_name in ("jackpot", "bonusAmount", "extraAmount", "jackpotAmount", "carryOverAmount"):
+            raw_val = pool_obj.get(field_name)
+            if raw_val is None:
+                continue
+            try:
+                num = float(raw_val)
+            except (TypeError, ValueError):
+                continue
+            if num > 0:
+                return round(num / 100.0, 2)
+        return 0.0
 
     def _fetch_card_pools(self, card_id: Any) -> tuple[Dict[int, Dict[str, Any]], Dict[int, int], Dict[int, int]]:
         """Hae kortin Toto4/5/65/75/76-peliprosentit sekä kaikkien lähtöjen Voittaja (VOI/WIN) ja Kaksari (KAK/QUINELLA) poolId:t."""
@@ -783,7 +810,10 @@ class VeikkausTotoClient:
                 ptype = str(p.get("poolType", "")).upper()
                 pname = label_map.get(ptype, str(p.get("poolName") or ptype))
                 pid = int(p.get("poolId") or p.get("id"))
+                jackpot_eur = self._extract_jackpot_eur(p)
                 odds_raw = self._get_json(f"/pool/{pid}/odds")
+                if isinstance(odds_raw, dict):
+                    jackpot_eur = max(jackpot_eur, self._extract_jackpot_eur(odds_raw))
                 odds_items = odds_raw.get("odds", odds_raw.get("collection", [])) if isinstance(odds_raw, dict) else []
                 race_pcts: Dict[int, Dict[int, float]] = {}
                 race_scratched: Dict[int, set[int]] = {}
@@ -801,6 +831,8 @@ class VeikkausTotoClient:
                         "pool_type": ptype,
                         "pool_name": pname,
                         "pool_id": pid,
+                        "jackpot_eur": jackpot_eur,
+                        "has_jackpot": jackpot_eur > 0,
                         "percentages": pct_map,
                         "scratched_runners": race_scratched.get(racenum, set()),
                     }

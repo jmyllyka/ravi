@@ -242,7 +242,11 @@ def build_v_game_system(race_analyses: List[RaceAnalysis], max_total_rows: int =
 
     t75_only7_mode: Optional[bool] = None
     t75_tip = ""
-    if primary_pool.upper() in {"TOTO75", "T75"} and pool_races:
+    jackpot_eur = max((float(ra.race.toto_jackpot_eur or 0.0) for ra in pool_races), default=0.0)
+    has_jackpot = any(bool(ra.race.has_jackpot) or float(ra.race.toto_jackpot_eur or 0.0) > 0.0 for ra in pool_races)
+    p_upper = primary_pool.upper()
+    if p_upper in {"TOTO75", "T75", "TOTO65", "T65"} and pool_races:
+        is_t75 = p_upper in {"TOTO75", "T75"}
         top1_pcts = [
             max((h.forecast_pct for h in ra.analyses if not h.scratched), default=0.0)
             for ra in pool_races
@@ -251,12 +255,46 @@ def build_v_game_system(race_analyses: List[RaceAnalysis], max_total_rows: int =
         banker_leg_count = sum(
             1 for ra in pool_races if any(h.is_v_banker for h in ra.analyses if not h.scratched)
         )
-        if banker_leg_count >= 2 or avg_top1_pct >= 34.0:
-            t75_only7_mode = True
-            t75_tip = "💡 T75-vinkki: Valitse VAIN 7 OIKEIN (2,5x voitto) – suosikkipainotteinen kierros"
-        else:
-            t75_only7_mode = False
-            t75_tip = "💡 T75-vinkki: Pelaa KAIKKI VOITTOLUOKAT (7, 6 ja 5 oikein) – alavoitot suojaavat yllätyskierroksella"
+        weak_fav_legs = sum(
+            1
+            for ra in pool_races
+            if (
+                max((h.forecast_pct for h in ra.analyses if not h.scratched), default=0.0) < 20.0
+                or max(
+                    (
+                        (h.toto_pool_pct if h.toto_pool_pct is not None else h.betting_share_pct)
+                        for h in ra.analyses
+                        if not h.scratched
+                    ),
+                    default=0.0,
+                ) < 15.0
+            )
+        )
+        is_extreme_upset = (banker_leg_count == 0) and (weak_fav_legs >= 2) and (avg_top1_pct < 26.0)
+        p_tag = "T75" if is_t75 else "T65"
+        jp_str = f" ({jackpot_eur:,.0f} €)".replace(",", " ") if jackpot_eur > 0 else ""
+
+        if has_jackpot:
+            if not is_extreme_upset:
+                t75_only7_mode = True
+                top_mode_lbl = "Vain 7 oikein (2,5x)" if is_t75 else "Vain ylin voittoluokka (2,5x)"
+                t75_tip = (
+                    f"💡 {p_tag} JACKPOT{jp_str}: {top_mode_lbl} – "
+                    "Jackpot maksetaan kokonaisuudessaan ylimpään voittoluokkaan – 2,5x-kerroin maksimoi jackpot-osuuden"
+                )
+            else:
+                t75_only7_mode = False
+                t75_tip = (
+                    f"💡 {p_tag} JACKPOT{jp_str}, poikkeuksellisen vaikea yllätyskierros (0 varmaa): "
+                    "Pelaa KAIKKI VOITTOLUOKAT (7-6-5) – 6 oikein -tuloksetkin maksavat merkittävästi"
+                )
+        elif is_t75:
+            if banker_leg_count >= 2 or avg_top1_pct >= 34.0:
+                t75_only7_mode = True
+                t75_tip = "💡 T75-vinkki: Valitse VAIN 7 OIKEIN (2,5x voitto) – suosikkipainotteinen kierros"
+            else:
+                t75_only7_mode = False
+                t75_tip = "💡 T75-vinkki: Pelaa KAIKKI VOITTOLUOKAT (7, 6 ja 5 oikein) – alavoitot suojaavat yllätyskierroksella"
 
     return VGameSystem(
         pool_name=primary_pool,
@@ -267,6 +305,8 @@ def build_v_game_system(race_analyses: List[RaceAnalysis], max_total_rows: int =
         top_overbet=overbet_candidates[0][1] if overbet_candidates else None,
         t75_only7_mode=t75_only7_mode,
         t75_tip=t75_tip,
+        has_jackpot=has_jackpot,
+        jackpot_eur=round(jackpot_eur, 2),
     )
 
 

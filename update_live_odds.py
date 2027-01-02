@@ -153,6 +153,8 @@ def update_live_odds_snapshot(
         toto_info = toto_by_race.get(rnum) or {}
         toto_pool_id = toto_info.get("pool_id") or prev_race.get("toto_pool_id")
         toto_pool_name = toto_info.get("pool_name") or prev_race.get("toto_pool_name")
+        toto_jackpot_eur = float(toto_info.get("jackpot_eur") or prev_race.get("toto_jackpot_eur") or 0.0)
+        has_jackpot = bool(toto_info.get("has_jackpot") or toto_jackpot_eur > 0 or prev_race.get("has_jackpot"))
         toto_shares: Dict[int, float] = toto_info.get("percentages") or toto_info.get("shares") or {}
         toto_scratched: set[int] = set(toto_info.get("scratched_runners") or toto_info.get("scratched") or set())
 
@@ -287,6 +289,8 @@ def update_live_odds_snapshot(
             "kaksari_odds": kak_odds if kak_odds else dict(prev_race.get("kaksari_odds") or {}),
             "toto_pool_name": toto_pool_name,
             "toto_pool_id": int(toto_pool_id) if toto_pool_id else None,
+            "toto_jackpot_eur": round(toto_jackpot_eur, 2),
+            "has_jackpot": has_jackpot,
             "race_status": status,
             "start_time": _format_hhmm(start_ms) or prev_race.get("start_time") or "",
             "start_timestamp_ms": int(start_ms) if start_ms else prev_race.get("start_timestamp_ms"),

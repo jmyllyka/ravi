@@ -272,11 +272,16 @@ def _render_v_system_box(report: DailyReport) -> str:
     else:
         t75_tip_html = '<div id="v-system-t75-tip" class="t75-tip-banner" hidden></div>'
 
+    jp_badge_html = ""
+    if v_sys.has_jackpot:
+        jp_amt = f" {v_sys.jackpot_eur:,.0f} €".replace(",", " ") if v_sys.jackpot_eur > 0 else ""
+        jp_badge_html = f' <span class="badge-upset" style="background:#b45309;margin-left:0.35rem;">JACKPOT{jp_amt}</span>'
+
     return f"""
     <section class="v-system-box" id="v-system-panel">
       <div class="v-system-head">
         <div>
-          <span class="v-pool-title">Ehdotettu V-pelirunko ({_esc(v_sys.pool_name)})</span>
+          <span class="v-pool-title">Ehdotettu V-pelirunko ({_esc(v_sys.pool_name)}){jp_badge_html}</span>
           <span class="v-system-sub">1–2 varmaa/tukipilaria + 2–4 merkkiä (max 160 riviä)</span>
         </div>
         <span id="v-system-rows" class="v-rows-pill">Kokonaisrivimäärä: {v_sys.total_rows} riviä</span>
@@ -584,6 +589,8 @@ def _build_live_config(report: DailyReport) -> Dict[str, Any]:
             "kaksari_pool_id": r.kaksari_pool_id,
             "toto_pool_id": r.toto_pool_id,
             "toto_pool_name": r.toto_pool_name,
+            "has_jackpot": bool(r.has_jackpot or (r.toto_jackpot_eur or 0.0) > 0),
+            "jackpot_eur": round(float(r.toto_jackpot_eur or 0.0), 2),
             "status": r.race_status,
             "start_ms": r.start_timestamp_ms,
             "is_novice": ra.is_novice_race,
@@ -597,9 +604,17 @@ def _build_live_config(report: DailyReport) -> Dict[str, Any]:
                 toto_pools[pid] = {
                     "pool_id": r.toto_pool_id,
                     "pool_name": r.toto_pool_name,
+                    "has_jackpot": bool(r.has_jackpot or (r.toto_jackpot_eur or 0.0) > 0),
+                    "jackpot_eur": round(float(r.toto_jackpot_eur or 0.0), 2),
                     "races": [],
                 }
             toto_pools[pid]["races"].append(r.race_number)
+            if r.has_jackpot or (r.toto_jackpot_eur or 0.0) > 0:
+                toto_pools[pid]["has_jackpot"] = True
+                toto_pools[pid]["jackpot_eur"] = max(
+                    float(toto_pools[pid].get("jackpot_eur") or 0.0),
+                    round(float(r.toto_jackpot_eur or 0.0), 2),
+                )
 
     return {
         "card_id": report.race_card.card_id,
@@ -2822,6 +2837,34 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       }} catch (_) {{}}
     }}
 
+    function extractJackpotEurFromPool(poolObj) {{
+      if (!poolObj || typeof poolObj !== "object") return 0.0;
+      if (poolObj.toto_jackpot_eur !== undefined && Number(poolObj.toto_jackpot_eur) > 0) {{
+        return Math.round(Number(poolObj.toto_jackpot_eur) * 100) / 100;
+      }}
+      if (poolObj.jackpot_eur !== undefined && Number(poolObj.jackpot_eur) > 0) {{
+        return Math.round(Number(poolObj.jackpot_eur) * 100) / 100;
+      }}
+      for (const k of ["jackpot", "bonusAmount", "extraAmount", "jackpotAmount", "carryOverAmount"]) {{
+        const v = Number(poolObj[k] || 0);
+        if (v > 0) return Math.round(v) / 100.0;
+      }}
+      return 0.0;
+    }}
+
+    function updatePoolJackpotMeta(poolId, jpEur, hasJp) {{
+      if (!poolId) return;
+      const effJp = Number(jpEur || 0);
+      const effHas = Boolean(hasJp || effJp > 0);
+      if (!effHas) return;
+      for (const tp of RAVI_CONFIG.toto_pools || []) {{
+        if (String(tp.pool_id) === String(poolId)) {{
+          tp.has_jackpot = true;
+          tp.jackpot_eur = Math.max(Number(tp.jackpot_eur || 0), effJp);
+        }}
+      }}
+    }}
+
     async function ensurePoolIdsDiscovered() {{
       const racesMeta = RAVI_CONFIG.races_meta || {{}};
       const missingPools = Object.values(racesMeta).some(m => !m.win_pool_id || !m.kaksari_pool_id);
@@ -2837,6 +2880,8 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           const bts = (p.betTypes || []).map(x => String(x).toUpperCase());
           const pid = p.poolId;
           if (!pid) continue;
+          const jpEur = extractJackpotEurFromPool(p);
+          if (jpEur > 0) updatePoolJackpotMeta(pid, jpEur, true);
           for (const rr of p.races || []) {{
             const rkey = String(rr.raceNumber || "");
             if (!rkey || !racesMeta[rkey]) continue;
@@ -2852,6 +2897,10 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
                 racesMeta[rkey]._toto_pri = priority[pt];
                 racesMeta[rkey].toto_pool_id = pid;
                 racesMeta[rkey].toto_pool_name = tLabel[pt];
+                if (jpEur > 0) {{
+                  racesMeta[rkey].has_jackpot = true;
+                  racesMeta[rkey].jackpot_eur = jpEur;
+                }}
               }}
             }}
           }}
@@ -3024,17 +3073,57 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
       if (legsEl) legsEl.innerHTML = legsHtml;
       if (t75El) {{
         const pUpper = String(primaryPool.pool_name || "").toUpperCase();
-        if ((pUpper === "TOTO75" || pUpper === "T75") && legRaces.length) {{
+        const isT75 = (pUpper === "TOTO75" || pUpper === "T75");
+        const isT65 = (pUpper === "TOTO65" || pUpper === "T65");
+        const racesMetaMap = RAVI_CONFIG.races_meta || {{}};
+        const hasJackpot = Boolean(
+          primaryPool.has_jackpot ||
+          Number(primaryPool.jackpot_eur || 0) > 0 ||
+          legRaces.some(rn => {{
+            const rm = racesMetaMap[String(rn)];
+            return Boolean(rm && (rm.has_jackpot || Number(rm.jackpot_eur || 0) > 0));
+          }})
+        );
+        const jpEur = Math.max(
+          Number(primaryPool.jackpot_eur || 0),
+          ...legRaces.map(rn => Number((racesMetaMap[String(rn)] || {{}}).jackpot_eur || 0))
+        );
+        const jpStr = jpEur > 0 ? ` (${{Math.round(jpEur).toLocaleString("fi-FI")}} €)` : "";
+
+        if ((isT75 || isT65) && legRaces.length) {{
           const top1Pcts = legRaces.map(rn => Math.max(0, ...(activeByRace[rn] || []).map(h => h.forecast)));
           const avgTop1 = top1Pcts.reduce((s, v) => s + v, 0) / top1Pcts.length;
           const bankerLegCnt = legRaces.filter(rn => (activeByRace[rn] || []).some(h => h.isBanker)).length;
-          t75El.hidden = false;
-          if (bankerLegCnt >= 2 || avgTop1 >= 34.0) {{
-            t75El.className = "t75-tip-banner t75-only7";
-            t75El.textContent = "💡 T75-vinkki: Valitse VAIN 7 OIKEIN (2,5x voitto) – suosikkipainotteinen kierros";
+          const weakFavLegs = legRaces.filter(rn => {{
+            const arr = activeByRace[rn] || [];
+            const maxF = Math.max(0, ...arr.map(h => h.forecast));
+            const maxM = Math.max(0, ...arr.map(h => h.vPct));
+            return maxF < 20.0 || maxM < 15.0;
+          }}).length;
+          const isExtremeUpset = (bankerLegCnt === 0) && (weakFavLegs >= 2) && (avgTop1 < 26.0);
+          const pTag = isT75 ? "T75" : "T65";
+
+          if (hasJackpot) {{
+            t75El.hidden = false;
+            if (!isExtremeUpset) {{
+              t75El.className = "t75-tip-banner t75-only7";
+              const topModeLbl = isT75 ? "Vain 7 oikein (2,5x)" : "Vain ylin voittoluokka (2,5x)";
+              t75El.textContent = `💡 ${{pTag}} JACKPOT${{jpStr}}: ${{topModeLbl}} – Jackpot maksetaan kokonaisuudessaan ylimpään voittoluokkaan – 2,5x-kerroin maksimoi jackpot-osuuden`;
+            }} else {{
+              t75El.className = "t75-tip-banner t75-all";
+              t75El.textContent = `💡 ${{pTag}} JACKPOT${{jpStr}}, poikkeuksellisen vaikea yllätyskierros (0 varmaa): Pelaa KAIKKI VOITTOLUOKAT (7-6-5) – 6 oikein -tuloksetkin maksavat merkittävästi`;
+            }}
+          }} else if (isT75) {{
+            t75El.hidden = false;
+            if (bankerLegCnt >= 2 || avgTop1 >= 34.0) {{
+              t75El.className = "t75-tip-banner t75-only7";
+              t75El.textContent = "💡 T75-vinkki: Valitse VAIN 7 OIKEIN (2,5x voitto) – suosikkipainotteinen kierros";
+            }} else {{
+              t75El.className = "t75-tip-banner t75-all";
+              t75El.textContent = "💡 T75-vinkki: Pelaa KAIKKI VOITTOLUOKAT (7, 6 ja 5 oikein) – alavoitot suojaavat yllätyskierroksella";
+            }}
           }} else {{
-            t75El.className = "t75-tip-banner t75-all";
-            t75El.textContent = "💡 T75-vinkki: Pelaa KAIKKI VOITTOLUOKAT (7, 6 ja 5 oikein) – alavoitot suojaavat yllätyskierroksella";
+            t75El.hidden = true;
           }}
         }} else {{
           t75El.hidden = true;
@@ -3172,6 +3261,14 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
           racesMeta[rkey].start_ms = Number(rObj.start_timestamp_ms);
           updateRaceStartTimeDisplay(rkey, rObj.start_timestamp_ms);
         }}
+        if (rObj.has_jackpot || Number(rObj.toto_jackpot_eur || 0) > 0) {{
+          const jp = Number(rObj.toto_jackpot_eur || 0);
+          racesMeta[rkey].has_jackpot = true;
+          racesMeta[rkey].jackpot_eur = Math.max(Number(racesMeta[rkey].jackpot_eur || 0), jp);
+          if (racesMeta[rkey].toto_pool_id) {{
+            updatePoolJackpotMeta(racesMeta[rkey].toto_pool_id, jp, true);
+          }}
+        }}
       }}
 
       if (rObj.outcome && Array.isArray(rObj.outcome.top2_pair) && rObj.outcome.top2_pair.length >= 2) {{
@@ -3279,6 +3376,12 @@ def generate_web_report(report: DailyReport, output_path: str | Path) -> Path:
                 totoPoolCache[meta.toto_pool_id] = await fetchJsonWithCorsFallback(apiUrl);
               }}
               const data = totoPoolCache[meta.toto_pool_id];
+              const jpPool = extractJackpotEurFromPool(data);
+              if (jpPool > 0) {{
+                meta.has_jackpot = true;
+                meta.jackpot_eur = Math.max(Number(meta.jackpot_eur || 0), jpPool);
+                updatePoolJackpotMeta(meta.toto_pool_id, jpPool, true);
+              }}
               for (const item of data.odds || []) {{
                 if (String(item.raceNumber) !== rkey) continue;
                 hasWinOrTotoValues = true;
