@@ -179,6 +179,7 @@ NEGATION_WORDS: tuple[str, ...] = (
     "eikä",
     "ilman",
     "enää",
+    "tuskin",
 )
 
 NEGATIVE_LEADING_CONTEXT_FOR_KEULA: tuple[str, ...] = (
@@ -197,14 +198,25 @@ CAVEAT_UNCERTAINTY_PHRASES: tuple[str, ...] = (
     "pieni arvoitus",
     "kysymysmerkki",
     "kysymyksiä",
+    "haastava",
+    "haastavaa",
+    "haastavalta",
     "haastava paikka",
     "paikka on hieman haastava",
     "paikka on haastava",
     "haastavalta paikalta",
     "hieman haastava",
+    "hankala",
+    "hankalaa",
+    "ikävä",
+    "laukkaillut",
+    "laukkailee",
+    "saattaa laukata",
+    "mikäli",
     "tarvitsee startin",
     "kaipaa startin",
     "startti alle",
+    "startti alla",
     "sija olisi hyvä",
     "rahoille",
     "katsotaan",
@@ -218,6 +230,12 @@ CAVEAT_UNCERTAINTY_PHRASES: tuple[str, ...] = (
     "haetaan ehjää",
     "vain tasainen",
     "tasapaksu",
+    "pikkusaumat",
+    "vaisu",
+    "tuskin",
+    "ei ole odotuksia",
+    "ei pysynyt",
+    "jäähdyttelee",
     "nätillä ajolla",
     "normaalia heikommat",
     "vaikeuksia",
@@ -226,6 +244,21 @@ CAVEAT_UNCERTAINTY_PHRASES: tuple[str, ...] = (
     "ongelmia",
     "ei parhaimmillaan",
     "laukkariski",
+)
+
+# Piilevät pussiin jäämiset, joissa "mutta" esittelee positiivisen estesignaalin eikä suoritustasovarauksen
+_BOXED_IN_AFTER_MUTTA: tuple[str, ...] = (
+    "jämähti",
+    "jäi pussiin",
+    "pussiin",
+    "pussissa",
+    "voimia jäljellä",
+    "voimia jäi",
+    "voimia talteen",
+    "vaille vapaata kiritilaa",
+    "tilaa liian myöhään",
+    "epäonninen",
+    "epäonnisesti",
 )
 
 
@@ -280,6 +313,13 @@ def _has_caveat_or_uncertainty(text: str) -> bool:
         return True
     if any(_has_non_negated_phrase(low, phrase) for phrase in NEGATIVE_RUNNING_PHRASES):
         return True
+    # "mutta"-varaus estää +1/+2-arvion, paitsi kun se koskee pussiin jäämistä ("mutta jämähti pussiin")
+    for m in re.finditer(r"\bmutta\b", low):
+        tail = low[m.end() :]
+        end_candidates = [pos for sep in (".", "!", "?", ";", "|") if (pos := tail.find(sep)) != -1]
+        clause_after = tail[: min(end_candidates)] if end_candidates else tail
+        if not any(bp in clause_after for bp in _BOXED_IN_AFTER_MUTTA):
+            return True
     return False
 
 
@@ -394,14 +434,23 @@ def _heuristic_comment_analysis(
         "nahkea",
         "nahkeahko",
         "arvoitus",
-        "haastava paikka",
-        "hieman haastava",
-        "haastavalta paikalta",
+        "haastava",
+        "haastavaa",
+        "haastavalta",
+        "hankala",
+        "hankalaa",
+        "ikävä",
+        "laukkaillut",
         "tarvitsee startin",
         "kaipaa startin",
+        "startti alla",
         "sija olisi hyvä",
         "epävarma",
         "kysymysmerkki",
+        "vaisu",
+        "tuskin",
+        "ei ole odotuksia",
+        "ei pysynyt",
     )
     strong_neg = (
         "vaikeuksia",
@@ -413,13 +462,20 @@ def _heuristic_comment_analysis(
     )
 
     has_flame = "🔥" in raw_comment
-    strong_pos_hits = sum(1 for w in strong_pos if w in low)
+    _idiom_neg_pos = {"ei ollut uhattuna", "missään vaiheessa uhattuna", "ei kierrettävissä"}
+    strong_pos_hits = sum(
+        1 for w in strong_pos if (w in low if w in _idiom_neg_pos else _has_non_negated_phrase(low, w))
+    )
     # Poistetaan jo POSITIVE_RUNNING_PHRASES-listassa käsitellyt osumat, ettei esim. "parantaa" tuplalasketa
     low_no_running = low
     for rp in POSITIVE_RUNNING_PHRASES:
         low_no_running = low_no_running.replace(rp, " ")
     non_running_mild = tuple(w for w in mild_pos if w not in POSITIVE_RUNNING_PHRASES)
-    mild_pos_hits = sum(1 for w in non_running_mild if w in low_no_running)
+    mild_pos_hits = sum(
+        1
+        for w in non_running_mild
+        if (w in low_no_running if w in _idiom_neg_pos else _has_non_negated_phrase(low_no_running, w))
+    )
     if _has_non_negated_phrase(low, "keulasta", blocked_prev_words=NEGATIVE_LEADING_CONTEXT_FOR_KEULA):
         mild_pos_hits += 1
     if has_flame:

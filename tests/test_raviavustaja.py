@@ -1123,6 +1123,10 @@ class TestRaviavustaja(unittest.TestCase):
         for caveat_txt in (
             "Tarvitsee startin alle, sija olisi hyvä tästä.",
             "Katsotaan mitä tekee, parhaimmillaan voisi riittää, mutta paikka on haastava.",
+            "Sai viimeksi vetää keulassa maltilla ja oli hyvä, mutta vastus on hyvää tasoa.",
+            "Lähtöpaikka on haastava vaikka kunto on kohdallaan.",
+            "Ei pysynyt välistartissa mukana ja oli vaisu. Tuskin parantaa tarpeeksi.",
+            "Tuli viimeksi asiallisesti loppua. On voitokas ja voi parantaa startti alla.",
         ):
             res_c = _heuristic_comment_analysis(4, 6, "Varovainen", "Valmentaja", caveat_txt)
             self.assertLessEqual(res_c.score, 0, f"Varauksellinen kommentti sai positiivisen pisteen: {caveat_txt}")
